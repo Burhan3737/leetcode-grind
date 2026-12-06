@@ -1,0 +1,1143 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Grind board</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:ital,wdth,wght@0,62..125,100..900;1,62..125,100..900&display=swap" rel="stylesheet">
+<style>
+:root {
+  --paper: #EEF1F4;
+  --panel: #E2E7EE;
+  --ink: #172033;
+  --ink-2: #4D5A70;
+  --rule: #C3CBD6;
+  --signal: #FFD23F;
+  --g: #2E8B57;
+  --y: #C98A0B;
+  --r: #C2412D;
+  --white: #FBFCFD;
+  --font: "Archivo", "Helvetica Neue", Arial, sans-serif;
+  --mono: ui-monospace, "Cascadia Code", Consolas, monospace;
+  --measure: 72ch;
+}
+* { box-sizing: border-box; }
+html { background: var(--paper); color: var(--ink); }
+body { margin: 0; font-family: var(--font); font-size: 16px; line-height: 1.5; font-variation-settings: "wdth" 100; }
+a { color: var(--ink); text-decoration-thickness: 1px; text-underline-offset: 3px; }
+a:hover { text-decoration-thickness: 2px; }
+:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; box-shadow: 0 0 0 6px var(--signal); }
+button { font: inherit; color: inherit; cursor: pointer; }
+.wrap { max-width: 1240px; margin: 0 auto; padding: 0 28px; }
+
+/* ---------- header ---------- */
+.top { display: flex; align-items: baseline; justify-content: space-between; gap: 24px; padding-top: 22px; flex-wrap: wrap; }
+.brand { font-weight: 700; font-variation-settings: "wdth" 112; letter-spacing: .01em; font-size: 15px; }
+.top nav { display: flex; gap: 4px; flex-wrap: wrap; }
+.top nav a { text-decoration: none; padding: 6px 12px; border-radius: 4px; font-size: 15px; color: var(--ink-2); }
+.top nav a:hover { color: var(--ink); background: var(--panel); }
+.top nav a[aria-current="page"] { color: var(--ink); background: var(--white); box-shadow: inset 0 -3px 0 var(--ink); }
+.btn { border: 1.5px solid var(--ink); background: var(--white); padding: 7px 14px; border-radius: 4px; font-weight: 600; font-size: 14px; }
+.btn:hover { background: var(--ink); color: var(--white); }
+.btn.solid { background: var(--ink); color: var(--white); }
+.btn.solid:hover { background: #26324d; }
+.btn.small { padding: 3px 9px; font-size: 13px; border-width: 1px; }
+.btn.ghost { border-color: transparent; background: transparent; text-decoration: underline; text-underline-offset: 3px; }
+.btn.ghost:hover { background: var(--panel); color: var(--ink); }
+
+/* ---------- hero: day + 14-day strip ---------- */
+.hero > * { min-width: 0; }
+.hero { display: grid; grid-template-columns: minmax(300px, 380px) minmax(0, 1fr); gap: 40px; align-items: end; padding: 34px 0 26px; border-bottom: 2px solid var(--ink); }
+.dayno { font-variation-settings: "wdth" 125; font-weight: 850; font-size: clamp(56px, 7.4vw, 108px); line-height: .86; letter-spacing: -.02em; margin: 0; white-space: nowrap; }
+.dayof { font-variation-settings: "wdth" 125; font-weight: 300; font-size: clamp(22px, 2.6vw, 34px); line-height: 1; margin: 8px 0 14px; color: var(--ink-2); }
+.daytitle { font-size: 20px; font-weight: 600; line-height: 1.25; margin: 0 0 4px; font-variation-settings: "wdth" 92; }
+.daymeta { color: var(--ink-2); font-size: 14px; margin: 0; }
+
+.strip { display: grid; grid-template-columns: repeat(15, minmax(28px, 1fr)); gap: 4px; align-items: end; overflow-x: auto; padding-bottom: 2px; }
+.col { display: flex; flex-direction: column-reverse; align-items: center; gap: 3px; padding: 6px 2px 4px; border-radius: 3px; text-decoration: none; min-height: 168px; position: relative; }
+.col:hover { background: var(--panel); }
+.col.today { background: var(--signal); }
+.col .n { font-variation-settings: "wdth" 125; font-weight: 700; font-size: 13px; margin-top: 4px; color: var(--ink); }
+.col.past .n { color: var(--ink-2); }
+.col .sep { height: 5px; }
+.sq { width: 14px; height: 14px; border: 1.5px solid var(--ink); border-radius: 2px; background: transparent; flex: none; }
+.sq.stretch { width: 10px; height: 10px; border-style: dashed; border-width: 1px; }
+.sq.task { width: 14px; height: 4px; border-width: 1px; border-radius: 1px; }
+.sq.G, .dot.G { background: var(--g); border-color: var(--g); }
+.sq.Y, .dot.Y { background: var(--y); border-color: var(--y); }
+.sq.R, .dot.R { background: var(--r); border-color: var(--r); }
+.sq.done { background: var(--ink); }
+.legend { display: flex; gap: 18px; flex-wrap: wrap; font-size: 13px; color: var(--ink-2); margin-top: 10px; }
+.legend span { display: inline-flex; align-items: center; gap: 6px; }
+@media (prefers-reduced-motion: no-preference) {
+  .strip.intro .sq { animation: fill .5s both; animation-delay: calc(var(--i) * 14ms); }
+  @keyframes fill { from { opacity: 0; transform: scale(.4); } to { opacity: 1; transform: none; } }
+}
+
+/* ---------- layout ---------- */
+main { padding: 30px 0 120px; }
+.cols > *, .doc > * { min-width: 0; }
+.cols { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 48px; }
+h2.sec { font-size: 22px; font-weight: 700; font-variation-settings: "wdth" 110; margin: 34px 0 4px; line-height: 1.2; }
+h2.sec:first-child { margin-top: 0; }
+.sub { color: var(--ink-2); margin: 0 0 12px; font-size: 15px; max-width: var(--measure); }
+.empty { padding: 14px 16px; border: 1.5px dashed var(--rule); border-radius: 4px; color: var(--ink-2); }
+
+/* problem rows */
+.rows { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--rule); }
+.row { display: grid; grid-template-columns: 18px 54px minmax(0, 1fr) auto; gap: 12px; align-items: center; padding: 10px 2px; border-bottom: 1px solid var(--rule); }
+.row .num { font-variation-settings: "wdth" 115; font-weight: 600; color: var(--ink-2); font-size: 14px; text-align: right; }
+.row .t a { font-weight: 600; text-decoration: none; }
+.row .t a:hover { text-decoration: underline; }
+.row .note { display: block; font-size: 13.5px; color: var(--ink-2); margin-top: 1px; }
+.row .note strong { color: var(--ink); font-weight: 600; }
+.diff { font-size: 12.5px; font-weight: 600; padding: 1px 6px; border-radius: 3px; margin-left: 6px; border: 1px solid var(--rule); color: var(--ink-2); vertical-align: 1px; }
+.acts { display: flex; gap: 6px; }
+.btn.ghost[aria-expanded="true"] { background: var(--panel); text-decoration: none; }
+/* log history under a problem row: spans the whole row, under the title column */
+.logpanel { grid-column: 3 / -1; border-left: 3px solid var(--ink); padding: 4px 0 4px 14px; margin: 2px 0 4px; }
+.logpanel .sub { margin: 0 0 8px; font-size: 13.5px; }
+.logpanel ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
+.logpanel .loghead { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; font-size: 13.5px; }
+.logpanel .loghead span:last-child { color: var(--ink-2); }
+.logpanel p { margin: 4px 0 0; font-size: 14.5px; white-space: pre-wrap; }
+.logcode { margin: 6px 0 0; max-height: 320px; overflow: auto; font-size: 12.5px; line-height: 1.5; padding: 10px 12px; border-radius: 4px; background: var(--white); border: 1px solid var(--rule); white-space: pre; }
+.xref { display: inline-flex; gap: 10px; margin-left: 10px; font-size: 13px; vertical-align: 1px; }
+.row .t .xref a { font-weight: 500; color: var(--ink-2); text-decoration: underline; text-decoration-color: var(--rule); }
+.row .t .xref a:hover { color: var(--ink); text-decoration-color: var(--ink); }
+.xref-line { font-size: 13.5px; color: var(--ink-2); margin: 10px 0 4px; }
+.xref-line a { font-weight: 600; }
+@keyframes flash { from { background: var(--signal); } to { background: transparent; } }
+.row.flash, details.flash > summary { animation: flash 2.2s ease-out; }
+@media (prefers-reduced-motion: reduce) { .row.flash, details.flash > summary { animation: none; outline: 2px solid var(--ink); } }
+.row.task { grid-template-columns: 18px minmax(0, 1fr); }
+.row.task label { display: contents; cursor: pointer; }
+.row.task input { width: 16px; height: 16px; accent-color: var(--ink); margin: 0; }
+.row.task.done .t { color: var(--ink-2); text-decoration: line-through; text-decoration-thickness: 1px; }
+.row .over { color: var(--r); font-weight: 600; font-size: 13px; }
+
+/* side panel */
+.side h3 { font-size: 16px; font-weight: 700; margin: 0 0 10px; font-variation-settings: "wdth" 110; }
+.side section { padding: 18px 0; border-top: 2px solid var(--ink); }
+.side section:first-child { padding-top: 0; border-top: 0; }
+.big { font-variation-settings: "wdth" 125; font-weight: 800; font-size: 40px; line-height: 1; }
+.kv { display: flex; gap: 22px; }
+.kv div span { display: block; font-size: 13px; color: var(--ink-2); }
+.pat { display: grid; grid-template-columns: 112px 1fr auto; gap: 10px; align-items: center; font-size: 14px; padding: 4px 0; }
+.bar { display: flex; height: 10px; background: var(--white); border: 1px solid var(--rule); border-radius: 2px; overflow: hidden; }
+.bar i { display: block; height: 100%; }
+.weak { color: var(--r); font-weight: 600; }
+.check { font-size: 14px; }
+.check b { display: block; margin-bottom: 2px; }
+
+/* history */
+table.log { width: 100%; border-collapse: collapse; font-size: 14px; }
+table.log th { text-align: left; font-weight: 600; padding: 8px 8px; border-bottom: 2px solid var(--ink); }
+table.log td { padding: 8px 8px; border-bottom: 1px solid var(--rule); vertical-align: top; }
+table.log td.ins { max-width: 46ch; white-space: pre-wrap; }
+.dot { display: inline-block; width: 12px; height: 12px; border-radius: 2px; vertical-align: -1px; border: 1.5px solid var(--ink); }
+.filters { display: flex; gap: 10px; margin: 0 0 14px; flex-wrap: wrap; }
+input[type=text], input[type=number], input[type=search], select, textarea { font: inherit; font-size: 15px; color: var(--ink); background: var(--white); border: 1.5px solid var(--rule); border-radius: 4px; padding: 7px 10px; }
+input:focus, select:focus, textarea:focus { border-color: var(--ink); }
+
+/* docs */
+.doc { display: grid; grid-template-columns: 230px minmax(0, 1fr); gap: 44px; }
+.toc { position: sticky; top: 16px; align-self: start; font-size: 14px; max-height: calc(100vh - 32px); overflow: auto; }
+.toc a { display: block; padding: 4px 0 4px 10px; text-decoration: none; color: var(--ink-2); border-left: 2px solid var(--rule); }
+.toc a:hover { color: var(--ink); border-left-color: var(--ink); }
+.toc .docs a { font-weight: 600; color: var(--ink); }
+.toc .docs a[aria-current="page"] { border-left: 4px solid var(--ink); background: var(--white); }
+.toc hr { border: 0; border-top: 1px solid var(--rule); margin: 12px 0; }
+.md { max-width: 78ch; }
+.md h1 { font-variation-settings: "wdth" 120; font-weight: 800; font-size: 40px; line-height: 1.05; margin: 0 0 18px; }
+.md h2 { font-variation-settings: "wdth" 110; font-size: 25px; line-height: 1.2; margin: 40px 0 10px; padding-top: 14px; border-top: 2px solid var(--ink); }
+.md h3 { font-size: 19px; margin: 28px 0 8px; }
+.md h4 { font-size: 16px; margin: 20px 0 6px; }
+.md p, .md li { max-width: var(--measure); }
+.md li { margin: 3px 0; }
+.md ul, .md ol { padding-left: 22px; }
+.md li.task { list-style: none; margin-left: -20px; }
+.md li.task::before { content: ""; display: inline-block; width: 12px; height: 12px; border: 1.5px solid var(--ink); border-radius: 2px; margin-right: 8px; vertical-align: -1px; }
+.md code { font-family: var(--mono); font-size: .88em; background: var(--white); border: 1px solid var(--rule); border-radius: 3px; padding: 0 4px; }
+.md pre { background: var(--ink); color: #E8ECF2; padding: 16px 18px; border-radius: 4px; overflow-x: auto; font-size: 13.5px; line-height: 1.55; }
+.md pre code { background: none; border: 0; padding: 0; color: inherit; font-size: inherit; }
+body[data-lang="js"] .md pre[data-lang="python"], body[data-lang="py"] .md pre[data-lang="js"] { display: none; }
+.acts { display: flex; align-items: center; gap: 12px; }
+.md details { border: 1px solid var(--rule); border-radius: 4px; margin: 6px 0; background: var(--white); }
+.md details > summary { cursor: pointer; padding: 8px 14px; list-style: none; display: flex; gap: 10px; align-items: baseline; }
+.md details > summary::-webkit-details-marker { display: none; }
+.md details > summary::before { content: '+'; font-weight: 700; width: 1ch; flex: none; color: var(--ink-2); }
+.md details[open] > summary::before { content: '\2212'; color: var(--ink); }
+.md details > summary:hover { background: var(--panel); }
+.md details[open] > summary { border-bottom: 1px solid var(--rule); }
+.md details > .det { padding: 2px 18px 14px; }
+.lang { display: inline-flex; border: 1px solid var(--ink); border-radius: 4px; overflow: hidden; }
+.lang button { border: 0; background: var(--white); color: var(--ink-2); padding: 3px 10px; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; }
+.lang button + button { border-left: 1px solid var(--ink); }
+.lang button[aria-pressed="true"] { background: var(--ink); color: var(--white); }
+.lang button:hover:not([aria-pressed="true"]) { background: var(--panel); color: var(--ink); }
+.md blockquote { margin: 16px 0; padding: 4px 18px; border-left: 4px solid var(--signal); background: var(--white); }
+.md table { border-collapse: collapse; font-size: 14px; margin: 14px 0; display: block; overflow-x: auto; }
+.md th, .md td { border-bottom: 1px solid var(--rule); padding: 7px 10px; text-align: left; vertical-align: top; }
+.md th { border-bottom: 2px solid var(--ink); }
+.md hr { border: 0; border-top: 1px solid var(--rule); margin: 30px 0; }
+.md a.lc::before { content: ""; display: inline-block; width: 9px; height: 9px; border: 1.5px solid var(--ink); border-radius: 2px; margin-right: 5px; vertical-align: 0; }
+.md a.lc.G::before { background: var(--g); border-color: var(--g); }
+.md a.lc.Y::before { background: var(--y); border-color: var(--y); }
+.md a.lc.R::before { background: var(--r); border-color: var(--r); }
+.md .phase-intro { color: var(--ink-2); }
+
+/* plan */
+.day { padding: 22px 0 8px; border-top: 2px solid var(--ink); scroll-margin-top: 12px; }
+.day.is-today { background: linear-gradient(var(--signal), var(--signal)) left top / 6px 100% no-repeat; padding-left: 18px; }
+.dayhead { display: flex; gap: 18px; align-items: baseline; flex-wrap: wrap; }
+.dayhead .dn { font-variation-settings: "wdth" 125; font-weight: 850; font-size: 34px; line-height: 1; min-width: 92px; }
+.dayhead h3 { margin: 0; font-size: 20px; font-variation-settings: "wdth" 95; }
+.dayhead .meta { color: var(--ink-2); font-size: 14px; }
+.phase { margin: 46px 0 6px; }
+.phase h2 { font-variation-settings: "wdth" 120; font-weight: 800; font-size: 28px; margin: 0 0 6px; }
+.phase p { color: var(--ink-2); max-width: var(--measure); margin: 0 0 8px; }
+.prose { font-size: 15px; max-width: var(--measure); }
+.prose p { margin: 6px 0; }
+
+/* timer bar */
+.timer { position: fixed; left: 0; right: 0; bottom: 0; background: var(--ink); color: var(--white); z-index: 20; }
+.timer .wrap { display: flex; align-items: center; gap: 22px; padding-top: 12px; padding-bottom: 12px; flex-wrap: wrap; }
+.timer .clock { font-variation-settings: "wdth" 125; font-weight: 800; font-size: 34px; line-height: 1; font-feature-settings: "tnum"; min-width: 128px; }
+.timer .what { flex: 1; min-width: 200px; }
+.timer .what small { display: block; color: #B9C3D3; font-size: 13px; }
+.timer .btn { background: transparent; color: var(--white); border-color: var(--white); }
+.timer .btn:hover { background: var(--white); color: var(--ink); }
+.timer .btn.solid { background: var(--signal); color: var(--ink); border-color: var(--signal); }
+.timer.past-cap .clock { color: var(--signal); }
+.timer .wrap.tnotes { display: block; padding-bottom: 0; }
+.tnotes .nhead { display: flex; justify-content: space-between; gap: 12px; font-size: 13px; color: #B9C3D3; margin-bottom: 6px; flex-wrap: wrap; }
+.tnotes .nhead a { color: var(--white); }
+.tnotes textarea { display: block; height: 24vh; min-height: 110px; max-height: 55vh; background: #0F1626; color: var(--white); border-color: #3A4763; font-family: var(--mono); font-size: 14px; line-height: 1.5; }
+.tnotes textarea:focus { border-color: var(--signal); }
+.tnotes textarea::placeholder { color: #7D889C; }
+.tnotes .nstatus { color: #B9C3D3; }
+.tnotes .nstatus.bad { color: var(--signal); }
+
+/* journal */
+.jsec { padding: 18px 0 14px; border-top: 2px solid var(--ink); }
+.jsec:first-of-type { border-top-width: 3px; }
+.jhead { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; flex-wrap: wrap; }
+.jhead h2, .jhead h3 { margin: 0; line-height: 1.2; font-variation-settings: "wdth" 110; }
+.jhead h2 { font-size: 22px; }
+.jhead h3 { font-size: 18px; }
+.jatt { font-size: 13.5px; color: var(--ink-2); margin: 4px 0 8px; }
+.jbody { margin-top: 8px; }
+.jbody.md p, .jbody.md li { max-width: 80ch; }
+textarea.note { min-height: 160px; font-family: var(--mono); font-size: 14px; line-height: 1.5; }
+.nstatus { font-size: 13px; color: var(--ink-2); }
+.nstatus.bad { color: var(--r); font-weight: 600; }
+.jadd { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-top: 8px; }
+.jadd input[type=text] { width: 110px; }
+.jadd input.jname { width: 240px; }
+.jhit { padding: 14px 0; border-top: 1px solid var(--rule); }
+.jhit .meta { font-size: 13px; color: var(--ink-2); }
+.toc .docs a .c { font-weight: 400; color: var(--ink-2); }
+
+/* dialog */
+dialog { border: 2px solid var(--ink); border-radius: 6px; padding: 0; width: min(560px, calc(100vw - 24px)); background: var(--paper); color: var(--ink); }
+dialog::backdrop { background: rgba(23, 32, 51, .45); }
+dialog form { padding: 24px 26px 22px; }
+dialog h2 { margin: 0 0 4px; font-size: 24px; font-variation-settings: "wdth" 115; }
+.field { margin: 14px 0 0; }
+.field > label, .field > .lbl { display: block; font-weight: 600; font-size: 14px; margin-bottom: 5px; }
+.grid2 { display: grid; grid-template-columns: 110px 1fr; gap: 12px; }
+.grid3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; }
+.seg { display: flex; gap: 6px; }
+.seg input { position: absolute; opacity: 0; pointer-events: none; }
+.seg label { flex: 1; border: 1.5px solid var(--rule); background: var(--white); border-radius: 4px; padding: 7px 8px; text-align: center; cursor: pointer; font-weight: 600; font-size: 14px; }
+.seg input:checked + label { border-color: var(--ink); background: var(--ink); color: var(--white); }
+.seg input:focus-visible + label { outline: 3px solid var(--ink); outline-offset: 2px; }
+.res label { text-align: left; font-weight: 500; line-height: 1.25; padding: 9px 10px; }
+.res label b { display: block; font-size: 15px; }
+.res input:checked + label.G { background: var(--g); border-color: var(--g); }
+.res input:checked + label.Y { background: var(--y); border-color: var(--y); }
+.res input:checked + label.R { background: var(--r); border-color: var(--r); }
+textarea { width: 100%; min-height: 64px; resize: vertical; }
+input.w100, select.w100 { width: 100%; }
+.errors { color: var(--r); font-weight: 600; font-size: 14px; margin: 12px 0 0; padding-left: 18px; }
+.formacts { display: flex; justify-content: flex-end; gap: 10px; margin-top: 20px; }
+.toast { position: fixed; top: 16px; left: 50%; transform: translateX(-50%); background: var(--ink); color: var(--white); padding: 10px 18px; border-radius: 4px; font-weight: 600; z-index: 30; }
+.banner { background: var(--white); border-left: 6px solid var(--signal); padding: 12px 16px; margin: 0 0 22px; max-width: var(--measure); }
+.err-screen { padding: 60px 0; max-width: 60ch; }
+
+@media (max-width: 900px) {
+  .xref { display: flex; margin: 2px 0 0; }   /* own line, aligned with the title */
+  .hero { grid-template-columns: minmax(0, 1fr); gap: 20px; }
+  .cols, .doc { grid-template-columns: minmax(0, 1fr); gap: 28px; }
+  .toc { position: static; max-height: none; }
+  .wrap { padding: 0 16px; }
+  .row { grid-template-columns: 18px 44px minmax(0, 1fr); }
+  .row .acts { grid-column: 3; }
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div class="brand">Grind board</div>
+    <nav aria-label="Sections">
+      <a href="#/today">Today</a>
+      <a href="#/plan">14-day plan</a>
+      <a href="#/journal">Journal</a>
+      <a href="#/notebook">Notebook</a>
+      <a href="#/doc/COMPANY_INTEL">Companies</a>
+      <a href="#/doc/PATTERNS">Patterns</a>
+      <a href="#/doc/INTERVIEW_PLAYBOOK">Playbook</a>
+      <a href="#/doc/RESEARCH">Research</a>
+      <a href="#/doc/README">Guides</a>
+    </nav>
+    <div class="acts">
+      <div class="lang" role="group" aria-label="Code examples in">
+        <button type="button" data-setlang="js" aria-pressed="true">JS</button>
+        <button type="button" data-setlang="py" aria-pressed="false">Python</button>
+      </div>
+      <button class="btn small" type="button" id="logAny">Log a problem</button>
+    </div>
+  </header>
+  <section class="hero" id="hero" aria-label="Progress over 14 days"></section>
+  <main id="view" tabindex="-1"></main>
+</div>
+
+<div class="timer" id="timer" hidden></div>
+
+<dialog id="logDlg" aria-labelledby="logTitle">
+  <form method="dialog" id="logForm" novalidate>
+    <h2 id="logTitle">Log an attempt</h2>
+    <p class="sub" id="logSub">Be honest. The result decides when this problem comes back for review.</p>
+    <div class="grid2">
+      <div class="field"><label for="f-lc">Problem #</label><input class="w100" id="f-lc" name="lc" type="text" inputmode="numeric" required></div>
+      <div class="field"><label for="f-name">Name</label><input class="w100" id="f-name" name="name" type="text" required></div>
+    </div>
+    <div class="grid3">
+      <div class="field"><label for="f-pattern">Pattern</label><select class="w100" id="f-pattern" name="pattern"></select></div>
+      <div class="field"><span class="lbl" id="diff-l">Difficulty</span>
+        <div class="seg" role="radiogroup" aria-labelledby="diff-l">
+          <input type="radio" name="diff" id="d-E" value="E"><label for="d-E">Easy</label>
+          <input type="radio" name="diff" id="d-M" value="M"><label for="d-M">Med</label>
+          <input type="radio" name="diff" id="d-H" value="H"><label for="d-H">Hard</label>
+        </div></div>
+      <div class="field"><label for="f-min">Minutes</label><input class="w100" id="f-min" name="minutes" type="number" min="0" max="600" required></div>
+    </div>
+    <div class="field"><span class="lbl" id="res-l">How did it go?</span>
+      <div class="seg res" role="radiogroup" aria-labelledby="res-l">
+        <input type="radio" name="result" id="r-G" value="G"><label class="G" for="r-G"><b>Green</b>Solved alone, inside the time cap</label>
+        <input type="radio" name="result" id="r-Y" value="Y"><label class="Y" for="r-Y"><b>Yellow</b>Over the cap, or one small hint</label>
+        <input type="radio" name="result" id="r-R" value="R"><label class="R" for="r-R"><b>Red</b>Needed the solution</label>
+      </div></div>
+    <div class="field"><label for="f-ins">Key insight, in one line</label>
+      <textarea id="f-ins" name="insight" placeholder="Sorted + pair sum → two pointers from both ends"></textarea></div>
+    <ul class="errors" id="logErr" hidden></ul>
+    <div class="formacts">
+      <button class="btn ghost" type="button" id="logCancel">Cancel</button>
+      <button class="btn solid" type="submit">Log attempt</button>
+    </div>
+  </form>
+</dialog>
+
+<script>
+// ===================================================================== state
+let S = null;                 // server state
+let docCache = {};
+const $ = (s, el = document) => el.querySelector(s);
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const DIFF = { E: 'Easy', M: 'Medium', H: 'Hard' };
+const CAPS = { E: [10, 20], M: [20, 40], H: [25, 50] };   // [approach cap, total cap] in minutes
+const DOC_FILES = { 'README.md': 'README', 'ROADMAP.md': 'ROADMAP', 'PATTERNS.md': 'PATTERNS', 'JS_SURVIVAL_KIT.md': 'JS_SURVIVAL_KIT', 'PYTHON_SURVIVAL_KIT.md': 'PYTHON_SURVIVAL_KIT',
+  'INTERVIEW_PLAYBOOK.md': 'INTERVIEW_PLAYBOOK', 'COMPANY_INTEL.md': 'COMPANY_INTEL', 'RESEARCH.md': 'RESEARCH',
+  'p1-dasher-payout/README.md': 'P1', 'p2-inmemory-db/README.md': 'P2', 'p3-banking-system/README.md': 'P3', '../../RESEARCH.md': 'RESEARCH' };
+const DOC_TITLES = { README: 'Start here', ROADMAP: 'Roadmap (source)', PATTERNS: 'Patterns', JS_SURVIVAL_KIT: 'JS survival kit', PYTHON_SURVIVAL_KIT: 'Python survival kit',
+  INTERVIEW_PLAYBOOK: 'Interview playbook', COMPANY_INTEL: 'Company intel', RESEARCH: 'GitHub research', P1: 'Practical 1: Dasher payout', P2: 'Practical 2: In-memory DB', P3: 'Practical 3: Banking system' };
+
+async function load() {
+  const r = await fetch('/api/state');
+  if (!r.ok) throw new Error('The server returned ' + r.status);
+  const keep = S && S.checkpoints;
+  S = await r.json();
+  if (keep) S.checkpoints = keep;
+  S.byLc = new Map(S.problems.map((p) => [String(p.lc), p]));
+  S.dueSet = new Set(S.due.map((d) => String(d.lc)));
+  // lc -> pattern section of its worked solution. Older servers don't send it: read PATTERNS.md ourselves.
+  if (!S.solved) S.solved = await solvedFromPatterns();
+  // lc -> every place the 14-day plan lists it: [{ day, section: 'core' | 'stretch' | 'task' }]
+  S.planOf = new Map();
+  for (const d of S.days) {
+    for (const it of d.items) {
+      const found = it.kind === 'problem' ? [{ lc: it.lc, section: it.section }] : it.problems.map((p) => ({ lc: p.lc, section: 'task' }));
+      for (const f of found) {
+        const key = String(f.lc);
+        if (!S.planOf.has(key)) S.planOf.set(key, []);
+        const list = S.planOf.get(key);
+        if (!list.some((x) => x.day === d.day && x.section === f.section)) list.push({ day: d.day, section: f.section });
+      }
+    }
+  }
+}
+
+// ===================================================================== plan <-> patterns links
+let solvedCache = null;
+async function solvedFromPatterns() {
+  if (solvedCache) return solvedCache;
+  const r = await fetch('/api/doc/PATTERNS');
+  if (!r.ok) return {};
+  const solved = {};
+  let section = '';
+  for (const line of (await r.text()).split(/\r?\n/)) {
+    const h = line.match(/^##\s+(\d+\..+)$/);
+    if (h) { section = h[1].trim(); continue; }
+    const d = line.match(/^<details id="lc-(\d+)">/);
+    if (d && !solved[d[1]]) solved[d[1]] = section;
+  }
+  solvedCache = solved;
+  return solved;
+}
+
+// A link with data-back rewrites the CURRENT history entry before navigating, so the browser's
+// Back button returns to the exact problem you came from (not just the top of the page).
+function solutionHref(lc) { return S.solved && S.solved[lc] ? `#/doc/PATTERNS/lc-${lc}` : null; }
+function sectionHref(lc) { return S.solved && S.solved[lc] ? `#/doc/PATTERNS/${slug(S.solved[lc])}` : null; }
+// short label: "13. Graphs: BFS / DFS (grids ...)" -> "§13 Graphs"
+function sectionName(lc) { return S.solved && S.solved[lc] ? '§' + S.solved[lc].replace(/^(\d+)\.\s*/, '$1 ').split(/:| \(/)[0] : ''; }
+
+function planLinks(lc) {
+  const where = S.planOf ? S.planOf.get(String(lc)) || [] : [];
+  if (!where.length) return '';
+  const label = { core: 'core', stretch: 'stretch', task: 'mock / task' };
+  const links = where.map((w) => `<a href="#/plan/${w.day}/lc-${lc}" data-back="#/doc/PATTERNS/lc-${lc}">Day ${w.day}, ${label[w.section] || w.section}</a>`);
+  return `<p class="xref-line"><span aria-hidden="true">↩</span> In the 14-day plan: ${links.join(' · ')}</p>`;
+}
+
+// ===================================================================== markdown
+const slug = (h) => h.trim().toLowerCase().replace(/<[^>]+>/g, '').replace(/[^\w\- ]/g, '').replace(/ /g, '-');
+
+function docHref(href) {
+  const [p, anchor] = href.split('#');
+  if (!p) return '#/doc/' + (currentDoc || 'README') + (anchor ? '/' + anchor : '');
+  const file = p.replace(/^\.\.\//, '').replace(/^practicals\//, '');
+  const key = DOC_FILES[file] || DOC_FILES[p];
+  return key ? '#/doc/' + key + (anchor ? '/' + anchor : '') : null;
+}
+
+function inline(src) {
+  const codes = [];
+  let s = esc(src).replace(/`([^`]+)`/g, (_, c) => { codes.push(c); return '\u0000' + (codes.length - 1) + '\u0000'; });
+  s = s.replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, (_, text, href) => {
+    const raw = href.replace(/&amp;/g, '&');
+    if (/^https?:/.test(raw)) {
+      const m = raw.match(/leetcode\.com\/problems\//) && text.match(/^(\d+)\./);
+      const cls = m ? ' class="lc ' + (S && S.byLc.get(m[1]) ? S.byLc.get(m[1]).last : '') + '"' : '';
+      return `<a href="${esc(raw)}" target="_blank" rel="noopener"${cls}>${text}</a>`;
+    }
+    const local = docHref(raw);
+    return local ? `<a href="${local}">${text}</a>` : `<span title="${esc(raw)}">${text}</span>`;
+  });
+  s = s.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
+  s = s.replace(/(^|[^*\w])\*([^*\s][^*]*?)\*(?![*\w])/g, '$1<em>$2</em>');
+  s = s.replace(/\u0000(\d+)\u0000/g, (_, i) => `<code>${codes[i]}</code>`);
+  return s;
+}
+
+function md(src, brk = false) {   // brk: keep single line breaks (journal notes are written line by line)
+  const lines = src.replace(/\r/g, '').split('\n');
+  const out = [];
+  let i = 0;
+  const isTableSep = (l) => /^\s*\|?\s*:?-{2,}/.test(l) && l.includes('|');
+  const listRe = /^(\s*)([-*]|\d+\.)\s+(.*)$/;
+  while (i < lines.length) {
+    const l = lines[i];
+    if (/^<details\b/.test(l.trim())) {                  // collapsible block: <details id="x"> <summary>..</summary> markdown </details>
+      const id = (l.match(/id="([^"]+)"/) || [])[1];
+      const buf = []; let j = i + 1, depth = 1;
+      for (; j < lines.length; j++) {
+        const t = lines[j].trim();
+        if (/^<details\b/.test(t)) depth++;
+        if (/^<\/details>/.test(t) && --depth === 0) break;
+        buf.push(lines[j]);
+      }
+      let summary = '';
+      const si = buf.findIndex((x) => /^<summary>/.test(x.trim()));
+      if (si >= 0) { summary = buf[si].trim().replace(/^<summary>|<\/summary>$/g, '').replace(/<\/?b>/g, '**'); buf.splice(si, 1); }
+      const lcId = id && id.match(/^lc-(\d+)$/);
+      const back = lcId && currentDoc === 'PATTERNS' ? planLinks(lcId[1]) : '';
+      out.push(`<details${id ? ` id="${esc(id)}"` : ''}><summary>${inline(summary)}</summary><div class="det">${back}${md(buf.join('\n'), brk)}</div></details>`);
+      i = j + 1; continue;
+    }
+    if (/^<\/details>|^<summary>/.test(l.trim())) { i++; continue; }
+    if (/^```/.test(l)) {
+      const lang = (l.match(/^```(\w+)/) || [])[1] || '';
+      const buf = []; i++;
+      while (i < lines.length && !/^```/.test(lines[i])) buf.push(lines[i++]);
+      i++; out.push(`<pre${lang ? ` data-lang="${esc(lang)}"` : ''}><code>${esc(buf.join('\n'))}</code></pre>`); continue;
+    }
+    const h = l.match(/^(#{1,6})\s+(.*)$/);
+    if (h) { const n = h[1].length; out.push(`<h${n} id="${slug(h[2])}">${inline(h[2])}</h${n}>`); i++; continue; }
+    if (/^\s*---+\s*$/.test(l)) { out.push('<hr>'); i++; continue; }
+    if (/^>/.test(l)) {
+      const buf = [];
+      while (i < lines.length && /^>/.test(lines[i])) buf.push(lines[i++].replace(/^>\s?/, ''));
+      out.push(`<blockquote>${md(buf.join('\n'), brk)}</blockquote>`); continue;
+    }
+    if (/^\s*\|/.test(l) && i + 1 < lines.length && isTableSep(lines[i + 1])) {
+      const cells = (row) => row.trim().replace(/^\|/, '').replace(/\|$/, '').split(/(?<!\\)\|/).map((c) => inline(c.trim().replace(/\\\|/g, '|')));
+      const head = cells(l); i += 2;
+      const body = [];
+      while (i < lines.length && /^\s*\|/.test(lines[i])) body.push(cells(lines[i++]));
+      out.push('<table><thead><tr>' + head.map((c) => `<th>${c}</th>`).join('') + '</tr></thead><tbody>' +
+        body.map((r) => '<tr>' + r.map((c) => `<td>${c}</td>`).join('') + '</tr>').join('') + '</tbody></table>');
+      continue;
+    }
+    if (listRe.test(l)) {
+      const items = [];
+      while (i < lines.length) {
+        const m = lines[i].match(listRe);
+        if (m) { items.push({ indent: m[1].length, ordered: /\d/.test(m[2]), text: m[3] }); i++; continue; }
+        if (/^\s+\S/.test(lines[i]) && items.length) { items[items.length - 1].text += ' ' + lines[i].trim(); i++; continue; }
+        break;
+      }
+      out.push(renderList(items)); continue;
+    }
+    if (!l.trim()) { i++; continue; }
+    const buf = [];
+    while (i < lines.length && lines[i].trim() && !/^(#{1,6}\s|```|>|\s*\||\s*---+\s*$|\s*<\/?(details|summary)\b)/.test(lines[i]) && !listRe.test(lines[i])) buf.push(lines[i++].trim());
+    out.push(`<p>${brk ? buf.map(inline).join('<br>') : inline(buf.join(' '))}</p>`);
+  }
+  return out.join('\n');
+}
+
+function renderList(items) {
+  let html = '', stack = [];
+  const open = (it) => { const tag = it.ordered ? 'ol' : 'ul'; stack.push({ indent: it.indent, tag }); html += `<${tag}>`; };
+  for (const it of items) {
+    if (!stack.length) open(it);
+    else if (it.indent > stack[stack.length - 1].indent) { html = html.replace(/<\/li>$/, ''); open(it); }
+    else {
+      while (stack.length > 1 && it.indent < stack[stack.length - 1].indent) { html += `</${stack.pop().tag}></li>`; }
+    }
+    const task = it.text.match(/^\[[ xX]\]\s+(.*)$/);
+    html += task ? `<li class="task">${inline(task[1])}</li>` : `<li>${inline(it.text)}</li>`;
+  }
+  while (stack.length) { html += `</${stack.pop().tag}>`; if (stack.length) html += '</li>'; }
+  return html;
+}
+
+// ===================================================================== helpers
+function clampDay(d) { return Math.max(0, Math.min(14, d)); }
+function dayOf(n) { return S.days.find((d) => d.day === n); }
+function statusOf(lc) { const p = S.byLc.get(String(lc)); return p ? p.last : ''; }
+function patternFor(item, day) { const p = S.byLc.get(String(item.lc)); return p ? p.pattern : (day && day.pattern) || 'hashing'; }
+
+// ---- per-problem log history (the "Logs" button on every problem row)
+const openLogs = new Set();   // lc numbers whose history panel is open; survives re-renders (e.g. after logging)
+function logsFor(lc) { return S.rows.filter((r) => r.lc === String(lc)).reverse(); }   // newest first
+function logPanel(lc) {
+  const logs = logsFor(lc);
+  const word = { G: 'solved alone', Y: 'slow or hinted', R: 'needed the solution' };
+  const items = logs.map((r) => {
+    const ins = r.insight || '';
+    // pasted code spans several lines: keep its layout in a monospace box
+    const body = !ins ? '<span class="sub">No insight written.</span>'
+      : ins.includes('\n') ? `<pre class="logcode">${esc(ins)}</pre>` : `<p>${esc(ins)}</p>`;
+    return `<li><div class="loghead"><span class="dot ${esc(r.result)}" aria-hidden="true"></span>
+      <b>${esc(word[r.result] || r.result)}</b><span>${esc(r.date)} · Day ${esc(r.day)} · ${esc(r.minutes || '?')} min · ${esc(r.pattern)}</span></div>${body}</li>`;
+  }).join('');
+  return `<div class="logpanel"><p class="sub">${logs.length} attempt${logs.length === 1 ? '' : 's'} logged, newest first.</p><ol>${items}</ol></div>`;
+}
+
+// one-line version of an insight for the row: the full text (and any pasted code) is under "Logs"
+function shortInsight(text) {
+  const lines = text.split('\n');
+  let first = '';
+  for (const line of lines) {
+    if (line.trim()) { first = line.trim(); break; }
+  }
+  const looksLikeCode = /^(\/\*|\/\/|\*|var |let |const |function|class |def |import )/.test(first) || first.endsWith('{');
+  if (looksLikeCode) return 'Code saved: open Logs to read it';
+  if (first.length > 140) first = first.slice(0, 140) + '…';
+  if (lines.length > 1 && lines.slice(1).some((l) => l.trim())) first += ' (more in Logs)';
+  return first;
+}
+
+function problemRow(item, day, opts = {}) {
+  const st = statusOf(item.lc);
+  const p = S.byLc.get(String(item.lc));
+  const due = S.dueSet.has(String(item.lc));
+  const stLabel = { G: 'Green: solved alone in time', Y: 'Yellow: slow or hinted', R: 'Red: needed the solution' }[st] || 'Not tried yet';
+  let extra = '';
+  if (opts.review) extra = `<span class="note">Last: ${stLabel.split(':')[0].toLowerCase()}${item.overdue > 0 ? ` · <span class="over">${item.overdue} day${item.overdue > 1 ? 's' : ''} overdue</span>` : ''}${item.insight ? ` · ${esc(shortInsight(item.insight))}` : ''}</span>`;
+  else if (item.note) extra = `<span class="note">${inline(item.note)}</span>`;
+  else if (p && p.insight) extra = `<span class="note">${esc(shortInsight(p.insight))}</span>`;
+  const href = item.slug ? `https://leetcode.com/problems/${item.slug}/` : `https://leetcode.com/problems/` ;
+  const title = item.title || item.name;
+  const data = esc(JSON.stringify({ lc: item.lc, name: title, diff: item.diff || 'M', pattern: patternFor(item, day) }));
+  // where Back should land after following a link to Patterns: this row, on this page
+  const back = currentView === 'plan' && day ? `#/plan/${day.day}/lc-${item.lc}` : `#/today/lc-${item.lc}`;
+  const sol = solutionHref(item.lc);
+  const xref = sol ? `<span class="xref"><a href="${sol}" data-back="${back}" title="Worked solution, step-by-step trace and code">Solution</a><a href="${sectionHref(item.lc)}" data-back="${back}" title="Pattern ${esc(S.solved[item.lc] || '')}: triggers, template, traps">${esc(sectionName(item.lc))}</a></span>` : '';
+  const rowId = currentView === 'plan' && day ? ` id="plan-${day.day}-lc-${esc(item.lc)}"` : '';
+  const nLogs = logsFor(item.lc).length;
+  const open = openLogs.has(String(item.lc));
+  return `<li class="row"${rowId} data-lc="${esc(item.lc)}">
+    <span class="sq ${item.section === 'stretch' ? 'stretch' : ''} ${st}" role="img" aria-label="${stLabel}" title="${stLabel}"></span>
+    <span class="num">${esc(item.lc)}</span>
+    <span class="t"><a href="${href}" target="_blank" rel="noopener">${esc(title)}</a>${item.diff ? `<span class="diff">${DIFF[item.diff]}</span>` : ''}${due && !opts.review ? ' <span class="over">review due</span>' : ''}${xref}${extra}</span>
+    <span class="acts"><button class="btn small" type="button" data-start='${data}'>Start timer</button><button class="btn small" type="button" data-log='${data}'>Log</button>${nLogs ? `<button class="btn small ghost" type="button" data-logs="${esc(item.lc)}" aria-expanded="${open}">Logs (${nLogs})</button>` : ''}</span>
+    ${open && nLogs ? logPanel(item.lc) : ''}
+  </li>`;
+}
+
+function taskRow(t) {
+  const done = !!S.progress[t.id];
+  return `<li class="row task ${done ? 'done' : ''}"><label><input type="checkbox" data-task="${t.id}" ${done ? 'checked' : ''}><span class="t">${inline(t.text)}</span></label></li>`;
+}
+
+// ===================================================================== hero
+function renderHero(intro) {
+  const d = clampDay(S.day);
+  const day = dayOf(d);
+  const word = S.day < 0 ? 'Starts soon' : S.day > 14 ? 'Maintenance' : `Day ${S.day}`;
+  const sub = S.day < 0 ? `Day 1 is ${S.start}` : S.day > 14 ? 'Past day 14: keep the review queue alive' : 'of 14';
+  let k = 0;
+  const cols = S.days.map((dd) => {
+    const probs = dd.items.filter((x) => x.kind === 'problem');
+    const core = probs.filter((x) => x.section === 'core');
+    const str = probs.filter((x) => x.section === 'stretch');
+    const tasks = dd.items.filter((x) => x.kind === 'task');
+    const sq = (x, cls) => `<span class="sq ${cls} ${statusOf(x.lc)}" style="--i:${k++}"></span>`;
+    const parts = [
+      ...core.map((x) => sq(x, '')),
+      ...(str.length ? ['<span class="sep"></span>'] : []),
+      ...str.map((x) => sq(x, 'stretch')),
+      ...(tasks.length ? ['<span class="sep"></span>'] : []),
+      ...tasks.map((t) => `<span class="sq task ${S.progress[t.id] ? 'done' : ''}" style="--i:${k++}"></span>`),
+    ];
+    const solved = core.filter((x) => statusOf(x.lc)).length;
+    const label = `Day ${dd.day}: ${dd.title}. ${solved} of ${core.length} core problems attempted.`;
+    // column-reverse: first child sits at the bottom, so the number goes first
+    return `<a class="col ${dd.day === S.day ? 'today' : ''} ${dd.day < S.day ? 'past' : ''}" href="#/plan/${dd.day}" aria-label="${esc(label)}" title="${esc(label)}">
+      <span class="n">${dd.day}</span>${parts.reverse().join('')}</a>`;
+  }).join('');
+  $('#hero').innerHTML = `
+    <div>
+      <p class="dayno">${word}</p>
+      <p class="dayof">${esc(sub)}</p>
+      <p class="daytitle">${day ? esc(day.title) : ''}</p>
+      <p class="daymeta">${esc(S.now)} · ${S.totals.unique} problems tried · ${S.due.length} due for review</p>
+    </div>
+    <div>
+      <div class="strip ${intro ? 'intro' : ''}">${cols}</div>
+      <div class="legend" aria-hidden="true">
+        <span><i class="sq G"></i>solved alone in time</span><span><i class="sq Y"></i>slow or hinted</span>
+        <span><i class="sq R"></i>needed the solution</span><span><i class="sq"></i>not tried</span>
+        <span><i class="sq stretch"></i>stretch</span><span><i class="sq task"></i>task or mock</span>
+      </div>
+    </div>`;
+}
+
+// ===================================================================== views
+function viewToday() {
+  const d = clampDay(S.day);
+  const day = dayOf(d);
+  const probs = day.items.filter((x) => x.kind === 'problem');
+  const core = probs.filter((x) => x.section === 'core');
+  const str = probs.filter((x) => x.section === 'stretch');
+  const tasks = day.items.filter((x) => x.kind === 'task');
+  const behind = S.days.filter((x) => x.day < d).flatMap((x) => x.items.filter((i) => i.kind === 'problem' && i.section === 'core' && !statusOf(i.lc)).map((i) => ({ i, x })));
+
+  let banner = '';
+  if (S.day < 0) banner = `<p class="banner">Your plan starts on ${esc(S.start)}. Showing Day 0 so you can set up early.</p>`;
+  if (S.day > 14) banner = `<p class="banner">The 14 days are done. Maintenance mode: clear the review queue daily, do 2 problems from the company pack that matches your next interview, and one 70-minute mock every 3 days.</p>`;
+
+  const main = `
+    ${banner}
+    <h2 class="sec">Review first</h2>
+    <p class="sub">Re-solve these from a blank file before anything new. Don't look at your old code.</p>
+    ${S.due.length ? `<ul class="rows">${S.due.map((x) => problemRow({ ...x, title: x.name }, day, { review: true })).join('')}</ul>` : '<p class="empty">Nothing due for review. Start with today\'s core problems.</p>'}
+
+    ${day.learn ? `<h2 class="sec">Learn</h2><p class="sub">Read this, then type each template twice from memory before solving.</p><div class="prose"><p>${inline(day.learn)}</p></div>` : ''}
+    ${day.why ? `<div class="prose"><p>${inline(day.why)}</p></div>` : ''}
+
+    ${core.length ? `<h2 class="sec">Core problems</h2><p class="sub">The minimum for today. Easy to hard, in order.</p><ul class="rows">${core.map((x) => problemRow(x, day)).join('')}</ul>` : ''}
+    ${tasks.length ? `<h2 class="sec">${core.length ? 'Tasks and mocks' : 'Today\'s work'}</h2><ul class="rows">${tasks.map(taskRow).join('')}</ul>` : ''}
+    ${day.notes.length ? `<div class="prose">${day.notes.map((n) => `<p>${inline(n)}</p>`).join('')}</div>` : ''}
+    ${str.length ? `<h2 class="sec">Stretch, if there's time</h2><p class="sub">Skip without guilt. Never skip review for these.</p><ul class="rows">${str.map((x) => problemRow(x, day)).join('')}</ul>` : ''}
+    ${behind.length ? `<h2 class="sec">Catch up (${behind.length})</h2><p class="sub">Core problems from earlier days you haven't tried. Do these before stretch.</p><ul class="rows">${behind.map(({ i, x }) => problemRow(i, x)).join('')}</ul>` : ''}
+  `;
+  return `<div class="cols"><div>${main}</div><aside class="side">${sidePanel()}</aside></div>`;
+}
+
+function sidePanel() {
+  const t = S.totals;
+  const pats = S.patterns;
+  const cp = (S.checkpoints || []).find((c) => c.day >= S.day) || (S.checkpoints || []).slice(-1)[0];
+  return `
+    <section><h3>Today so far</h3>
+      <div class="kv"><div><div class="big">${t.todayAttempts}</div><span>attempts</span></div><div><div class="big">${t.todayMinutes}</div><span>minutes solving</span></div></div>
+    </section>
+    <section><h3>Today's journal</h3>
+      ${(() => { const n = notesFor(localDate()).length; return `<p class="sub" style="margin:0 0 6px">${n ? `${n} note${n > 1 ? 's' : ''} so far today.` : 'Nothing yet. Write down what clicks while it\'s fresh.'}</p>`; })()}
+      <a href="#/journal/${localDate()}">Open today's journal</a>
+    </section>
+    <section><h3>Pattern strength</h3>
+      ${pats.length ? pats.map((p) => `<div class="pat"><span>${esc(p.pattern)}</span>
+        <span class="bar" role="img" aria-label="${p.G} green, ${p.Y} yellow, ${p.R} red of ${p.total}"><i style="width:${100 * p.G / p.total}%;background:var(--g)"></i><i style="width:${100 * p.Y / p.total}%;background:var(--y)"></i><i style="width:${100 * p.R / p.total}%;background:var(--r)"></i></span>
+        <span class="${p.pct < 50 ? 'weak' : ''}">${p.G}/${p.total}${p.pct < 50 ? ' weak' : ''}</span></div>`).join('')
+        : '<p class="sub">Log your first problem and your patterns show up here. Under 50% green means weak.</p>'}
+    </section>
+    <section><h3>Overall</h3>
+      <div class="kv"><div><div class="big">${t.unique}</div><span>problems</span></div><div><div class="big" style="color:var(--g)">${t.G}</div><span>green</span></div><div><div class="big" style="color:var(--y)">${t.Y}</div><span>yellow</span></div><div><div class="big" style="color:var(--r)">${t.R}</div><span>red</span></div></div>
+    </section>
+    ${cp ? `<section class="check"><h3>Next checkpoint</h3><b>${esc(cp.when)}: ${inline(cp.target)}</b><span class="sub">If you miss it: ${inline(cp.miss)}</span></section>` : ''}
+  `;
+}
+
+function viewPlan() {
+  let html = '', lastPhase = null;
+  for (const d of S.days) {
+    if (d.phase && d.phase !== lastPhase) {
+      const ph = S.phases.find((p) => p.title === d.phase);
+      html += `<div class="phase"><h2>${esc(d.phase)}</h2>${ph && ph.intro ? `<p>${inline(ph.intro)}</p>` : ''}</div>`;
+      lastPhase = d.phase;
+    }
+    const probs = d.items.filter((x) => x.kind === 'problem');
+    const core = probs.filter((x) => x.section === 'core'), str = probs.filter((x) => x.section === 'stretch');
+    const tasks = d.items.filter((x) => x.kind === 'task');
+    const done = core.filter((x) => statusOf(x.lc)).length;
+    html += `<section class="day ${d.day === S.day ? 'is-today' : ''}" id="day-${d.day}">
+      <div class="dayhead"><span class="dn">Day ${d.day}</span><h3>${esc(d.title)}</h3><span class="meta">${esc(d.date)}${core.length ? ` · ${done} of ${core.length} core tried` : ''}</span></div>
+      ${d.learn ? `<div class="prose"><p>Learn: ${inline(d.learn)}</p></div>` : ''}
+      ${d.why ? `<div class="prose"><p>${inline(d.why)}</p></div>` : ''}
+      ${core.length ? `<ul class="rows">${core.map((x) => problemRow(x, d)).join('')}</ul>` : ''}
+      ${tasks.length ? `<ul class="rows">${tasks.map(taskRow).join('')}</ul>` : ''}
+      ${d.notes.length ? `<div class="prose">${d.notes.map((n) => `<p>${inline(n)}</p>`).join('')}</div>` : ''}
+      ${str.length ? `<p class="sub" style="margin-top:14px">Stretch</p><ul class="rows">${str.map((x) => problemRow(x, d)).join('')}</ul>` : ''}
+    </section>`;
+  }
+  return `<div class="md" style="max-width:none"><h1>The 14-day plan</h1><p class="sub">Rendered live from ROADMAP.md. Edit the markdown, refresh, and this updates.</p></div>${html}`;
+}
+
+let nbFilter = { q: '', pattern: '' };
+function viewNotebook() {
+  const rows = [...S.rows].reverse().filter((r) =>
+    (!nbFilter.pattern || r.pattern === nbFilter.pattern) &&
+    (!nbFilter.q || (r.name + ' ' + r.insight + ' ' + r.lc).toLowerCase().includes(nbFilter.q.toLowerCase())));
+  const pats = [...new Set(S.rows.map((r) => r.pattern))].sort();
+  return `<div class="md" style="max-width:none"><h1>Notebook</h1></div>
+    <p class="sub">Every attempt you've logged, newest first. The insight column is your personal cheat sheet: read it the night before an interview.</p>
+    <div class="filters">
+      <input type="search" id="nb-q" placeholder="Search problems and insights" value="${esc(nbFilter.q)}" aria-label="Search">
+      <select id="nb-p" aria-label="Filter by pattern"><option value="">All patterns</option>${pats.map((p) => `<option ${p === nbFilter.pattern ? 'selected' : ''}>${esc(p)}</option>`).join('')}</select>
+    </div>
+    ${S.rows.length === 0 ? '<p class="empty">No attempts yet. Log one from Today, or run node tools/log.js in the terminal.</p>' :
+    `<div style="overflow-x:auto"><table class="log"><thead><tr><th>Date</th><th>Day</th><th>Problem</th><th>Pattern</th><th>Diff</th><th>Min</th><th>Result</th><th>Insight</th></tr></thead><tbody>
+    ${rows.map((r) => `<tr><td>${esc(r.date)}</td><td>${esc(r.day)}</td><td>${esc(r.lc)}. ${esc(r.name)}</td><td>${esc(r.pattern)}</td><td>${esc(r.diff)}</td><td>${esc(r.minutes)}</td>
+      <td><span class="dot ${esc(r.result)}" role="img" aria-label="${esc(r.result)}"></span> ${esc(r.result)}</td><td class="ins">${esc(r.insight)}</td></tr>`).join('')}
+    </tbody></table></div>`}`;
+}
+
+// ===================================================================== journal (notes/YYYY-MM-DD.md)
+function localDate(d = new Date()) { const p = (n) => String(n).padStart(2, '0'); return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`; }
+function dayNum(date) {
+  const [a, b] = [S.start, date].map((x) => { const [y, m, d] = x.split('-').map(Number); return new Date(y, m - 1, d); });
+  return Math.round((b - a) / 86400000) + 1;
+}
+function dayTitle(date) { const n = dayNum(date); return n >= 1 ? `Day ${n} · ${date}` : date; }
+function notesFor(date) { return ((S.notes || []).find((d) => d.date === date) || { sections: [] }).sections; }
+function noteText(date, key) { const s = notesFor(date).find((x) => x.key === key); return s ? s.text : ''; }
+function setNotesDay(date, sections) {
+  S.notes = (S.notes || []).filter((d) => d.date !== date);
+  if (sections.length) S.notes.push({ date, sections });
+  S.notes.sort((a, b) => b.date.localeCompare(a.date));
+}
+function problemName(lc) {
+  const p = S.byLc.get(String(lc)); if (p) return p.name;
+  for (const d of S.days) for (const it of d.items) if (it.kind === 'problem' && String(it.lc) === String(lc)) return it.title;
+  return '';
+}
+
+// Autosave: one debounced save per section ("date|key"). Flushed before every re-render and when the tab is hidden.
+const pendingNotes = new Map();
+function setNoteStatus(id, msg, bad = false) {
+  document.querySelectorAll('[data-nstatus]').forEach((el) => { if (el.dataset.nstatus === id) { el.textContent = msg; el.classList.toggle('bad', bad); } });
+}
+function queueNoteSave(id, title, text) {
+  const cur = pendingNotes.get(id);
+  if (cur) clearTimeout(cur.timer);
+  const [date, key] = id.split('|');
+  const entry = { payload: { date, key, title, text } };
+  entry.timer = setTimeout(() => flushNote(id), 700);
+  pendingNotes.set(id, entry);
+  setNoteStatus(id, 'Saving…');
+}
+async function flushNote(id) {
+  const e = pendingNotes.get(id); if (!e) return;
+  clearTimeout(e.timer); pendingNotes.delete(id);
+  try {
+    const r = await fetch('/api/notes', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(e.payload), keepalive: true });
+    const j = await r.json();
+    if (!r.ok) throw new Error((j.errors || [j.error]).join(' '));
+    setNotesDay(j.date, j.sections);
+    setNoteStatus(id, e.payload.text.trim() ? `Saved to notes/${j.date}.md` : 'Empty, so nothing is saved');
+  } catch (err) {
+    setNoteStatus(id, `Not saved (${err.message}). Your text is still here: type again to retry, or check the server is running.`, true);
+  }
+}
+function flushAllNotes() { return Promise.all([...pendingNotes.keys()].map(flushNote)); }
+window.addEventListener('pagehide', flushAllNotes);
+
+let jq = '', jDate = null;
+const jEditing = new Map();   // "date|key" -> title, for problem sections open in an editor
+
+function jSection(date, s, isDay) {
+  const id = `${date}|${s.key}`;
+  const editing = jEditing.has(id) || (isDay && !s.text);
+  const lc = isDay ? null : s.key.slice(3);
+  const atts = isDay ? [] : S.rows.filter((r) => r.date === date && r.lc === lc);
+  const H = isDay ? 'h2' : 'h3';
+  const ph = isDay ? 'Techniques, patterns, mistakes, the thing that finally clicked. Markdown works: - lists, `code`, ``` code blocks.'
+    : 'What you tried, what tripped you up, the trick that made it work.';
+  return `<section class="jsec">
+    <div class="jhead"><${H}>${esc(s.title)}</${H}>
+      <span class="acts">${editing ? `<span class="nstatus" data-nstatus="${esc(id)}">Saves as you type</span>` : ''}
+      <button class="btn small" type="button" data-jedit="${esc(id)}" data-jtitle="${esc(s.title)}">${editing ? 'Done' : 'Edit'}</button></span></div>
+    ${atts.map((r) => `<p class="jatt"><span class="dot ${esc(r.result)}" role="img" aria-label="${esc(r.result)}"></span> Logged ${esc(r.result)} · ${esc(r.minutes)} min · ${esc(r.pattern)}${r.insight ? ` · ${esc(r.insight.split('\n')[0])}` : ''}</p>`).join('')}
+    ${editing ? `<textarea class="note" data-note="${esc(id)}" data-title="${esc(s.title)}" aria-label="Notes: ${esc(s.title)}" placeholder="${esc(ph)}">${esc(s.text)}</textarea>`
+      : `<div class="jbody md">${md(s.text, true)}</div>`}
+  </section>`;
+}
+
+function viewJournal(date) {
+  const today = localDate();
+  jDate = /^\d{4}-\d{2}-\d{2}$/.test(date || '') ? date : today;
+  const dates = [...new Set([today, jDate, ...(S.notes || []).map((d) => d.date), ...S.rows.map((r) => r.date)])].filter((d) => /^\d{4}-\d{2}-\d{2}$/.test(d)).sort().reverse();
+  const nav = `<nav class="toc" aria-label="Journal days"><div class="docs">${dates.map((d) => {
+    const n = notesFor(d).length;
+    return `<a href="#/journal/${d}" ${d === jDate && !jq ? 'aria-current="page"' : ''}>${esc(dayTitle(d))}<span class="c"> · ${n ? `${n} note${n > 1 ? 's' : ''}` : 'empty'}</span></a>`;
+  }).join('')}</div></nav>`;
+
+  const search = `<div class="filters"><input type="search" id="j-q" placeholder="Search all your notes" value="${esc(jq)}" aria-label="Search all notes" style="min-width:280px"></div>`;
+  let body;
+  if (jq) {
+    const q = jq.toLowerCase();
+    const hits = (S.notes || []).flatMap((d) => d.sections.filter((s) => (s.title + '\n' + s.text).toLowerCase().includes(q)).map((s) => ({ d, s })));
+    body = `<div class="md" style="max-width:none"><h1>Search</h1></div>${search}
+      ${hits.length ? hits.map(({ d, s }) => `<div class="jhit"><div class="meta"><a href="#/journal/${d.date}">${esc(dayTitle(d.date))}</a></div>
+        <h3 style="margin:2px 0 6px">${esc(s.title)}</h3><div class="jbody md">${md(s.text, true)}</div></div>`).join('')
+        : `<p class="empty">Nothing in your notes matches “${esc(jq)}”.</p>`}`;
+  } else {
+    const secs = notesFor(jDate);
+    const daySec = secs.find((s) => s.key === 'day') || { key: 'day', title: 'What I learned today', text: '' };
+    const probs = secs.filter((s) => s.key !== 'day');
+    for (const [id, title] of jEditing) {
+      const [d, k] = id.split('|');
+      if (d === jDate && k !== 'day' && !probs.some((s) => s.key === k)) probs.push({ key: k, title, text: '' });
+    }
+    const logged = [...new Map(S.rows.filter((r) => r.date === jDate).map((r) => [r.lc, r])).values()].filter((r) => !probs.some((s) => s.key === 'lc-' + r.lc));
+    body = `<div class="md" style="max-width:none"><h1>${esc(dayTitle(jDate))}</h1></div>
+      <p class="sub">What you learned, in your words. Saves as you type to <code>notes/${esc(jDate)}.md</code>, plain markdown you can also open in VS Code.
+        Starting a timer on a problem opens a notes box for it.</p>
+      ${search}
+      ${jSection(jDate, daySec, true)}
+      ${probs.map((s) => jSection(jDate, s, false)).join('')}
+      <section class="jsec"><div class="jhead"><h3>Add notes for a problem</h3></div>
+        ${logged.length ? `<p class="sub" style="margin:6px 0 0">Logged ${jDate === today ? 'today' : 'this day'} with no notes yet:</p>
+          <div class="jadd">${logged.map((r) => `<button class="btn small" type="button" data-jnew="${esc(r.lc)}" data-jname="${esc(r.name)}">${esc(r.lc)}. ${esc(r.name)}</button>`).join('')}</div>` : ''}
+        <form class="jadd" id="jaddForm" novalidate>
+          <input type="text" name="lc" inputmode="numeric" placeholder="Problem #" aria-label="Problem number">
+          <input type="text" class="jname" name="name" placeholder="Name (filled in if it's on the plan)" aria-label="Problem name">
+          <button class="btn small" type="submit">Add section</button>
+        </form>
+      </section>`;
+  }
+  return `<div class="doc">${nav}<article>${body}</article></div>`;
+}
+
+function openJournalSection(lc, name) {
+  const id = `${jDate}|lc-${lc}`;
+  jEditing.set(id, `${lc}. ${name || problemName(lc) || 'Problem ' + lc}`);
+  route().then(() => { const ta = [...document.querySelectorAll('textarea[data-note]')].find((x) => x.dataset.note === id); if (ta) { ta.focus(); ta.scrollIntoView({ block: 'center' }); } });
+}
+
+let currentDoc = null;
+async function viewDoc(key, anchor) {
+  currentDoc = key;
+  if (!docCache[key]) {
+    const r = await fetch('/api/doc/' + encodeURIComponent(key));
+    if (!r.ok) return `<div class="err-screen"><h2 class="sec">That guide isn't here</h2><p>There's no document called ${esc(key)}. Pick one from the list.</p></div>`;
+    docCache[key] = await r.text();
+  }
+  const html = md(docCache[key]);
+  const heads = [...docCache[key].matchAll(/^##\s+(.+)$/gm)].map((m) => m[1]);
+  const list = S.docs.filter((k) => k !== 'ROADMAP');
+  return `<div class="doc">
+    <nav class="toc" aria-label="Guides and sections">
+      <div class="docs">${list.map((k) => `<a href="#/doc/${k}" ${k === key ? 'aria-current="page"' : ''}>${esc(DOC_TITLES[k] || k)}</a>`).join('')}</div>
+      <hr>
+      ${heads.map((h) => `<a href="#/doc/${key}/${slug(h.replace(/`/g, ''))}">${inline(h)}</a>`).join('')}
+    </nav>
+    <article class="md">${html}</article></div>`;
+}
+
+// ===================================================================== routing
+async function route(intro = false) {
+  await flushAllNotes();   // never re-render over a note that hasn't reached the server yet
+  const hash = location.hash || '#/today';
+  const parts = hash.slice(2).split('/');
+  const v = $('#view');
+  document.querySelectorAll('.top nav a').forEach((a) => {
+    const target = a.getAttribute('href');
+    const on = hash === target || hash.startsWith(target + '/') || (target === '#/today' && hash === '#/');
+    if (on) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
+  });
+  renderHero(intro);
+  currentView = parts[0] || 'today';
+  if (parts[0] === 'plan') {
+    v.innerHTML = viewPlan();
+    const t = document.getElementById('day-' + (parts[1] ?? clampDay(S.day)));
+    const row = parts[2] ? document.getElementById(`plan-${parts[1]}-${parts[2]}`) : null;   // #/plan/3/lc-15
+    if (row) focusTarget(row);
+    else if (t && parts[1] !== undefined) t.scrollIntoView();
+  } else if (parts[0] === 'journal') {
+    v.innerHTML = viewJournal(parts[1]);
+  } else if (parts[0] === 'notebook') {
+    v.innerHTML = viewNotebook();
+  } else if (parts[0] === 'doc') {
+    v.innerHTML = await viewDoc(parts[1] || 'README');
+    if (parts[2]) {
+      const t = document.getElementById(decodeURIComponent(parts[2]));
+      if (t) {
+        for (let d = t.closest('details'); d; d = d.parentElement && d.parentElement.closest('details')) d.open = true;
+        if (t.tagName === 'DETAILS') focusTarget(t);
+        else t.scrollIntoView();
+      }
+    }
+    else window.scrollTo(0, 0);
+  } else {
+    v.innerHTML = viewToday();
+    const m = (parts[1] || '').match(/^lc-(\d+)$/);                                         // #/today/lc-15
+    const row = m ? document.querySelector(`#view .row[data-lc="${m[1]}"]`) : null;
+    if (row) focusTarget(row);
+  }
+}
+let currentView = 'today';
+// scroll a jump target into the middle of the screen and flash it, so you can see where you landed
+function focusTarget(el) {
+  const where = { block: el.tagName === 'DETAILS' ? 'start' : 'center' };
+  el.scrollIntoView(where);
+  const y = scrollY;
+  // on a fresh page load the web fonts arrive later and push content down: re-align once, unless you already scrolled
+  document.fonts.ready.then(() => { if (Math.abs(scrollY - y) < 2 && el.isConnected) el.scrollIntoView(where); });
+  el.classList.remove('flash');
+  void el.offsetWidth;                     // restart the animation if it is already there
+  el.classList.add('flash');
+}
+window.addEventListener('hashchange', () => route());
+
+// ===================================================================== timer
+const TKEY = 'grind.timer';
+let tick = null;
+function timerState() { try { return JSON.parse(localStorage.getItem(TKEY)); } catch { return null; } }
+function elapsedMs(t) { return t.accum + (t.running ? Date.now() - t.startedAt : 0); }
+function fmt(ms) { const s = Math.floor(ms / 1000); return `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`; }
+function startTimer(p) {
+  const cur = timerState();
+  if (cur && (cur.running || cur.accum > 0) && !confirm(`A timer is already going for ${cur.p.lc}. ${cur.p.name}. Replace it? Its notes are already saved.`)) return;
+  const date = localDate();
+  localStorage.setItem(TKEY, JSON.stringify({ p, date, startedAt: Date.now(), accum: 0, running: true, notesOpen: true, notes: noteText(date, 'lc-' + p.lc) }));
+  renderTimer();
+}
+function saveTimer(t) { localStorage.setItem(TKEY, JSON.stringify(t)); }
+function renderTimer() {
+  const t = timerState(), el = $('#timer');
+  clearInterval(tick);
+  if (!t) { el.hidden = true; el.innerHTML = ''; document.body.style.paddingBottom = ''; return; }
+  el.hidden = false;
+  const [approach, total] = CAPS[t.p.diff] || CAPS.M;
+  const date = t.date || localDate();
+  const nid = `${date}|lc-${t.p.lc}`, title = `${t.p.lc}. ${t.p.name}`;
+  const text = t.notes ?? noteText(date, 'lc-' + t.p.lc);
+  // Built once; the 1-second tick only updates the clock, so typing in the notes box is never interrupted.
+  el.innerHTML = `${t.notesOpen ? `<div class="wrap tnotes">
+      <div class="nhead"><span><b>Notes</b> · what you're trying, what clicked, what tripped you up. Goes into <a href="#/journal/${date}">${esc(dayTitle(date))}</a>.</span>
+        <span class="nstatus" data-nstatus="${esc(nid)}">${text ? 'Saved' : ''}</span></div>
+      <textarea id="t-notes" data-note="${esc(nid)}" data-title="${esc(title)}" aria-label="Notes for ${esc(title)}"
+        placeholder="First idea: brute force O(n²)… then: sort + two pointers? Edge case: empty array.">${esc(text)}</textarea></div>` : ''}
+    <div class="wrap">
+      <span class="clock" role="timer" aria-live="off"></span>
+      <span class="what"><b>${esc(title)}</b><small class="cap"></small></span>
+      <button class="btn small" type="button" id="t-notes-toggle" aria-expanded="${!!t.notesOpen}">${t.notesOpen ? 'Hide notes' : 'Notes'}</button>
+      <button class="btn small" type="button" id="t-pause">${t.running ? 'Pause' : 'Resume'}</button>
+      <button class="btn small solid" type="button" id="t-log">Stop and log</button>
+      <button class="btn small" type="button" id="t-discard">Discard</button></div>`;
+  const clock = $('.clock', el), cap = $('.cap', el);
+  const draw = () => {
+    const ms = elapsedMs(t), min = ms / 60000;
+    cap.textContent = min >= total ? `Past the ${total}-minute cap. Read the approach, close it, write it yourself, log red.`
+      : min >= approach ? `Past ${approach} minutes. If you still have no approach, read a hint.`
+      : `Caps: approach by ${approach} min, done by ${total} min.`;
+    clock.textContent = fmt(ms);
+    el.classList.toggle('past-cap', min >= total);
+  };
+  draw();
+  if (t.running) tick = setInterval(draw, 1000);
+  document.body.style.paddingBottom = (el.offsetHeight + 20) + 'px';
+}
+document.addEventListener('click', (e) => {
+  if (e.target.id === 't-pause') {
+    const t = timerState();
+    if (t.running) { t.accum = elapsedMs(t); t.running = false; } else { t.startedAt = Date.now(); t.running = true; }
+    saveTimer(t); renderTimer();
+  }
+  if (e.target.id === 't-notes-toggle') {
+    const t = timerState(); t.notesOpen = !t.notesOpen; saveTimer(t); renderTimer();
+    if (t.notesOpen) $('#t-notes').focus();
+  }
+  if (e.target.id === 't-discard') { if (confirm('Discard this timer? The time won\'t be logged. Your notes stay in the journal.')) { localStorage.removeItem(TKEY); renderTimer(); } }
+  if (e.target.id === 't-log') {
+    const t = timerState();
+    t.accum = elapsedMs(t); t.running = false; localStorage.setItem(TKEY, JSON.stringify(t)); renderTimer();
+    openLog(t.p, Math.max(1, Math.round(t.accum / 60000)), true);
+  }
+});
+
+// ===================================================================== log dialog
+const dlg = $('#logDlg'), form = $('#logForm');
+let fromTimer = false;
+function openLog(p = {}, minutes = '', viaTimer = false) {
+  fromTimer = viaTimer;
+  form.reset();
+  $('#logErr').hidden = true;
+  $('#f-pattern').innerHTML = S.patternList.map((x) => `<option>${x}</option>`).join('');
+  $('#f-lc').value = p.lc || '';
+  $('#f-name').value = p.name || '';
+  $('#f-pattern').value = p.pattern || dayOf(clampDay(S.day))?.pattern || 'hashing';
+  if (p.diff) form.querySelector(`#d-${p.diff}`).checked = true;
+  $('#f-min').value = minutes;
+  const prev = S.byLc.get(String(p.lc));
+  $('#logSub').textContent = prev ? `You've tried this ${prev.attempts} time${prev.attempts > 1 ? 's' : ''} before. Last result: ${{ G: 'green', Y: 'yellow', R: 'red' }[prev.last]}.`
+    : 'Be honest. The result decides when this problem comes back for review.';
+  if (viaTimer) {
+    const t = timerState();
+    if (t && (t.notes || '').trim()) $('#logSub').textContent += ` Your notes are saved in the journal; keep the insight below to one line.`;
+  }
+  dlg.showModal();
+  (p.lc ? (minutes ? $('#r-G') : $('#f-min')) : $('#f-lc')).focus();
+}
+$('#logCancel').addEventListener('click', () => dlg.close());
+$('#logAny').addEventListener('click', () => openLog());
+form.addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const fd = new FormData(form);
+  const body = Object.fromEntries(fd.entries());
+  const r = await fetch('/api/log', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+  const j = await r.json();
+  if (!r.ok) { const ul = $('#logErr'); ul.innerHTML = (j.errors || [j.error]).map((x) => `<li>${esc(x)}</li>`).join(''); ul.hidden = false; return; }
+  dlg.close();
+  if (fromTimer) { localStorage.removeItem(TKEY); renderTimer(); }
+  await load(); await route();
+  toast(`Logged ${body.lc}. ${body.name}: ${{ G: 'green', Y: 'yellow', R: 'red' }[body.result]}`);
+});
+
+function toast(msg) {
+  const t = document.createElement('div'); t.className = 'toast'; t.setAttribute('role', 'status'); t.textContent = msg;
+  document.body.appendChild(t); setTimeout(() => t.remove(), 2600);
+}
+
+document.addEventListener('click', (e) => {
+  const back = e.target.closest('a[data-back]');
+  if (back && !e.ctrlKey && !e.metaKey && !e.shiftKey && e.button === 0) history.replaceState(null, '', back.dataset.back);
+  const lg = e.target.closest('[data-logs]');
+  if (lg) {
+    // open/close the history panel in place (no re-render, so the page doesn't jump)
+    const lc = lg.dataset.logs;
+    const row = lg.closest('.row');
+    const panel = row.querySelector(':scope > .logpanel');
+    if (panel) {
+      panel.remove();
+      openLogs.delete(lc);
+      lg.setAttribute('aria-expanded', 'false');
+    } else {
+      row.insertAdjacentHTML('beforeend', logPanel(lc));
+      openLogs.add(lc);
+      lg.setAttribute('aria-expanded', 'true');
+    }
+  }
+  const s = e.target.closest('[data-start]'); if (s) startTimer(JSON.parse(s.dataset.start));
+  const l = e.target.closest('[data-log]'); if (l) openLog(JSON.parse(l.dataset.log));
+  const je = e.target.closest('[data-jedit]');
+  if (je) {
+    const id = je.dataset.jedit;
+    if (je.textContent.trim() === 'Done') { flushNote(id).then(() => { jEditing.delete(id); const y = scrollY; route().then(() => scrollTo(0, y)); }); }
+    else {
+      jEditing.set(id, je.dataset.jtitle);
+      const y = scrollY;
+      route().then(() => { scrollTo(0, y); const ta = [...document.querySelectorAll('textarea[data-note]')].find((x) => x.dataset.note === id); if (ta) ta.focus(); });
+    }
+  }
+  const jn = e.target.closest('[data-jnew]'); if (jn) openJournalSection(jn.dataset.jnew, jn.dataset.jname);
+});
+document.addEventListener('submit', (e) => {
+  if (e.target.id !== 'jaddForm') return;
+  e.preventDefault();
+  const f = e.target.elements, lc = f.lc.value.trim(), name = f.name.value.trim();
+  if (!/^\d+$/.test(lc)) { toast('Enter the problem number, like 49'); f.lc.focus(); return; }
+  openJournalSection(lc, name);
+});
+document.addEventListener('change', async (e) => {
+  if (e.target.dataset.task) {
+    const r = await fetch('/api/progress', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id: e.target.dataset.task, done: e.target.checked }) });
+    if (r.ok) { await load(); const y = scrollY; await route(); scrollTo(0, y); toast(e.target.checked ? 'Marked done' : 'Marked not done'); }
+  }
+  if (e.target.id === 'nb-p') { nbFilter.pattern = e.target.value; route(); }
+});
+document.addEventListener('input', (e) => {
+  const nid = e.target.dataset && e.target.dataset.note;
+  if (nid) {
+    if (e.target.id === 't-notes') { const t = timerState(); if (t) { t.notes = e.target.value; saveTimer(t); } }
+    else jEditing.set(nid, e.target.dataset.title);   // keep it open in an editor if the page re-renders
+    queueNoteSave(nid, e.target.dataset.title, e.target.value);
+  }
+  if (e.target.id === 'j-q') { jq = e.target.value; const pos = e.target.selectionStart; route().then(() => { const q = $('#j-q'); q.focus(); q.setSelectionRange(pos, pos); }); }
+  if (e.target.id === 'nb-q') { nbFilter.q = e.target.value; const pos = e.target.selectionStart; route().then(() => { const q = $('#nb-q'); q.focus(); q.setSelectionRange(pos, pos); }); }
+});
+
+// ===================================================================== checkpoints (from README table)
+async function loadCheckpoints() {
+  try {
+    const r = await fetch('/api/doc/README'); const txt = await r.text(); docCache.README = txt;
+    S.checkpoints = [...txt.matchAll(/^\|\s*(Day\s+(\d+)[^|]*)\|([^|]+)\|([^|]+)\|/gm)].map((m) => ({ when: m[1].trim(), day: Number(m[2]), target: m[3].trim(), miss: m[4].trim() }));
+  } catch { S.checkpoints = []; }
+}
+
+// ===================================================================== boot
+// ===================================================================== code language (JS / Python)
+const LKEY = 'grind.lang';
+function setLang(l) {
+  const lang = l === 'py' ? 'py' : 'js';
+  document.body.dataset.lang = lang;
+  document.querySelectorAll('[data-setlang]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.setlang === lang)));
+  try { localStorage.setItem(LKEY, lang); } catch { /* private mode */ }
+}
+document.querySelectorAll('[data-setlang]').forEach((b) => b.addEventListener('click', () => setLang(b.dataset.setlang)));
+setLang(localStorage.getItem(LKEY) || 'js');
+
+(async () => {
+  try {
+    await load(); await loadCheckpoints();
+    if (!localStorage.getItem(LKEY + '.chosen') && S.language) { setLang(S.language); localStorage.setItem(LKEY + '.chosen', '1'); }
+    await route(true);
+    renderTimer();
+  } catch (e) {
+    $('#view').innerHTML = `<div class="err-screen"><h2 class="sec">Can't reach the grind board server</h2>
+      <p>Start it from the project folder with <code>node app/server.js</code>, then reload this page.</p><p class="sub">${esc(e.message)}</p></div>`;
+  }
+})();
+</script>
+</body>
+</html>
