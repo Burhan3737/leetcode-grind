@@ -1,0 +1,9717 @@
+# Patterns: recognize → template → own it
+
+Interview problems are ~24 patterns wearing costumes. Your job is not to memorize 500 problems. It is to read a
+problem and say **"this is a sliding window"** within 2 minutes. Each section has:
+
+- **Triggers**: words or constraints in the problem that point to the pattern
+- **Worked example**: one real problem, traced step by step in a table, so you can *see* the pattern move.
+  Trace it yourself on paper first, then check against the table. (Every table was produced by running the code.)
+- **Same pattern, different costume**: other problem statements that are secretly the same pattern. Cover the arrow and
+  name the pattern yourself. Each problem number links to its worked solution
+- **Solved problems for this pattern** (end of each section): every roadmap problem for the pattern, plus the costume
+  problems, solved the same way as the worked example. They're collapsed, so try the problem first and open it after
+- **Template**: JavaScript and Python skeletons. Practise the one for **your** interview language (the app's language
+  switch hides the other). Type it from memory on the day you learn it, then again the next morning
+- **Traps**: the bugs that cost people OAs
+
+> Constraint → complexity cheat (read the constraints FIRST, they tell you the intended solution):
+>
+> | n up to | You need | Usually means |
+> |---|---|---|
+> | 10-20 | O(2ⁿ) / O(n!) | backtracking, subsets |
+> | 100-500 | O(n³) | triple loop is fine |
+> | 1,000-5,000 | O(n²) | double loop / 2-D DP is fine |
+> | 10⁵-10⁶ | O(n log n) or O(n) | sort, heap, binary search, hashing, two pointers, sliding window |
+> | 10⁹+ | O(log n) | binary search on the answer, math |
+
+## Pattern picker: what the problem says → what to try
+Read the problem, find the closest line, then jump to the section. If two lines match, the constraints table above decides.
+
+| The problem says… | Try | Example |
+|---|---|---|
+| "find a pair / duplicate / anagram", "seen before", "count occurrences" | [§1 Hashing](#1-hashing--frequency-map) | Two Sum |
+| sorted array, "pair that sums to", palindrome, "in place" | [§2 Two pointers](#2-two-pointers) | Two Sum II |
+| "longest / shortest substring or subarray such that…" (no negatives) | [§3 Sliding window](#3-sliding-window) | Longest Substring Without Repeating |
+| "number of subarrays that sum to k" (negatives allowed), "range sum" | [§4 Prefix sum](#4-prefix-sum--hashmap) | Subarray Sum Equals K |
+| "next greater / warmer", brackets, "evaluate expression" | [§5 Stack](#5-stack--monotonic-stack) | Daily Temperatures |
+| "max / min of every window of size k" | [§5 Monotonic deque](#5-stack--monotonic-stack) | Sliding Window Maximum |
+| sorted input, "minimum speed / capacity / time such that…", n up to 10⁹ | [§6 Binary search](#6-binary-search) | Koko Eating Bananas |
+| linked list, "cycle", "middle", "kth from the end", "reverse" | [§7 Linked list](#7-linked-list) | Reverse Linked List |
+| tree: depth, path, balanced, "lowest common ancestor" | [§8 Tree DFS](#8-tree-dfs-recursion) | Diameter of Binary Tree |
+| tree: "level by level", "right side view", "minimum depth" | [§9 Tree BFS](#9-tree-bfs-level-order) | Level Order Traversal |
+| "binary search tree", "kth smallest", "validate" | [§10 BST](#10-bst) | Validate BST |
+| "k largest / closest / most frequent", "merge k sorted", "running median" | [§11 Heap](#11-heap--top-k) | Kth Largest Element |
+| meetings, bookings, "merge overlapping" | [§12 Intervals](#12-intervals) | Merge Intervals |
+| "how many at the same time", "minimum rooms", "capacity at every point" | [§23 Line sweep](#23-line-sweep--difference-array) | Meeting Rooms II, Car Pooling |
+| grid of cells, "islands", "shortest path" with equal steps, "spread / rot" | [§13 Graph BFS/DFS](#13-graphs-bfs--dfs-grids-and-adjacency-lists) | Shortest Path in a Grid |
+| "prerequisites", "order of tasks with dependencies" | [§14 Topological sort](#14-topological-sort) | Course Schedule II |
+| "connected components", edges arrive one by one, "redundant edge" | [§15 Union-find](#15-union-find) | Redundant Connection |
+| shortest path with different positive weights | [§16 Dijkstra](#16-dijkstra) | Network Delay Time |
+| "design / implement a class", multi-part "now also support…" | [§17 Design](#17-design--oop-build-then-extend) | LRU Cache |
+| rotate, spiral, game of life, robot moving on a board | [§18 Matrix simulation](#18-matrix-simulation) | Rotate Image |
+| "number of ways", "minimum cost to reach", choices where greedy fails | [§19 DP](#19-dynamic-programming-1-d-first) | Coin Change |
+| "all subsets / permutations / combinations", n ≤ 20 | [§20 Backtracking](#20-backtracking) | Subsets |
+| "prefix", "autocomplete", "starts with", dictionary of words | [§21 Trie](#21-trie-prefix-tree) | Implement Trie |
+| "maximise / minimise" with a story: tasks, servers, trucks; sort then pick | [§22 Greedy](#22-greedy-sort-then-take-the-best-option-each-step) | Reorganize String |
+| "appears twice except one", "power of two", "count bits", O(1) memory | [§24 Bit tricks](#24-bit-tricks-xor-and-n--n---1) | Single Number |
+
+## 1. Hashing / frequency map
+**Triggers:** "find a pair/duplicate", "anagram", "count occurrences", "seen before", "group by", any time brute force is a nested loop looking something up.
+
+**Worked example: [1. Two Sum](https://leetcode.com/problems/two-sum/)**. `nums = [3, 8, 4, 6, 1]`, `target = 10`.
+
+Brute force tries every pair: O(n²). **Key idea:** for each number, the partner you need is `target - x`. Ask a hashmap "have I seen it?" in O(1), *then* store the current number.
+
+| i | x | need = 10 - x | seen (before) | action |
+|---|---|---|---|---|
+| 0 | 3 | 7 | `{}` | not seen, store 3 → 0 |
+| 1 | 8 | 2 | `{3: 0}` | not seen, store 8 → 1 |
+| 2 | 4 | 6 | `{3: 0, 8: 1}` | not seen, store 4 → 2 |
+| 3 | 6 | 4 | `{3: 0, 8: 1, 4: 2}` | **4 seen at index 2 → return [2, 3]** |
+
+Answer `[2, 3]` after one pass: O(n) time, O(n) space.
+
+**Same pattern, different costume** (say the pattern before reading further):
+- "Return true if any value appears at least twice" → a set of seen values ([217](#lc-217)).
+- "Are these two strings anagrams?" → compare frequency maps ([242](#lc-242)).
+- "Group the words that are anagrams of each other" → map from sorted-word key to list ([49](#lc-49)).
+- "Longest run of consecutive numbers, O(n)" → a set, and start counting only at numbers with no `x - 1` ([128](#lc-128)).
+
+**Template:**
+```js
+// value -> index (Two Sum shape): check BEFORE inserting
+const seen = new Map();
+for (let i = 0; i < nums.length; i++) {
+  const need = target - nums[i];
+  if (seen.has(need)) return [seen.get(need), i];
+  seen.set(nums[i], i);
+}
+
+// frequency count
+const count = new Map();
+for (const x of arr) {
+  if (count.has(x)) {
+    count.set(x, count.get(x) + 1);
+  } else {
+    count.set(x, 1);
+  }
+}
+
+// group by a computed key (Group Anagrams)
+const groups = new Map();
+for (const s of strs) {
+  const key = s.split('').sort().join('');     // or a 26-count array joined by '#'
+  if (!groups.has(key)) {
+    groups.set(key, []);
+  }
+  groups.get(key).push(s);
+}
+const res = [];
+for (const key of groups.keys()) {
+  res.push(groups.get(key));
+}
+return res;
+```
+```python
+# value -> index (Two Sum shape): check BEFORE inserting
+seen = {}
+for i in range(len(nums)):
+    need = target - nums[i]
+    if need in seen:
+        return [seen[need], i]
+    seen[nums[i]] = i
+
+# frequency count: .get(x, 0) gives 0 for a missing key (d[x] would raise KeyError)
+count = {}
+for x in arr:
+    count[x] = count.get(x, 0) + 1
+
+# group by a computed key (Group Anagrams)
+groups = {}
+for s in strs:
+    key = "".join(sorted(s))                # or tuple of 26 counts
+    if key not in groups:
+        groups[key] = []
+    groups[key].append(s)
+res = []
+for key in groups:
+    res.append(groups[key])
+return res
+```
+**Traps:** using a plain object `{}` with keys like `"__proto__"` or numbers (they become strings). Prefer `Map`/`Set`. `if (map.get(k))` is false when the value is `0`. Use `map.has(k)`. **Python:** `d[k]` raises `KeyError` for a missing key; use `d.get(k, 0)`, or check `if k in d` first.
+
+<!-- solved:begin -->
+### Solved problems for this pattern
+Try each one before opening it. Inside: the input, the key idea, a step-by-step trace from running the code, and the solution.
+
+<details id="lc-1">
+<summary><b>1. Two Sum</b> (Easy, Day 0)</summary>
+
+**[1. Two Sum](https://leetcode.com/problems/two-sum/)** (Easy, Day 0). This is the worked example at the top of this section, so the step-by-step trace is up there. Full solution:
+
+```js
+function twoSum(nums, target) {
+  const seen = new Map();                      // value -> index
+  for (let i = 0; i < nums.length; i++) {
+    const x = nums[i];
+    if (seen.has(target - x)) return [seen.get(target - x), i];
+    seen.set(x, i);
+  }
+}
+```
+```python
+def twoSum(nums, target):
+    seen = {}                                  # value -> index
+    for i in range(len(nums)):
+        x = nums[i]
+        if target - x in seen:
+            return [seen[target - x], i]
+        seen[x] = i
+```
+
+</details>
+
+<details id="lc-217">
+<summary><b>217. Contains Duplicate</b> (Easy, Day 0)</summary>
+
+**[217. Contains Duplicate](https://leetcode.com/problems/contains-duplicate/)** (Easy, Day 0). `nums = [5, 1, 8, 1, 3]`.
+
+Comparing every pair is O(n²). **Key idea:** keep a set of values seen so far. The first value that is already in the set is a duplicate, so you can stop right there.
+
+| i | x | seen (before) | action |
+|---|---|---|---|
+| 0 | 5 | `{}` | new, add 5 |
+| 1 | 1 | `{5}` | new, add 1 |
+| 2 | 8 | `{1, 5}` | new, add 8 |
+| 3 | 1 | `{1, 5, 8}` | **1 already seen → return true** |
+
+Answer `true`, found at the first repeat without reading the rest. O(n) time, O(n) space (sorting first would be O(n log n) time, O(1) extra).
+
+**Solution:**
+
+```js
+function containsDuplicate(nums) {
+  const seen = new Set();
+  for (const x of nums) {
+    if (seen.has(x)) return true;
+    seen.add(x);
+  }
+  return false;
+}
+```
+```python
+def containsDuplicate(nums):
+    seen = set()
+    for x in nums:
+        if x in seen:
+            return True
+        seen.add(x)
+    return False
+```
+
+</details>
+
+<details id="lc-242">
+<summary><b>242. Valid Anagram</b> (Easy, Day 0)</summary>
+
+**[242. Valid Anagram](https://leetcode.com/problems/valid-anagram/)** (Easy, Day 0). `s = "aacc"`, `t = "ccac"`.
+
+Sorting both strings and comparing works in O(n log n). **Key idea:** count the letters of `s`, then subtract the letters of `t`. If the lengths match and no count ever goes below 0, every count ends at 0.
+
+| step | char | count | note |
+|---|---|---|---|
+| count `s` | - | `{"a": 2, "c": 2}` | every letter of `s` is +1 |
+| `t` char | `"c"` | `{"a": 2, "c": 1}` | still ≥ 0 |
+| `t` char | `"c"` | `{"a": 2, "c": 0}` | still ≥ 0 |
+| `t` char | `"a"` | `{"a": 1, "c": 0}` | still ≥ 0 |
+| `t` char | `"c"` | `{"a": 1, "c": -1}` | **`c` went below 0 → false** |
+
+Answer `false`: `t` uses three `c`s but `s` only has two. O(n) time, O(1) space (at most 26 letters).
+
+**Solution:**
+
+```js
+function isAnagram(s, t) {
+  if (s.length !== t.length) return false;
+  const count = new Map();
+  for (const c of s) {
+    if (count.has(c)) {
+      count.set(c, count.get(c) + 1);
+    } else {
+      count.set(c, 1);
+    }
+  }
+  for (const c of t) {
+    if (count.has(c)) {
+      count.set(c, count.get(c) - 1);
+    } else {
+      count.set(c, -1);
+    }
+    if (count.get(c) < 0) return false;        // t has more of c than s
+  }
+  return true;
+}
+```
+```python
+def isAnagram(s, t):
+    if len(s) != len(t):
+        return False
+    count = {}
+    for c in s:
+        count[c] = count.get(c, 0) + 1
+    for c in t:
+        count[c] = count.get(c, 0) - 1
+        if count[c] < 0:                       # t has more of c than s
+            return False
+    return True
+```
+
+</details>
+
+<details id="lc-49">
+<summary><b>49. Group Anagrams</b> (Medium, Day 1)</summary>
+
+**[49. Group Anagrams](https://leetcode.com/problems/group-anagrams/)** (Medium, Day 1). `strs = ["eat", "tea", "tan", "ate", "nat", "bat"]`.
+
+Comparing every pair of words is O(n²). **Key idea:** anagrams have the same letters, so sorting a word's letters gives a key that every anagram shares. Group words in a hashmap by that key.
+
+| word | key = sorted letters | that group now |
+|---|---|---|
+| `"eat"` | `"aet"` | `["eat"]` |
+| `"tea"` | `"aet"` | `["eat", "tea"]` |
+| `"tan"` | `"ant"` | `["tan"]` |
+| `"ate"` | `"aet"` | `["eat", "tea", "ate"]` |
+| `"nat"` | `"ant"` | `["tan", "nat"]` |
+| `"bat"` | `"abt"` | `["bat"]` |
+
+Answer `[["eat", "tea", "ate"], ["tan", "nat"], ["bat"]]` (any order). O(n · k log k) for n words of length k.
+
+**Solution:**
+
+```js
+function groupAnagrams(strs) {
+  const groups = new Map();
+  for (const s of strs) {
+    const key = s.split('').sort().join('');
+    if (!groups.has(key)) {
+      groups.set(key, []);
+    }
+    groups.get(key).push(s);
+  }
+  const res = [];
+  for (const key of groups.keys()) {
+    res.push(groups.get(key));
+  }
+  return res;
+}
+```
+```python
+def groupAnagrams(strs):
+    groups = {}
+    for s in strs:
+        key = "".join(sorted(s))
+        if key not in groups:
+            groups[key] = []
+        groups[key].append(s)
+    res = []
+    for key in groups:
+        res.append(groups[key])
+    return res
+```
+
+</details>
+
+<details id="lc-347">
+<summary><b>347. Top K Frequent Elements</b> (Medium, Day 1)</summary>
+
+**[347. Top K Frequent Elements](https://leetcode.com/problems/top-k-frequent-elements/)** (Medium, Day 1). `nums = [5, 7, 5, 9, 7, 5]`, `k = 2`.
+
+Counting and then sorting by count is O(n log n); a heap of size k is O(n log k). **Key idea:** a count is between 1 and n, so put each number in bucket `count`, then walk the buckets from n down until you have k numbers. That is O(n).
+
+| step | contents | result so far |
+|---|---|---|
+| count | `{5: 3, 7: 2, 9: 1}` | - |
+| fill buckets (non-empty shown) | `{1: [9], 2: [7], 3: [5]}` | - |
+| read bucket 6 | `[]` | `[]` |
+| read bucket 5 | `[]` | `[]` |
+| read bucket 4 | `[]` | `[]` |
+| read bucket 3 | `[5]` | `[5]` |
+| read bucket 2 | `[7]` | `[5, 7]` **k reached, stop** |
+
+Answer `[5, 7]`. O(n) time and space: a count can't exceed n, so the bucket index replaces sorting.
+
+**Solution:**
+
+```js
+function topKFrequent(nums, k) {
+  const count = new Map();
+  for (const x of nums) {
+    if (count.has(x)) {
+      count.set(x, count.get(x) + 1);
+    } else {
+      count.set(x, 1);
+    }
+  }
+  const buckets = [];                          // buckets[c] = numbers seen exactly c times
+  for (let i = 0; i < nums.length + 1; i++) {
+    buckets.push([]);
+  }
+  for (const x of count.keys()) {
+    const c = count.get(x);
+    buckets[c].push(x);
+  }
+  const res = [];
+  for (let c = buckets.length - 1; c > 0; c--) {    // most frequent first
+    for (const x of buckets[c]) {
+      res.push(x);
+      if (res.length === k) return res;
+    }
+  }
+  return res;
+}
+```
+```python
+def topKFrequent(nums, k):
+    count = {}
+    for x in nums:
+        count[x] = count.get(x, 0) + 1
+    buckets = []                               # buckets[c] = numbers seen exactly c times
+    for _ in range(len(nums) + 1):
+        buckets.append([])
+    for x in count:
+        c = count[x]
+        buckets[c].append(x)
+    res = []
+    for c in range(len(buckets) - 1, 0, -1):        # most frequent first
+        for x in buckets[c]:
+            res.append(x)
+            if len(res) == k:
+                return res
+    return res
+```
+
+</details>
+
+<details id="lc-128">
+<summary><b>128. Longest Consecutive Sequence</b> (Medium, Day 1)</summary>
+
+**[128. Longest Consecutive Sequence](https://leetcode.com/problems/longest-consecutive-sequence/)** (Medium, Day 1). `nums = [100, 4, 200, 1, 3, 2]`.
+
+Sorting first costs O(n log n), and the problem asks for O(n). **Key idea:** put everything in a set. Only a number with no `x - 1` in the set starts a run, so count up from those numbers only. Each number is then counted once in total.
+
+| x | x - 1 in set? | action | run | best |
+|---|---|---|---|---|
+| 1 | no | start: count up to 4 | `[1, 2, 3, 4]` | 4 |
+| 2 | yes | skip: not the start of a run | - | 4 |
+| 3 | yes | skip: not the start of a run | - | 4 |
+| 100 | no | start: count up to 100 | `[100]` | 4 |
+| 4 | yes | skip: not the start of a run | - | 4 |
+| 200 | no | start: count up to 200 | `[200]` | 4 |
+
+Answer `4`. O(n): the inner count-up only runs from run starts, so each number is stepped over at most once in total. (Python visits the set in its own order; the order doesn't matter.)
+
+**Solution:**
+
+```js
+function longestConsecutive(nums) {
+  const s = new Set(nums);
+  let best = 0;
+  for (const x of s) {
+    if (s.has(x - 1)) continue;                // not the start of a run
+    let y = x;
+    while (s.has(y + 1)) {
+      y++;
+    }
+    best = Math.max(best, y - x + 1);
+  }
+  return best;
+}
+```
+```python
+def longestConsecutive(nums):
+    s = set(nums)
+    best = 0
+    for x in s:
+        if x - 1 in s:                         # not the start of a run
+            continue
+        y = x
+        while y + 1 in s:
+            y += 1
+        best = max(best, y - x + 1)
+    return best
+```
+
+</details>
+
+<details id="lc-383">
+<summary><b>383. Ransom Note</b> (Easy, Day 1)</summary>
+
+**[383. Ransom Note](https://leetcode.com/problems/ransom-note/)** (Easy, Day 1). `ransomNote = "aab"`, `magazine = "baca"`.
+
+Searching the magazine for each letter and crossing it out is O(m · n). **Key idea:** count the magazine's letters once, then spend one count per letter of the note. A count that is already 0 means the note can't be built.
+
+| step | char | count left | note |
+|---|---|---|---|
+| count `magazine` | - | `{"b": 1, "a": 2, "c": 1}` | letters available |
+| need | `"a"` | `{"b": 1, "a": 1, "c": 1}` | use one `a` |
+| need | `"a"` | `{"b": 1, "a": 0, "c": 1}` | use one `a` |
+| need | `"b"` | `{"b": 0, "a": 0, "c": 1}` | use one `b` |
+
+Answer `true`. O(m + n) time, O(1) space (26 letters). Count the supply, then spend it.
+
+**Solution:**
+
+```js
+function canConstruct(ransomNote, magazine) {
+  const count = new Map();
+  for (const c of magazine) {
+    if (count.has(c)) {
+      count.set(c, count.get(c) + 1);
+    } else {
+      count.set(c, 1);
+    }
+  }
+  for (const c of ransomNote) {
+    if (!count.has(c) || count.get(c) === 0) return false;   // missing or used up
+    count.set(c, count.get(c) - 1);
+  }
+  return true;
+}
+```
+```python
+def canConstruct(ransomNote, magazine):
+    count = {}
+    for c in magazine:
+        count[c] = count.get(c, 0) + 1
+    for c in ransomNote:
+        if count.get(c, 0) == 0:               # missing or used up
+            return False
+        count[c] -= 1
+    return True
+```
+
+</details>
+
+<details id="lc-205">
+<summary><b>205. Isomorphic Strings</b> (Easy, Day 1)</summary>
+
+**[205. Isomorphic Strings](https://leetcode.com/problems/isomorphic-strings/)** (Easy, Day 1). `s = "badc"`, `t = "baba"`.
+
+The mapping must be one-to-one in both directions. **Key idea:** keep two maps, `s → t` and `t → s`, and check both at every position. The trap is checking only one direction: then `"badc"` and `"baba"` wrongly pass.
+
+| i | pair | s → t | t → s | action |
+|---|---|---|---|---|
+| 0 | `b` → `b` | `{"b": "b"}` | `{"b": "b"}` | consistent, record both ways |
+| 1 | `a` → `a` | `{"b": "b", "a": "a"}` | `{"b": "b", "a": "a"}` | consistent, record both ways |
+| 2 | `d` → `b` | `{"b": "b", "a": "a"}` | `{"b": "b", "a": "a"}` | **`b` in `t` already comes from `b` in `s` → false** |
+
+Answer `false`. With only the `s → t` map, `d → b` would look fine; the reverse map catches two letters of `s` landing on the same letter of `t`. O(n) time, O(1) space (bounded alphabet).
+
+**Solution:**
+
+```js
+function isIsomorphic(s, t) {
+  const s2t = new Map();
+  const t2s = new Map();
+  for (let i = 0; i < s.length; i++) {
+    const a = s[i];
+    const b = t[i];
+    if ((s2t.has(a) && s2t.get(a) !== b) || (t2s.has(b) && t2s.get(b) !== a)) return false;  // a mapped elsewhere, or b already taken
+    s2t.set(a, b);
+    t2s.set(b, a);
+  }
+  return true;
+}
+```
+```python
+def isIsomorphic(s, t):
+    s2t = {}
+    t2s = {}
+    for i in range(len(s)):
+        a = s[i]
+        b = t[i]
+        if (a in s2t and s2t[a] != b) or (b in t2s and t2s[b] != a):   # a mapped elsewhere, or b already taken
+            return False
+        s2t[a] = b
+        t2s[b] = a
+    return True
+```
+
+</details>
+
+<details id="lc-36">
+<summary><b>36. Valid Sudoku</b> (Medium, Day 1, stretch)</summary>
+
+**[36. Valid Sudoku](https://leetcode.com/problems/valid-sudoku/)** (Medium, Day 1, stretch). The top three rows below; rows 3 to 8 are empty (`.`).
+
+```
+5 . . | . 3 . | . . .
+. 3 . | . . . | 5 . .
+. . 5 | . . . | . . .
+```
+
+Checking each row, column and box separately is 27 scans, which is fine but clumsy. **Key idea:** one pass with a set per row, per column and per box. The box of cell `(r, c)` is `(r // 3) * 3 + c // 3`. Only filled cells matter; any repeat means invalid.
+
+| cell (r, c) | digit | box = (r // 3) * 3 + c // 3 | check |
+|---|---|---|---|
+| (0, 0) | `"5"` | 0 | new in row 0, column 0, box 0: record |
+| (0, 4) | `"3"` | 1 | new in row 0, column 4, box 1: record |
+| (1, 1) | `"3"` | 0 | new in row 1, column 1, box 0: record |
+| (1, 6) | `"5"` | 2 | new in row 1, column 6, box 2: record |
+| (2, 2) | `"5"` | 0 | **`5` already in this box → false** |
+
+Answer `false`. No row or column repeats, but `(0, 0)` and `(2, 2)` share box 0. One pass over 81 cells with 27 sets: O(1) for a fixed 9 × 9 board.
+
+**Solution:**
+
+```js
+function isValidSudoku(board) {
+  const rows = [];
+  const cols = [];
+  const boxes = [];
+  for (let i = 0; i < 9; i++) {
+    rows.push(new Set());
+    cols.push(new Set());
+    boxes.push(new Set());
+  }
+  for (let r = 0; r < 9; r++) {
+    for (let c = 0; c < 9; c++) {
+      const v = board[r][c];
+      if (v === '.') continue;
+      const b = Math.floor(r / 3) * 3 + Math.floor(c / 3);   // box number 0..8
+      if (rows[r].has(v) || cols[c].has(v) || boxes[b].has(v)) return false;
+      rows[r].add(v);
+      cols[c].add(v);
+      boxes[b].add(v);
+    }
+  }
+  return true;
+}
+```
+```python
+def isValidSudoku(board):
+    rows = []
+    cols = []
+    boxes = []
+    for _ in range(9):
+        rows.append(set())
+        cols.append(set())
+        boxes.append(set())
+    for r in range(9):
+        for c in range(9):
+            v = board[r][c]
+            if v == ".":
+                continue
+            b = (r // 3) * 3 + c // 3                 # box number 0..8
+            if v in rows[r] or v in cols[c] or v in boxes[b]:
+                return False
+            rows[r].add(v)
+            cols[c].add(v)
+            boxes[b].add(v)
+    return True
+```
+
+</details>
+
+<details id="lc-41">
+<summary><b>41. First Missing Positive</b> (Hard, Day 1, stretch)</summary>
+
+**[41. First Missing Positive](https://leetcode.com/problems/first-missing-positive/)** (Hard, Day 1, stretch). `nums = [3, 4, -1, 1]`.
+
+A set of the values is O(n) time but O(n) space, and sorting is O(n log n); the problem wants O(n) time and O(1) space. **Key idea:** the answer is in `1..n + 1`, so use the array itself as the set. Swap each value `v` in `1..n` to index `v - 1` (its home), then the first index whose value isn't `i + 1` gives the answer.
+
+| i | value | action | nums |
+|---|---|---|---|
+| 0 | 3 | swap to index 2 (its home) | `[-1, 4, 3, 1]` |
+| 1 | 4 | swap to index 3 (its home) | `[-1, 1, 3, 4]` |
+| 1 | 1 | swap to index 0 (its home) | `[1, -1, 3, 4]` |
+| 2 | 3 | already home: move on | `[1, -1, 3, 4]` |
+| 3 | 4 | already home: move on | `[1, -1, 3, 4]` |
+| scan | - | first index with `nums[i] != i + 1` is 1 | `[1, -1, 3, 4]` |
+
+Answer `2`. Each swap puts one value in its final home, so there are at most n swaps: O(n) time, O(1) extra space. The answer is always in `1..n + 1`, which is why values outside that range are ignored.
+
+**Solution:**
+
+```js
+function firstMissingPositive(nums) {
+  const n = nums.length;
+  for (let i = 0; i < n; i++) {
+    // keep swapping nums[i] home until it is out of range or a duplicate is already there
+    while (nums[i] > 0 && nums[i] <= n && nums[nums[i] - 1] !== nums[i]) {
+      const j = nums[i] - 1;                   // compute first: nums[i] changes during the swap
+      const temp = nums[i];
+      nums[i] = nums[j];
+      nums[j] = temp;
+    }
+  }
+  for (let i = 0; i < n; i++) {
+    if (nums[i] !== i + 1) return i + 1;
+  }
+  return n + 1;
+}
+```
+```python
+def firstMissingPositive(nums):
+    n = len(nums)
+    for i in range(n):
+        # keep swapping nums[i] home until it is out of range or a duplicate is already there
+        while nums[i] > 0 and nums[i] <= n and nums[nums[i] - 1] != nums[i]:
+            j = nums[i] - 1                    # compute first: nums[i] changes during the swap
+            temp = nums[i]
+            nums[i] = nums[j]
+            nums[j] = temp
+    for i in range(n):
+        if nums[i] != i + 1:
+            return i + 1
+    return n + 1
+```
+
+</details>
+<!-- solved:end -->
+
+## 2. Two pointers
+**Triggers:** sorted array, "pair/triplet that sums to", palindrome, "in-place", compare from both ends, "remove duplicates".
+
+**Worked example: [167. Two Sum II (sorted input)](https://leetcode.com/problems/two-sum-ii-input-array-is-sorted/)**. `numbers = [1, 3, 4, 6, 8, 11]`, `target = 10`.
+
+**Key idea:** the array is sorted, so each comparison tells you which pointer to move. Every step throws away one candidate for good: O(n) with no extra memory.
+
+| step | l (value) | r (value) | sum | decision |
+|---|---|---|---|---|
+| 1 | 0 (1) | 5 (11) | 12 | too big → r-- (only a smaller right value can help) |
+| 2 | 0 (1) | 4 (8) | 9 | too small → l++ (only a bigger left value can help) |
+| 3 | 1 (3) | 4 (8) | 11 | too big → r-- (only a smaller right value can help) |
+| 4 | 1 (3) | 3 (6) | 9 | too small → l++ (only a bigger left value can help) |
+| 5 | 2 (4) | 3 (6) | 10 | **match** |
+
+Answer `[3, 4]` (1-indexed).
+
+**Same pattern, different costume** (say the pattern before reading further):
+- "Is this string a palindrome, ignoring punctuation?" → pointers from both ends, skip non-alphanumerics ([125](#lc-125)).
+- "Find all triplets that sum to 0" → sort, fix one number, two-pointer the rest ([15](#lc-15)).
+- "Two lines that hold the most water" → start wide, always move the shorter side ([11](#lc-11)).
+- "Remove duplicates from a sorted array in place" → slow writer + fast reader pointer ([26](#lc-26)).
+
+**Template:**
+```js
+let l = 0;
+let r = arr.length - 1;
+while (l < r) {
+  const sum = arr[l] + arr[r];
+  if (sum === target) {
+    // record the pair
+    l++;
+    r--;
+  } else if (sum < target) {
+    l++;
+  } else {
+    r--;
+  }
+}
+// 3Sum: sort, fix i, two-pointer the rest, skip duplicates:
+// if (i > 0 && nums[i] === nums[i - 1]) continue;
+// after a hit: while (l < r && nums[l] === nums[l - 1]) { l++; }
+```
+```python
+l = 0
+r = len(arr) - 1
+while l < r:
+    s = arr[l] + arr[r]
+    if s == target:
+        # record the pair
+        l += 1
+        r -= 1
+    elif s < target:
+        l += 1
+    else:
+        r -= 1
+# 3Sum: nums.sort(), fix i, two-pointer the rest, skip duplicates:
+# if i > 0 and nums[i] == nums[i - 1]: continue
+```
+**Traps:** forgetting to sort first (JS: `.sort()` without a comparator sorts numbers as strings! Python: `arr.sort()` returns `None`, so never write `x = arr.sort()`).
+
+<!-- solved:begin -->
+### Solved problems for this pattern
+Try each one before opening it. Inside: the input, the key idea, a step-by-step trace from running the code, and the solution.
+
+<details id="lc-125">
+<summary><b>125. Valid Palindrome</b> (Easy, Day 2)</summary>
+
+**[125. Valid Palindrome](https://leetcode.com/problems/valid-palindrome/)** (Easy, Day 2). `s = "No 'x' in Nixon"`.
+
+Building a cleaned, lowercased copy and comparing it to its reverse works but uses O(n) extra space. **Key idea:** walk two pointers in from both ends, skip anything that isn't a letter or digit, and compare the rest ignoring case.
+
+| l | r | s[l] | s[r] | action |
+|---|---|---|---|---|
+| 0 | 14 | `"N"` | `"n"` | same (ignoring case) → l++, r-- |
+| 1 | 13 | `"o"` | `"o"` | same (ignoring case) → l++, r-- |
+| 2 | 12 | `" "` | `"x"` | left isn't a letter or digit → l++ |
+| 3 | 12 | `"'"` | `"x"` | left isn't a letter or digit → l++ |
+| 4 | 12 | `"x"` | `"x"` | same (ignoring case) → l++, r-- |
+| 5 | 11 | `"'"` | `"i"` | left isn't a letter or digit → l++ |
+| 6 | 11 | `" "` | `"i"` | left isn't a letter or digit → l++ |
+| 7 | 11 | `"i"` | `"i"` | same (ignoring case) → l++, r-- |
+| 8 | 10 | `"n"` | `"N"` | same (ignoring case) → l++, r-- |
+
+Answer `true`. O(n) time, O(1) space: no cleaned copy of the string is built.
+
+**Solution:**
+
+```js
+function isAlnum(c) {                          // letter or digit
+  if (c >= 'a' && c <= 'z') return true;
+  if (c >= 'A' && c <= 'Z') return true;
+  if (c >= '0' && c <= '9') return true;
+  return false;
+}
+
+function isPalindrome(s) {
+  let l = 0;
+  let r = s.length - 1;
+  while (l < r) {
+    if (!isAlnum(s[l])) {
+      l++;
+    } else if (!isAlnum(s[r])) {
+      r--;
+    } else if (s[l].toLowerCase() !== s[r].toLowerCase()) {
+      return false;
+    } else {
+      l++;
+      r--;
+    }
+  }
+  return true;
+}
+```
+```python
+def isPalindrome(s):
+    l = 0
+    r = len(s) - 1
+    while l < r:
+        if not s[l].isalnum():
+            l += 1
+        elif not s[r].isalnum():
+            r -= 1
+        elif s[l].lower() != s[r].lower():
+            return False
+        else:
+            l += 1
+            r -= 1
+    return True
+```
+
+</details>
+
+<details id="lc-167">
+<summary><b>167. Two Sum II</b> (Medium, Day 2)</summary>
+
+**[167. Two Sum II](https://leetcode.com/problems/two-sum-ii-input-array-is-sorted/)** (Medium, Day 2). This is the worked example at the top of this section, so the step-by-step trace is up there. Full solution:
+
+```js
+function twoSum(numbers, target) {
+  let l = 0;
+  let r = numbers.length - 1;
+  while (l < r) {
+    const s = numbers[l] + numbers[r];
+    if (s === target) return [l + 1, r + 1];   // 1-indexed
+    if (s < target) {
+      l++;                                     // need a bigger sum
+    } else {
+      r--;                                     // need a smaller sum
+    }
+  }
+}
+```
+```python
+def twoSum(numbers, target):
+    l = 0
+    r = len(numbers) - 1
+    while l < r:
+        s = numbers[l] + numbers[r]
+        if s == target:
+            return [l + 1, r + 1]              # 1-indexed
+        if s < target:
+            l += 1                             # need a bigger sum
+        else:
+            r -= 1                             # need a smaller sum
+```
+
+</details>
+
+<details id="lc-15">
+<summary><b>15. 3Sum</b> (Medium, Day 2)</summary>
+
+**[15. 3Sum](https://leetcode.com/problems/3sum/)** (Medium, Day 2). `nums = [-1, 0, 1, 2, -1, -4]`.
+
+Trying every triplet is O(n³), and deduplicating the results afterwards is messy. **Key idea:** sort, fix the smallest number `nums[i]`, then run Two Sum II on the part to its right. Skip a value equal to the previous one (for `i`, and for `l` after a hit) so each triplet is found once.
+
+| i (value) | l (value) | r (value) | sum | action |
+|---|---|---|---|---|
+| 0 (-4) | 1 (-1) | 5 (2) | -3 | too small → l++ |
+| 0 (-4) | 2 (-1) | 5 (2) | -3 | too small → l++ |
+| 0 (-4) | 3 (0) | 5 (2) | -2 | too small → l++ |
+| 0 (-4) | 4 (1) | 5 (2) | -1 | too small → l++ |
+| 1 (-1) | 2 (-1) | 5 (2) | 0 | **hit `[-1, -1, 2]`** → l++, r-- |
+| 1 (-1) | 3 (0) | 4 (1) | 0 | **hit `[-1, 0, 1]`** → l++, r-- |
+| 2 (-1) | - | - | - | same value as the last i: skip (avoids duplicate triplets) |
+| 3 (0) | 4 (1) | 5 (2) | 3 | too big → r-- |
+
+Sorted: `[-4, -1, -1, 0, 1, 2]`. Answer `[[-1, -1, 2], [-1, 0, 1]]`. O(n²) time (n fixes of i, each a linear two-pointer pass), O(1) extra besides the output and the sort.
+
+**Solution:**
+
+```js
+function threeSum(nums) {
+  nums.sort((a, b) => a - b);                  // numeric sort, not the default string sort
+  const res = [];
+  for (let i = 0; i < nums.length - 2; i++) {
+    if (nums[i] > 0) break;                    // smallest is positive: no zero sum possible
+    if (i > 0 && nums[i] === nums[i - 1]) continue;  // same first number as before: skip
+    let l = i + 1;
+    let r = nums.length - 1;
+    while (l < r) {
+      const s = nums[i] + nums[l] + nums[r];
+      if (s < 0) {
+        l++;
+      } else if (s > 0) {
+        r--;
+      } else {
+        res.push([nums[i], nums[l], nums[r]]);
+        l++;
+        r--;
+        while (l < r && nums[l] === nums[l - 1]) {   // skip repeated second numbers
+          l++;
+        }
+      }
+    }
+  }
+  return res;
+}
+```
+```python
+def threeSum(nums):
+    nums.sort()
+    res = []
+    for i in range(len(nums) - 2):
+        if nums[i] > 0:                        # smallest is positive: no zero sum possible
+            break
+        if i > 0 and nums[i] == nums[i - 1]:   # same first number as before: skip
+            continue
+        l = i + 1
+        r = len(nums) - 1
+        while l < r:
+            s = nums[i] + nums[l] + nums[r]
+            if s < 0:
+                l += 1
+            elif s > 0:
+                r -= 1
+            else:
+                res.append([nums[i], nums[l], nums[r]])
+                l += 1
+                r -= 1
+                while l < r and nums[l] == nums[l - 1]:   # skip repeated second numbers
+                    l += 1
+    return res
+```
+
+</details>
+
+<details id="lc-11">
+<summary><b>11. Container With Most Water</b> (Medium, Day 2)</summary>
+
+**[11. Container With Most Water](https://leetcode.com/problems/container-with-most-water/)** (Medium, Day 2). `height = [1, 8, 6, 2, 5, 4, 8, 3, 7]`.
+
+Trying every pair of lines is O(n²). **Key idea:** start with the widest pair. The area is capped by the shorter line, so moving the taller one can only lose width without gaining height. Always move the shorter side inward.
+
+| l (height) | r (height) | area = min × width | best | move |
+|---|---|---|---|---|
+| 0 (1) | 8 (7) | 1 × 8 = 8 | 8 | l++ (left is shorter) |
+| 1 (8) | 8 (7) | 7 × 7 = 49 | 49 | r-- (right is shorter or equal) |
+| 1 (8) | 7 (3) | 3 × 6 = 18 | 49 | r-- (right is shorter or equal) |
+| 1 (8) | 6 (8) | 8 × 5 = 40 | 49 | r-- (right is shorter or equal) |
+| 1 (8) | 5 (4) | 4 × 4 = 16 | 49 | r-- (right is shorter or equal) |
+| 1 (8) | 4 (5) | 5 × 3 = 15 | 49 | r-- (right is shorter or equal) |
+| 1 (8) | 3 (2) | 2 × 2 = 4 | 49 | r-- (right is shorter or equal) |
+| 1 (8) | 2 (6) | 6 × 1 = 6 | 49 | r-- (right is shorter or equal) |
+
+Answer `49`. O(n) time, O(1) space. Moving the taller side can never help: the width shrinks and the shorter side still caps the height.
+
+**Solution:**
+
+```js
+function maxArea(height) {
+  let l = 0;
+  let r = height.length - 1;
+  let best = 0;
+  while (l < r) {
+    best = Math.max(best, Math.min(height[l], height[r]) * (r - l));
+    if (height[l] < height[r]) {               // the shorter side limits the area: move it
+      l++;
+    } else {
+      r--;
+    }
+  }
+  return best;
+}
+```
+```python
+def maxArea(height):
+    l = 0
+    r = len(height) - 1
+    best = 0
+    while l < r:
+        best = max(best, min(height[l], height[r]) * (r - l))
+        if height[l] < height[r]:              # the shorter side limits the area: move it
+            l += 1
+        else:
+            r -= 1
+    return best
+```
+
+</details>
+
+<details id="lc-443">
+<summary><b>443. String Compression</b> (Medium, Day 2)</summary>
+
+**[443. String Compression](https://leetcode.com/problems/string-compression/)** (Medium, Day 2). `chars = ["a", "a", "b", "c", "c", "c"]`.
+
+Building a new string is easy but the problem wants O(1) extra space, written back into `chars`. **Key idea:** a read pointer walks over each group of equal characters; a write pointer writes the character, then the count's digits only if the count is above 1.
+
+| group | read range | count | writes | write | chars[:write] |
+|---|---|---|---|---|---|
+| `"a"` | 0..1 | 2 | char + count | 2 | `["a", "2"]` |
+| `"b"` | 2..2 | 1 | char only (count 1 is not written) | 3 | `["a", "2", "b"]` |
+| `"c"` | 3..5 | 3 | char + count | 5 | `["a", "2", "b", "c", "3"]` |
+
+Answer `5`, with `chars` starting `["a", "2", "b", "c", "3"]`. O(n) time, O(1) space: the writer never passes the reader, because a group of length `k ≥ 2` takes at most `k` slots once compressed.
+
+**Solution:**
+
+```js
+function compress(chars) {
+  let write = 0;
+  let read = 0;
+  while (read < chars.length) {
+    const ch = chars[read];
+    const start = read;
+    while (read < chars.length && chars[read] === ch) {
+      read++;
+    }
+    chars[write] = ch;
+    write++;
+    if (read - start > 1) {                    // count 1 is not written
+      for (const d of String(read - start)) {  // 12 is written as "1", "2"
+        chars[write] = d;
+        write++;
+      }
+    }
+  }
+  return write;
+}
+```
+```python
+def compress(chars):
+    write = 0
+    read = 0
+    while read < len(chars):
+        ch = chars[read]
+        start = read
+        while read < len(chars) and chars[read] == ch:
+            read += 1
+        chars[write] = ch
+        write += 1
+        if read - start > 1:                   # count 1 is not written
+            for d in str(read - start):        # 12 is written as "1", "2"
+                chars[write] = d
+                write += 1
+    return write
+```
+
+</details>
+
+<details id="lc-26">
+<summary><b>26. Remove Duplicates from Sorted Array</b> (Easy, Day 2)</summary>
+
+**[26. Remove Duplicates from Sorted Array](https://leetcode.com/problems/remove-duplicates-from-sorted-array/)** (Easy, Day 2). `nums = [1, 1, 2, 3, 3, 3, 4]`.
+
+Copying unique values to a new array uses O(n) space, and the problem wants it in place. **Key idea:** the array is sorted, so duplicates sit together. A slow pointer `k` marks where the next new value goes; a fast pointer `i` reads ahead and copies a value only when it differs from the last one kept.
+
+| i | nums[i] | action | k | nums[:k] |
+|---|---|---|---|---|
+| 1 | 1 | same as last kept: skip | 1 | `[1]` |
+| 2 | 2 | new value: write at k, k++ | 2 | `[1, 2]` |
+| 3 | 3 | new value: write at k, k++ | 3 | `[1, 2, 3]` |
+| 4 | 3 | same as last kept: skip | 3 | `[1, 2, 3]` |
+| 5 | 3 | same as last kept: skip | 3 | `[1, 2, 3]` |
+| 6 | 4 | new value: write at k, k++ | 4 | `[1, 2, 3, 4]` |
+
+Answer `4`, with `nums` starting `[1, 2, 3, 4]`. O(n) time, O(1) space: `k` is the slow writer, `i` the fast reader.
+
+**Solution:**
+
+```js
+function removeDuplicates(nums) {
+  let k = 1;                                   // nums[0..k-1] holds the unique values so far
+  for (let i = 1; i < nums.length; i++) {
+    if (nums[i] !== nums[k - 1]) {
+      nums[k] = nums[i];
+      k++;
+    }
+  }
+  return k;
+}
+```
+```python
+def removeDuplicates(nums):
+    k = 1                                      # nums[:k] holds the unique values so far
+    for i in range(1, len(nums)):
+        if nums[i] != nums[k - 1]:
+            nums[k] = nums[i]
+            k += 1
+    return k
+```
+
+</details>
+
+<details id="lc-680">
+<summary><b>680. Valid Palindrome II</b> (Easy, Day 2, stretch)</summary>
+
+**[680. Valid Palindrome II](https://leetcode.com/problems/valid-palindrome-ii/)** (Easy, Day 2, stretch). `s = "abccbda"`.
+
+Deleting each character in turn and checking the rest is O(n²). **Key idea:** walk two pointers in from the ends. At the first mismatch the deletion must be one of those two characters, so check whether `s[l + 1..r]` or `s[l..r - 1]` is a palindrome. The trap is trying only one side.
+
+| l | r | compare / substring | result |
+|---|---|---|---|
+| 0 | 6 | `a` vs `a` | match → l++, r-- |
+| 1 | 5 | `b` vs `d` | mismatch: one deletion allowed, try both |
+| 2 | 5 | `"ccbd"` | drop `s[1]`: palindrome? **false** |
+| 1 | 4 | `"bccb"` | drop `s[5]`: palindrome? **true** |
+
+Answer `true`. Dropping the left `b` fails, dropping the right `d` works, so you must try both. O(n) time, O(1) space: each side check is one more linear pass.
+
+**Solution:**
+
+```js
+function validPalindrome(s) {
+  function isPal(l, r) {
+    while (l < r) {
+      if (s[l] !== s[r]) return false;
+      l++;
+      r--;
+    }
+    return true;
+  }
+
+  let l = 0;
+  let r = s.length - 1;
+  while (l < r) {
+    if (s[l] !== s[r]) return isPal(l + 1, r) || isPal(l, r - 1);  // drop the left char, or the right one
+    l++;
+    r--;
+  }
+  return true;
+}
+```
+```python
+def validPalindrome(s):
+    def is_pal(l, r):
+        while l < r:
+            if s[l] != s[r]:
+                return False
+            l += 1
+            r -= 1
+        return True
+
+    l = 0
+    r = len(s) - 1
+    while l < r:
+        if s[l] != s[r]:
+            return is_pal(l + 1, r) or is_pal(l, r - 1)   # drop the left char, or the right one
+        l += 1
+        r -= 1
+    return True
+```
+
+</details>
+
+<details id="lc-5">
+<summary><b>5. Longest Palindromic Substring</b> (Medium, Day 2, stretch)</summary>
+
+**[5. Longest Palindromic Substring](https://leetcode.com/problems/longest-palindromic-substring/)** (Medium, Day 2, stretch). `s = "cabbad"`.
+
+Checking every substring is O(n³). **Key idea:** every palindrome mirrors around a center, and there are only `2n - 1` centers: each character (odd length) and each gap between two characters (even length). Expand outward from each center while the ends match, and keep the longest.
+
+| center | kind | longest palindrome there | best |
+|---|---|---|---|
+| `c` at 0 | odd | `"c"` | `"c"` (new best) |
+| between 0 and 1 | even | `""` | `"c"` |
+| `a` at 1 | odd | `"a"` | `"c"` |
+| between 1 and 2 | even | `""` | `"c"` |
+| `b` at 2 | odd | `"b"` | `"c"` |
+| between 2 and 3 | even | `"abba"` | `"abba"` (new best) |
+| `b` at 3 | odd | `"b"` | `"abba"` |
+| between 3 and 4 | even | `""` | `"abba"` |
+| `a` at 4 | odd | `"a"` | `"abba"` |
+| between 4 and 5 | even | `""` | `"abba"` |
+| `d` at 5 | odd | `"d"` | `"abba"` |
+| between 5 and 6 | even | `""` | `"abba"` |
+
+Answer `"abba"`. 2n - 1 centers, each expanded in O(n): O(n²) time, O(1) space. Even-length palindromes like this one have a gap as their center, which is why both kinds are tried.
+
+**Solution:**
+
+```js
+function longestPalindrome(s) {
+  function expand(l, r) {
+    while (l >= 0 && r < s.length && s[l] === s[r]) {
+      l--;
+      r++;
+    }
+    return s.slice(l + 1, r);                  // the loop stopped one step past the palindrome
+  }
+
+  let best = '';
+  for (let i = 0; i < s.length; i++) {
+    const odd = expand(i, i);                  // odd center
+    if (odd.length > best.length) {
+      best = odd;
+    }
+    const even = expand(i, i + 1);             // even center
+    if (even.length > best.length) {
+      best = even;
+    }
+  }
+  return best;
+}
+```
+```python
+def longestPalindrome(s):
+    def expand(l, r):
+        while l >= 0 and r < len(s) and s[l] == s[r]:
+            l -= 1
+            r += 1
+        return s[l + 1:r]                      # the loop stopped one step past the palindrome
+
+    best = ""
+    for i in range(len(s)):
+        odd = expand(i, i)                     # odd center
+        if len(odd) > len(best):
+            best = odd
+        even = expand(i, i + 1)                # even center
+        if len(even) > len(best):
+            best = even
+    return best
+```
+
+</details>
+<!-- solved:end -->
+
+## 3. Sliding window
+**Triggers:** "longest/shortest **substring/subarray** such that…", "at most k", "contains all of", consecutive elements.
+
+**Worked example: [3. Longest Substring Without Repeating Characters](https://leetcode.com/problems/longest-substring-without-repeating-characters/)**. `s = "abcabcbb"`.
+
+Brute force checks every substring: O(n²) or worse. **Key idea:** keep a window `[left, right]` that is always valid. Grow it on the right; when the new character makes it invalid (a repeat), shrink from the left until it's valid again. Each character enters and leaves once: O(n).
+
+| right | char added | shrink from left | window after | best |
+|---|---|---|---|---|
+| 0 | a | - | `a` | 1 |
+| 1 | b | - | `ab` | 2 |
+| 2 | c | - | `abc` | 3 |
+| 3 | a | drop a | `bca` | 3 |
+| 4 | b | drop b | `cab` | 3 |
+| 5 | c | drop c | `abc` | 3 |
+| 6 | b | drop a, b | `cb` | 3 |
+| 7 | b | drop c, b | `b` | 3 |
+
+Answer `3` (`"abc"`).
+
+**Same pattern, different costume** (say the pattern before reading further):
+- "Longest substring with at most k distinct characters" → same window, invalid when the map has > k keys.
+- "Longest substring you can make one letter by replacing ≤ k letters" → invalid when `window - maxCount > k` ([424](#lc-424)).
+- "Does s2 contain a permutation of s1?" → FIXED window of size `len(s1)`, compare counts ([567](#lc-567)).
+- "Shortest subarray with sum ≥ target (all positive)" → shrink while valid, record the minimum ([209](#lc-209)).
+
+**Template:**
+```js
+// VARIABLE window: grow right always, shrink left while the window is invalid
+let left = 0;
+let best = 0;
+const win = new Map();
+for (let right = 0; right < s.length; right++) {
+  const ch = s[right];
+  if (win.has(ch)) {                                     // 1. add right
+    win.set(ch, win.get(ch) + 1);
+  } else {
+    win.set(ch, 1);
+  }
+  while (/* window invalid */ win.get(ch) > 1) {         // 2. shrink until valid
+    win.set(s[left], win.get(s[left]) - 1);
+    left++;
+  }
+  best = Math.max(best, right - left + 1);               // 3. record answer
+}
+
+// FIXED window of size k: add right, remove right-k once i >= k
+for (let i = 0; i < arr.length; i++) {
+  sum += arr[i];
+  if (i >= k) {
+    sum -= arr[i - k];
+  }
+  if (i >= k - 1) {
+    best = Math.max(best, sum);
+  }
+}
+```
+```python
+# VARIABLE window: grow right always, shrink left while the window is invalid
+left = 0
+best = 0
+win = {}
+for right in range(len(s)):
+    ch = s[right]
+    win[ch] = win.get(ch, 0) + 1             # 1. add right
+    while win[ch] > 1:                       # 2. shrink until valid
+        win[s[left]] -= 1
+        left += 1
+    best = max(best, right - left + 1)       # 3. record answer
+
+# FIXED window of size k
+total = 0
+for i in range(len(arr)):
+    total += arr[i]
+    if i >= k:
+        total -= arr[i - k]
+    if i >= k - 1:
+        best = max(best, total)
+```
+**Traps:** sliding window needs the "shrinking keeps it valid" property. With **negative numbers** it usually breaks. Use prefix sums (§4) instead.
+
+<!-- solved:begin -->
+### Solved problems for this pattern
+Try each one before opening it. Inside: the input, the key idea, a step-by-step trace from running the code, and the solution.
+
+<details id="lc-3">
+<summary><b>3. Longest Substring Without Repeating Characters</b> (Medium, Day 3)</summary>
+
+**[3. Longest Substring Without Repeating Characters](https://leetcode.com/problems/longest-substring-without-repeating-characters/)** (Medium, Day 3). This is the worked example at the top of this section, so the step-by-step trace is up there. Full solution:
+
+```js
+function lengthOfLongestSubstring(s) {
+  const win = new Map();
+  let left = 0;
+  let best = 0;
+  for (let right = 0; right < s.length; right++) {
+    const ch = s[right];
+    if (win.has(ch)) {
+      win.set(ch, win.get(ch) + 1);
+    } else {
+      win.set(ch, 1);
+    }
+    while (win.get(ch) > 1) {                  // repeat: shrink until ch is unique again
+      win.set(s[left], win.get(s[left]) - 1);
+      left++;
+    }
+    best = Math.max(best, right - left + 1);
+  }
+  return best;
+}
+```
+```python
+def lengthOfLongestSubstring(s):
+    win = {}
+    left = 0
+    best = 0
+    for right in range(len(s)):
+        ch = s[right]
+        win[ch] = win.get(ch, 0) + 1
+        while win[ch] > 1:                     # repeat: shrink until ch is unique again
+            win[s[left]] -= 1
+            left += 1
+        best = max(best, right - left + 1)
+    return best
+```
+
+</details>
+
+<details id="lc-424">
+<summary><b>424. Longest Repeating Character Replacement</b> (Medium, Day 3)</summary>
+
+**[424. Longest Repeating Character Replacement](https://leetcode.com/problems/longest-repeating-character-replacement/)** (Medium, Day 3). `s = "AABABBA"`, `k = 1`.
+
+Trying every substring and counting its letters is O(n²) or worse. **Key idea:** a window can be made one letter if `window length - count of its most common letter ≤ k` (those are the letters you replace). Grow on the right and shrink from the left while that fails.
+
+| right | char | maxf | shrink | window after | best |
+|---|---|---|---|---|---|
+| 0 | A | 1 | - | `"A"` | 1 |
+| 1 | A | 2 | - | `"AA"` | 2 |
+| 2 | B | 2 | - | `"AAB"` | 3 |
+| 3 | A | 3 | - | `"AABA"` | 4 |
+| 4 | B | 3 | drop A | `"ABAB"` | 4 |
+| 5 | B | 3 | drop A | `"BABB"` | 4 |
+| 6 | A | 3 | drop B | `"ABBA"` | 4 |
+
+Answer `4`. O(n) time, O(26) space. `maxf` is never lowered when the window shrinks: a stale value can only stop the window from growing, so it never produces a wrong answer.
+
+**Solution:**
+
+```js
+function characterReplacement(s, k) {
+  const count = new Map();
+  let left = 0;
+  let maxf = 0;
+  let best = 0;
+  for (let right = 0; right < s.length; right++) {
+    const ch = s[right];
+    if (count.has(ch)) {
+      count.set(ch, count.get(ch) + 1);
+    } else {
+      count.set(ch, 1);
+    }
+    maxf = Math.max(maxf, count.get(ch));
+    while (right - left + 1 - maxf > k) {      // more than k letters to replace
+      count.set(s[left], count.get(s[left]) - 1);
+      left++;
+    }
+    best = Math.max(best, right - left + 1);
+  }
+  return best;
+}
+```
+```python
+def characterReplacement(s, k):
+    count = {}
+    left = 0
+    maxf = 0
+    best = 0
+    for right in range(len(s)):
+        ch = s[right]
+        count[ch] = count.get(ch, 0) + 1
+        maxf = max(maxf, count[ch])
+        while right - left + 1 - maxf > k:     # more than k letters to replace
+            count[s[left]] -= 1
+            left += 1
+        best = max(best, right - left + 1)
+    return best
+```
+
+</details>
+
+<details id="lc-567">
+<summary><b>567. Permutation in String</b> (Medium, Day 3)</summary>
+
+**[567. Permutation in String](https://leetcode.com/problems/permutation-in-string/)** (Medium, Day 3). `s1 = "ab"`, `s2 = "eidbaooo"`.
+
+Generating every permutation of `s1` is O(m!). **Key idea:** a permutation of `s1` is any substring with the same letter counts. Slide a FIXED window of length `len(s1)` over `s2`, updating 26 counts as one letter enters and one leaves, and compare with `s1`'s counts.
+
+| i | char in | char out | window | counts match s1? |
+|---|---|---|---|---|
+| 0 | e | - | `"e"` | no |
+| 1 | i | - | `"ei"` | no |
+| 2 | d | e | `"id"` | no |
+| 3 | b | i | `"db"` | no |
+| 4 | a | d | `"ba"` | **yes** |
+
+Answer `True`: the window `"ba"` is a permutation of `"ab"`. O(26 · n) time, O(26) space. The window never changes size, so each step is one add and one remove.
+
+**Solution:**
+
+```js
+function checkInclusion(s1, s2) {
+  const m = s1.length;
+  if (m > s2.length) return false;
+  const need = new Array(26).fill(0);
+  const win = new Array(26).fill(0);
+  for (const c of s1) {
+    need[c.charCodeAt(0) - 97]++;
+  }
+  for (let i = 0; i < s2.length; i++) {
+    win[s2.charCodeAt(i) - 97]++;
+    if (i >= m) {
+      win[s2.charCodeAt(i - m) - 97]--;      // letter that just left the window
+    }
+    if (i >= m - 1) {
+      let same = true;
+      for (let j = 0; j < 26; j++) {
+        if (win[j] !== need[j]) {
+          same = false;
+          break;
+        }
+      }
+      if (same) return true;
+    }
+  }
+  return false;
+}
+```
+```python
+def checkInclusion(s1, s2):
+    m = len(s1)
+    if m > len(s2):
+        return False
+    need = [0] * 26
+    win = [0] * 26
+    for c in s1:
+        need[ord(c) - 97] += 1
+    for i in range(len(s2)):
+        win[ord(s2[i]) - 97] += 1
+        if i >= m:
+            win[ord(s2[i - m]) - 97] -= 1     # letter that just left the window
+        if i >= m - 1:
+            same = True
+            for j in range(26):
+                if win[j] != need[j]:
+                    same = False
+                    break
+            if same:
+                return True
+    return False
+```
+
+</details>
+
+<details id="lc-209">
+<summary><b>209. Minimum Size Subarray Sum</b> (Medium, Day 3)</summary>
+
+**[209. Minimum Size Subarray Sum](https://leetcode.com/problems/minimum-size-subarray-sum/)** (Medium, Day 3). `target = 7`, `nums = [2, 3, 1, 2, 4, 3]`.
+
+Checking every subarray is O(n²). **Key idea:** all numbers are positive, so adding grows the sum and dropping from the left shrinks it. Grow on the right; while the sum is at least `target`, record the length and shrink to look for a shorter one.
+
+| right | x | sum | shrink while sum ≥ 7 | sum after | best |
+|---|---|---|---|---|---|
+| 0 | 2 | 2 | - | 2 | - |
+| 1 | 3 | 5 | - | 5 | - |
+| 2 | 1 | 6 | - | 6 | - |
+| 3 | 2 | 8 | len 4, drop 2 | 6 | 4 |
+| 4 | 4 | 10 | len 4, drop 3; len 3, drop 1 | 6 | 3 |
+| 5 | 3 | 9 | len 3, drop 2; len 2, drop 4 | 3 | 2 |
+
+Answer `2` (`[4, 3]`). O(n) time, O(1) space. Shrinking is safe only because every number is positive.
+
+**Solution:**
+
+```js
+function minSubArrayLen(target, nums) {
+  let left = 0;
+  let total = 0;
+  let best = Infinity;
+  for (let right = 0; right < nums.length; right++) {
+    total += nums[right];
+    while (total >= target) {                  // valid: record, then try shorter
+      best = Math.min(best, right - left + 1);
+      total -= nums[left];
+      left++;
+    }
+  }
+  if (best === Infinity) return 0;
+  return best;
+}
+```
+```python
+from math import inf
+
+def minSubArrayLen(target, nums):
+    left = 0
+    total = 0
+    best = inf
+    for right in range(len(nums)):
+        total += nums[right]
+        while total >= target:                 # valid: record, then try shorter
+            best = min(best, right - left + 1)
+            total -= nums[left]
+            left += 1
+    if best == inf:
+        return 0
+    return best
+```
+
+</details>
+
+<details id="lc-1004">
+<summary><b>1004. Max Consecutive Ones III</b> (Medium, Day 3, stretch)</summary>
+
+**[1004. Max Consecutive Ones III](https://leetcode.com/problems/max-consecutive-ones-iii/)** (Medium, Day 3, stretch). `nums = [1, 1, 1, 0, 0, 0, 1, 1, 1, 1, 0]`, `k = 2`.
+
+Trying every set of `k` zeros to flip is exponential, and every subarray is O(n²). **Key idea:** rephrase it as "longest window with at most `k` zeros". Count zeros in the window and shrink from the left when there are more than `k`.
+
+| right | x | shrink | zeros in window | window | best |
+|---|---|---|---|---|---|
+| 0 | 1 | - | 0 | [0..0] | 1 |
+| 1 | 1 | - | 0 | [0..1] | 2 |
+| 2 | 1 | - | 0 | [0..2] | 3 |
+| 3 | 0 | - | 1 | [0..3] | 4 |
+| 4 | 0 | - | 2 | [0..4] | 5 |
+| 5 | 0 | left 0 → 4 | 2 | [4..5] | 5 |
+| 6 | 1 | - | 2 | [4..6] | 5 |
+| 7 | 1 | - | 2 | [4..7] | 5 |
+| 8 | 1 | - | 2 | [4..8] | 5 |
+| 9 | 1 | - | 2 | [4..9] | 6 |
+| 10 | 0 | left 4 → 5 | 2 | [5..10] | 6 |
+
+Answer `6`. O(n) time, O(1) space. Flipping isn't simulated: the window just holds at most `k` zeros.
+
+**Solution:**
+
+```js
+function longestOnes(nums, k) {
+  let left = 0;
+  let zeros = 0;
+  let best = 0;
+  for (let right = 0; right < nums.length; right++) {
+    if (nums[right] === 0) {
+      zeros++;
+    }
+    while (zeros > k) {                        // too many zeros: shrink
+      if (nums[left] === 0) {
+        zeros--;
+      }
+      left++;
+    }
+    best = Math.max(best, right - left + 1);
+  }
+  return best;
+}
+```
+```python
+def longestOnes(nums, k):
+    left = 0
+    zeros = 0
+    best = 0
+    for right in range(len(nums)):
+        if nums[right] == 0:
+            zeros += 1
+        while zeros > k:                       # too many zeros: shrink
+            if nums[left] == 0:
+                zeros -= 1
+            left += 1
+        best = max(best, right - left + 1)
+    return best
+```
+
+</details>
+
+<details id="lc-76">
+<summary><b>76. Minimum Window Substring</b> (Hard, Day 3, stretch)</summary>
+
+**[76. Minimum Window Substring](https://leetcode.com/problems/minimum-window-substring/)** (Hard, Day 3, stretch). `s = "ADOBECODEBANC"`, `t = "ABC"`.
+
+Checking every substring against `t` is O(n² · alphabet). **Key idea:** grow the window until it contains all of `t`, then shrink from the left while it still does, recording each valid window. A single counter `missing` (letters of `t` not yet covered) tells you validity in O(1).
+
+| right | char | valid windows while shrinking | missing after | best |
+|---|---|---|---|---|
+| 0 | A | - | 2 | - |
+| 1 | D | - | 2 | - |
+| 2 | O | - | 2 | - |
+| 3 | B | - | 1 | - |
+| 4 | E | - | 1 | - |
+| 5 | C | `ADOBEC` drop A | 1 | `"ADOBEC"` |
+| 6 | O | - | 1 | `"ADOBEC"` |
+| 7 | D | - | 1 | `"ADOBEC"` |
+| 8 | E | - | 1 | `"ADOBEC"` |
+| 9 | B | - | 1 | `"ADOBEC"` |
+| 10 | A | `DOBECODEBA` drop D; `OBECODEBA` drop O; `BECODEBA` drop B; `ECODEBA` drop E; `CODEBA` drop C | 1 | `"ADOBEC"` |
+| 11 | N | - | 1 | `"ADOBEC"` |
+| 12 | C | `ODEBANC` drop O; `DEBANC` drop D; `EBANC` drop E; `BANC` drop B | 1 | `"BANC"` |
+
+Answer `"BANC"`. O(|s| + |t|) time, O(alphabet) space. `missing` counts how many characters of `t` the window still lacks, so checking validity is O(1) instead of comparing two maps.
+
+**Solution:**
+
+```js
+function minWindow(s, t) {
+  const need = new Map();                      // how many more of each char the window needs
+  for (const c of t) {
+    if (need.has(c)) {
+      need.set(c, need.get(c) + 1);
+    } else {
+      need.set(c, 1);
+    }
+  }
+  let missing = t.length;
+  let left = 0;
+  let start = 0;
+  let bestLen = Infinity;
+  for (let right = 0; right < s.length; right++) {
+    const c = s[right];
+    if (need.has(c) && need.get(c) > 0) {
+      missing--;
+    }
+    if (need.has(c)) {
+      need.set(c, need.get(c) - 1);
+    } else {
+      need.set(c, -1);
+    }
+    while (missing === 0) {                    // valid: record, then shrink
+      if (right - left + 1 < bestLen) {
+        start = left;
+        bestLen = right - left + 1;
+      }
+      need.set(s[left], need.get(s[left]) + 1);
+      if (need.get(s[left]) > 0) {             // dropped a char we needed
+        missing++;
+      }
+      left++;
+    }
+  }
+  if (bestLen === Infinity) return "";
+  return s.slice(start, start + bestLen);
+}
+```
+```python
+from math import inf
+
+def minWindow(s, t):
+    need = {}                                  # how many more of each char the window needs
+    for c in t:
+        need[c] = need.get(c, 0) + 1
+    missing = len(t)
+    left = 0
+    start = 0
+    best_len = inf
+    for right in range(len(s)):
+        c = s[right]
+        if need.get(c, 0) > 0:
+            missing -= 1
+        need[c] = need.get(c, 0) - 1
+        while missing == 0:                    # valid: record, then shrink
+            if right - left + 1 < best_len:
+                start = left
+                best_len = right - left + 1
+            need[s[left]] += 1
+            if need[s[left]] > 0:              # dropped a char we needed
+                missing += 1
+            left += 1
+    if best_len == inf:
+        return ""
+    return s[start:start + best_len]
+```
+
+</details>
+<!-- solved:end -->
+
+## 4. Prefix sum + hashmap
+**Triggers:** "number of subarrays that sum to k", "range sum", "subarray divisible by k", negatives allowed.
+
+**Worked example: [560. Subarray Sum Equals K](https://leetcode.com/problems/subarray-sum-equals-k/)**. `nums = [1, 2, 1, 2, 1]`, `k = 3`.
+
+**Key idea:** `sum(i+1..j) = prefix[j] - prefix[i]`. So a subarray ending here sums to k exactly when some *earlier* prefix equals `prefix - k`. Count earlier prefixes in a hashmap. Start it with `{0: 1}` for the empty prefix.
+
+| i | x | prefix | look for prefix - k | times seen | count | prefix counts after |
+|---|---|---|---|---|---|---|
+| 0 | 1 | 1 | -2 | 0 | 0 | `{0: 1, -2: 0, 1: 1}` |
+| 1 | 2 | 3 | 0 | 1 | 1 | `{0: 1, -2: 0, 1: 1, 3: 1}` |
+| 2 | 1 | 4 | 1 | 1 | 2 | `{0: 1, -2: 0, 1: 1, 3: 1, 4: 1}` |
+| 3 | 2 | 6 | 3 | 1 | 3 | `{0: 1, -2: 0, 1: 1, 3: 1, 4: 1, 6: 1}` |
+| 4 | 1 | 7 | 4 | 1 | 4 | `{0: 1, -2: 0, 1: 1, 3: 1, 4: 1, 6: 1, 7: 1}` |
+
+Answer `4`: `[1,2]`, `[2,1]`, `[1,2]`, `[2,1]`. Works with negative numbers, which a sliding window can't handle.
+
+**Same pattern, different costume** (say the pattern before reading further):
+- "Product of the array except self, no division" → prefix products from the left × suffix products from the right ([238](#lc-238)).
+- "Number of subarrays with sum divisible by k" → count prefixes by `prefix % k` ([974](#lc-974)).
+- "Answer many range-sum queries fast" → precompute `prefix[]` once, each query is `prefix[r+1] - prefix[l]` ([303](#lc-303)).
+- "Longest subarray with equal 0s and 1s" → treat 0 as -1, store each prefix's FIRST index ([525](#lc-525)).
+
+**Template:**
+```js
+// count subarrays summing to k
+const seen = new Map();             // prefix sum -> how many times seen
+seen.set(0, 1);                     // empty prefix: critical
+let prefix = 0;
+let count = 0;
+for (const x of nums) {
+  prefix += x;
+  if (seen.has(prefix - k)) {
+    count += seen.get(prefix - k);
+  }
+  if (seen.has(prefix)) {
+    seen.set(prefix, seen.get(prefix) + 1);
+  } else {
+    seen.set(prefix, 1);
+  }
+}
+```
+```python
+seen = {}                                    # prefix sum -> how many times seen
+seen[0] = 1                                  # empty prefix: critical
+prefix = 0
+count = 0
+for x in nums:
+    prefix += x
+    count += seen.get(prefix - k, 0)
+    seen[prefix] = seen.get(prefix, 0) + 1
+```
+**Traps:** forgetting the `0 → 1` seed (misses subarrays that start at index 0).
+
+<!-- solved:begin -->
+### Solved problems for this pattern
+Try each one before opening it. Inside: the input, the key idea, a step-by-step trace from running the code, and the solution.
+
+<details id="lc-238">
+<summary><b>238. Product of Array Except Self</b> (Medium, Day 1)</summary>
+
+**[238. Product of Array Except Self](https://leetcode.com/problems/product-of-array-except-self/)** (Medium, Day 1). `nums = [1, 2, 3, 4]`.
+
+Multiplying everything else for each index is O(n²), and dividing the total breaks on `0` (and is banned). **Key idea:** the answer at `i` is (product of everything left of `i`) × (product of everything right of `i`). One pass left to right writes the left products, one pass right to left multiplies in the right products.
+
+| pass | i | res[i] gets | res after |
+|---|---|---|---|
+| left → right | 0 | product of left side = 1 | `[1, 1, 1, 1]` |
+| left → right | 1 | product of left side = 1 | `[1, 1, 1, 1]` |
+| left → right | 2 | product of left side = 2 | `[1, 1, 2, 1]` |
+| left → right | 3 | product of left side = 6 | `[1, 1, 2, 6]` |
+| right → left | 3 | × product of right side = 1 | `[1, 1, 2, 6]` |
+| right → left | 2 | × product of right side = 4 | `[1, 1, 8, 6]` |
+| right → left | 1 | × product of right side = 12 | `[1, 12, 8, 6]` |
+| right → left | 0 | × product of right side = 24 | `[24, 12, 8, 6]` |
+
+Answer `[24, 12, 8, 6]`. O(n) time, O(1) extra space (the output array doesn't count). No division, so a `0` in the input needs no special case.
+
+**Solution:**
+
+```js
+function productExceptSelf(nums) {
+  const n = nums.length;
+  const res = new Array(n).fill(1);
+  let left = 1;
+  for (let i = 0; i < n; i++) {                // res[i] = product of nums[0..i-1]
+    res[i] = left;
+    left *= nums[i];
+  }
+  let right = 1;
+  for (let i = n - 1; i >= 0; i--) {           // times product of nums[i+1..]
+    res[i] *= right;
+    right *= nums[i];
+  }
+  return res;
+}
+```
+```python
+def productExceptSelf(nums):
+    n = len(nums)
+    res = [1] * n
+    left = 1
+    for i in range(n):                         # res[i] = product of nums[:i]
+        res[i] = left
+        left *= nums[i]
+    right = 1
+    for i in range(n - 1, -1, -1):             # times product of nums[i+1:]
+        res[i] *= right
+        right *= nums[i]
+    return res
+```
+
+</details>
+
+<details id="lc-560">
+<summary><b>560. Subarray Sum Equals K</b> (Medium, Day 3)</summary>
+
+**[560. Subarray Sum Equals K](https://leetcode.com/problems/subarray-sum-equals-k/)** (Medium, Day 3). This is the worked example at the top of this section, so the step-by-step trace is up there. Full solution:
+
+```js
+function subarraySum(nums, k) {
+  const seen = new Map();
+  seen.set(0, 1);                              // empty prefix
+  let prefix = 0;
+  let count = 0;
+  for (const x of nums) {
+    prefix += x;
+    if (seen.has(prefix - k)) {                // earlier prefixes that leave exactly k
+      count += seen.get(prefix - k);
+    }
+    if (seen.has(prefix)) {
+      seen.set(prefix, seen.get(prefix) + 1);
+    } else {
+      seen.set(prefix, 1);
+    }
+  }
+  return count;
+}
+```
+```python
+def subarraySum(nums, k):
+    seen = {}
+    seen[0] = 1                                # empty prefix
+    prefix = 0
+    count = 0
+    for x in nums:
+        prefix += x
+        if prefix - k in seen:                 # earlier prefixes that leave exactly k
+            count += seen[prefix - k]
+        seen[prefix] = seen.get(prefix, 0) + 1
+    return count
+```
+
+</details>
+
+<details id="lc-42">
+<summary><b>42. Trapping Rain Water</b> (Hard, Day 4)</summary>
+
+**[42. Trapping Rain Water](https://leetcode.com/problems/trapping-rain-water/)** (Hard, Day 4). `height = [0, 1, 0, 2, 1, 0, 1, 3, 2, 1, 2, 1]`.
+
+For each bar, scanning left and right for the tallest walls is O(n²). **Key idea:** water above bar `i` is `min(tallest on the left, tallest on the right) - height[i]`. Precompute a prefix max from the left and a suffix max from the right, then one pass adds it up.
+
+| i | height | left max (incl. i) | right max (incl. i) | water = min - height | total |
+|---|---|---|---|---|---|
+| 0 | 0 | 0 | 3 | 0 | 0 |
+| 1 | 1 | 1 | 3 | 0 | 0 |
+| 2 | 0 | 1 | 3 | 1 | 1 |
+| 3 | 2 | 2 | 3 | 0 | 1 |
+| 4 | 1 | 2 | 3 | 1 | 2 |
+| 5 | 0 | 2 | 3 | 2 | 4 |
+| 6 | 1 | 2 | 3 | 1 | 5 |
+| 7 | 3 | 3 | 3 | 0 | 5 |
+| 8 | 2 | 3 | 2 | 0 | 5 |
+| 9 | 1 | 3 | 2 | 1 | 6 |
+| 10 | 2 | 3 | 2 | 0 | 6 |
+| 11 | 1 | 3 | 1 | 0 | 6 |
+
+Answer `6`. O(n) time, O(n) space. Each bar holds water up to the shorter of the tallest walls on its two sides. (Two pointers do it in O(1) space by moving the side with the smaller max.)
+
+**Solution:**
+
+```js
+function trap(height) {
+  const n = height.length;
+  if (n === 0) return 0;
+  const leftMax = new Array(n).fill(0);
+  const rightMax = new Array(n).fill(0);
+  leftMax[0] = height[0];
+  for (let i = 1; i < n; i++) {
+    leftMax[i] = Math.max(leftMax[i - 1], height[i]);
+  }
+  rightMax[n - 1] = height[n - 1];
+  for (let i = n - 2; i >= 0; i--) {
+    rightMax[i] = Math.max(rightMax[i + 1], height[i]);
+  }
+  let total = 0;
+  for (let i = 0; i < n; i++) {
+    total += Math.min(leftMax[i], rightMax[i]) - height[i];
+  }
+  return total;
+}
+```
+```python
+def trap(height):
+    n = len(height)
+    if n == 0:
+        return 0
+    left_max = [0] * n
+    right_max = [0] * n
+    left_max[0] = height[0]
+    for i in range(1, n):
+        left_max[i] = max(left_max[i - 1], height[i])
+    right_max[n - 1] = height[n - 1]
+    for i in range(n - 2, -1, -1):
+        right_max[i] = max(right_max[i + 1], height[i])
+    total = 0
+    for i in range(n):
+        total += min(left_max[i], right_max[i]) - height[i]
+    return total
+```
+
+</details>
+
+<details id="lc-974">
+<summary><b>974. Subarray Sums Divisible by K</b> (Medium, extra practice)</summary>
+
+**[974. Subarray Sums Divisible by K](https://leetcode.com/problems/subarray-sums-divisible-by-k/)** (Medium, extra practice). `nums = [4, 5, 0, -2, -3, 1]`, `k = 5`.
+
+Summing every subarray is O(n²). **Key idea:** `sum(i+1..j)` is divisible by `k` exactly when `prefix[i]` and `prefix[j]` leave the same remainder mod `k`. Count prefixes by remainder; each new prefix pairs with every earlier one that has its remainder. Seed remainder `0` with count `1`.
+
+| i | x | prefix % 5 | same remainder seen before | count | remainder counts after |
+|---|---|---|---|---|---|
+| 0 | 4 | 4 | 0 | 0 | `{0: 1, 4: 1}` |
+| 1 | 5 | 4 | 1 | 1 | `{0: 1, 4: 2}` |
+| 2 | 0 | 4 | 2 | 3 | `{0: 1, 4: 3}` |
+| 3 | -2 | 2 | 0 | 3 | `{0: 1, 4: 3, 2: 1}` |
+| 4 | -3 | 4 | 3 | 6 | `{0: 1, 4: 4, 2: 1}` |
+| 5 | 1 | 0 | 1 | 7 | `{0: 2, 4: 4, 2: 1}` |
+
+Answer `7`. O(n) time, O(k) space. Two prefixes with the same remainder bound a subarray whose sum is divisible by `k`. In JS, `-2 % 5` is `-2`, so normalize with `((p % k) + k) % k`.
+
+**Solution:**
+
+```js
+function subarraysDivByK(nums, k) {
+  const seen = new Array(k).fill(0);
+  seen[0] = 1;                                 // empty prefix
+  let prefix = 0;
+  let count = 0;
+  for (const x of nums) {
+    prefix = (((prefix + x) % k) + k) % k;     // JS % can be negative: normalize
+    count += seen[prefix];
+    seen[prefix]++;
+  }
+  return count;
+}
+```
+```python
+def subarraysDivByK(nums, k):
+    seen = {}
+    seen[0] = 1                                # empty prefix
+    prefix = 0
+    count = 0
+    for x in nums:
+        prefix = (prefix + x) % k              # Python's % is never negative
+        count += seen.get(prefix, 0)
+        seen[prefix] = seen.get(prefix, 0) + 1
+    return count
+```
+
+</details>
+
+<details id="lc-303">
+<summary><b>303. Range Sum Query - Immutable</b> (Easy, extra practice)</summary>
+
+**[303. Range Sum Query - Immutable](https://leetcode.com/problems/range-sum-query-immutable/)** (Easy, extra practice). `nums = [-2, 0, 3, -5, 2, -1]`. Calls: `sumRange(0, 2)`, `sumRange(2, 5)`, `sumRange(0, 5)`.
+
+Summing the range on every call is O(n) per query. **Key idea:** build `prefix` once, where `prefix[i]` is the sum of the first `i` numbers. Then `sumRange(l, r) = prefix[r + 1] - prefix[l]`, O(1) per query.
+
+| step | computation | prefix / result |
+|---|---|---|
+| build: add -2 | prefix[1] = 0 + (-2) | `[0, -2]` |
+| build: add 0 | prefix[2] = -2 + 0 | `[0, -2, -2]` |
+| build: add 3 | prefix[3] = -2 + 3 | `[0, -2, -2, 1]` |
+| build: add -5 | prefix[4] = 1 + (-5) | `[0, -2, -2, 1, -4]` |
+| build: add 2 | prefix[5] = -4 + 2 | `[0, -2, -2, 1, -4, -2]` |
+| build: add -1 | prefix[6] = -2 + (-1) | `[0, -2, -2, 1, -4, -2, -3]` |
+| `sumRange(0, 2)` | prefix[3] - prefix[0] = 1 - 0 | 1 |
+| `sumRange(2, 5)` | prefix[6] - prefix[2] = -3 - (-2) | -1 |
+| `sumRange(0, 5)` | prefix[6] - prefix[0] = -3 - 0 | -3 |
+
+Build is O(n) once; every query is O(1). `prefix[i]` is the sum of the first `i` numbers, and the leading `0` means a range starting at index 0 needs no special case.
+
+**Solution:**
+
+```js
+class NumArray {
+  constructor(nums) {
+    this.prefix = [0];                         // prefix[i] = sum of nums[0..i-1]
+    for (const x of nums) {
+      this.prefix.push(this.prefix[this.prefix.length - 1] + x);
+    }
+  }
+
+  sumRange(left, right) {
+    return this.prefix[right + 1] - this.prefix[left];
+  }
+}
+```
+```python
+class NumArray:
+    def __init__(self, nums):
+        self.prefix = [0]                      # prefix[i] = sum of nums[:i]
+        for x in nums:
+            self.prefix.append(self.prefix[-1] + x)
+
+    def sumRange(self, left, right):
+        return self.prefix[right + 1] - self.prefix[left]
+```
+
+</details>
+
+<details id="lc-525">
+<summary><b>525. Contiguous Array</b> (Medium, extra practice)</summary>
+
+**[525. Contiguous Array](https://leetcode.com/problems/contiguous-array/)** (Medium, extra practice). `nums = [0, 1, 1, 0, 1, 1, 1, 0]`.
+
+Counting 0s and 1s in every subarray is O(n²). **Key idea:** treat `0` as `-1` and keep a running balance. A subarray has equal 0s and 1s exactly when the balance is the same at both of its ends. Store the FIRST index of each balance (seed `0 → -1`); a repeat gives a candidate length.
+
+| i | x | balance | first index of balance | length | best |
+|---|---|---|---|---|---|
+| 0 | 0 | -1 | new: store 0 | - | 0 |
+| 1 | 1 | 0 | seen at -1 | 1 - (-1) = 2 | 2 |
+| 2 | 1 | 1 | new: store 2 | - | 2 |
+| 3 | 0 | 0 | seen at -1 | 3 - (-1) = 4 | 4 |
+| 4 | 1 | 1 | seen at 2 | 4 - 2 = 2 | 4 |
+| 5 | 1 | 2 | new: store 5 | - | 4 |
+| 6 | 1 | 3 | new: store 6 | - | 4 |
+| 7 | 0 | 2 | seen at 5 | 7 - 5 = 2 | 4 |
+
+Answer `4`. O(n) time, O(n) space. Count `0` as `-1`, so equal counts means the same balance twice. Store only the FIRST index of each balance, because the earliest one gives the longest subarray.
+
+**Solution:**
+
+```js
+function findMaxLength(nums) {
+  const first = new Map();                     // balance -> first index it appeared
+  first.set(0, -1);
+  let bal = 0;
+  let best = 0;
+  for (let i = 0; i < nums.length; i++) {
+    if (nums[i] === 1) {
+      bal += 1;
+    } else {
+      bal -= 1;
+    }
+    if (first.has(bal)) {
+      best = Math.max(best, i - first.get(bal));
+    } else {
+      first.set(bal, i);
+    }
+  }
+  return best;
+}
+```
+```python
+def findMaxLength(nums):
+    first = {}                                 # balance -> first index it appeared
+    first[0] = -1
+    bal = 0
+    best = 0
+    for i in range(len(nums)):
+        if nums[i] == 1:
+            bal += 1
+        else:
+            bal -= 1
+        if bal in first:
+            best = max(best, i - first[bal])
+        else:
+            first[bal] = i
+    return best
+```
+
+</details>
+<!-- solved:end -->
+
+## 5. Stack / monotonic stack
+**Triggers:** matching brackets, "undo", nested structure, **"next greater/smaller element"**, "how many days until warmer", evaluate expressions.
+
+**Worked example: [739. Daily Temperatures](https://leetcode.com/problems/daily-temperatures/)**. `temps = [73, 74, 75, 71, 69, 72, 76, 73]`.
+
+Brute force scans forward from every day: O(n²). **Key idea:** keep a stack of days still *waiting* for a warmer day. Their temperatures are always decreasing from bottom to top. A warmer day pops (answers) every cooler day on top.
+
+| day | temp | pops (answered now) | stack after (temps) |
+|---|---|---|---|
+| 0 | 73 | - | [73] |
+| 1 | 74 | day 0 (73) waits 1 | [74] |
+| 2 | 75 | day 1 (74) waits 1 | [75] |
+| 3 | 71 | - | [75, 71] |
+| 4 | 69 | - | [75, 71, 69] |
+| 5 | 72 | day 4 (69) waits 1; day 3 (71) waits 2 | [75, 72] |
+| 6 | 76 | day 5 (72) waits 1; day 2 (75) waits 4 | [76] |
+| 7 | 73 | - | [76, 73] |
+
+Answer `[1, 1, 4, 2, 1, 1, 0, 0]`. Days left on the stack never get a warmer day, so they stay 0.
+
+**Same pattern, different costume** (say the pattern before reading further):
+- "Is this bracket string valid?" → push openers, pop on the matching closer ([20](#lc-20)).
+- "Next greater element for each number" → the same monotonic stack as above ([496](#lc-496)).
+- "Stack with getMin() in O(1)" → a second stack holding the minimum so far ([155](#lc-155)).
+- "Evaluate this expression / decode `3[a2[c]]`" → stack of partial results ([150](#lc-150), [394](#lc-394)).
+
+**Template:**
+```js
+// next greater element (store INDICES)
+const res = new Array(n).fill(0);
+const st = [];                       // st holds INDICES
+for (let i = 0; i < n; i++) {
+  while (st.length > 0 && temps[i] > temps[st[st.length - 1]]) {
+    const j = st.pop();
+    res[j] = i - j;
+  }
+  st.push(i);
+}
+```
+```python
+res = [0] * len(temps)
+st = []                                      # st holds INDICES
+for i in range(len(temps)):
+    while len(st) > 0 and temps[i] > temps[st[-1]]:
+        j = st.pop()
+        res[j] = i - j
+    st.append(i)
+```
+**Traps:** `st[st.length - 1]` for peek. Check `st.length > 0` before popping. Python: `st[-1]`, and check `len(st) > 0` before `st.pop()`.
+
+**Monotonic deque** (the stack's sliding-window cousin): "max/min of every window of size k" (239), "longest window
+where max - min ≤ limit" (1438, Uber 2026). Keep indices whose values are decreasing; drop from the front when they
+leave the window. JS has no deque, so use an array plus a `head` index (the BFS trick).
+```js
+const dq = [];                       // indices, values decreasing
+let head = 0;                        // dq[head] is the front
+const res = [];
+for (let i = 0; i < nums.length; i++) {
+  while (dq.length > head && nums[dq[dq.length - 1]] <= nums[i]) {
+    dq.pop();                        // drop smaller from the back
+  }
+  dq.push(i);
+  if (dq[head] <= i - k) {
+    head++;                          // front left the window
+  }
+  if (i >= k - 1) {
+    res.push(nums[dq[head]]);        // front = window max
+  }
+}
+```
+```python
+from collections import deque
+dq = deque()                                 # indices, values decreasing
+res = []
+for i in range(len(nums)):
+    while len(dq) > 0 and nums[dq[-1]] <= nums[i]:
+        dq.pop()                             # drop smaller from the back
+    dq.append(i)
+    if dq[0] <= i - k:
+        dq.popleft()                         # front left the window
+    if i >= k - 1:
+        res.append(nums[dq[0]])              # front = window max
+```
+
+**Deque example** ([239. Sliding Window Maximum](https://leetcode.com/problems/sliding-window-maximum/), `nums = [1, 3, -1, -3, 5, 3, 6, 7]`, `k = 3`): a new value removes every smaller value from the back, because they can never be a maximum again. The front is always the window's maximum.
+
+| i | x | deque after (values) | window max |
+|---|---|---|---|
+| 0 | 1 | [1] | - |
+| 1 | 3 | [3] | - |
+| 2 | -1 | [3, -1] | 3 |
+| 3 | -3 | [3, -1, -3] | 3 |
+| 4 | 5 | [5] | 5 |
+| 5 | 3 | [5, 3] | 5 |
+| 6 | 6 | [6] | 6 |
+| 7 | 7 | [7] | 7 |
+
+Answer `[3, 3, 5, 5, 6, 7]`.
+
+<!-- solved:begin -->
+### Solved problems for this pattern
+Try each one before opening it. Inside: the input, the key idea, a step-by-step trace from running the code, and the solution.
+
+<details id="lc-20">
+<summary><b>20. Valid Parentheses</b> (Easy, Day 4)</summary>
+
+**[20. Valid Parentheses](https://leetcode.com/problems/valid-parentheses/)** (Easy, Day 4). `s = "{[]()}"`.
+
+Repeatedly deleting `()`, `[]`, `{}` pairs until nothing changes is O(n²). **Key idea:** a closer must match the most recent unmatched opener, and "most recent" is a stack. Push openers; on a closer, pop and compare. Valid only if every pop matched and the stack ends empty.
+
+| i | char | action | stack after |
+|---|---|---|---|
+| 0 | { | opener: push | `"{"` |
+| 1 | [ | opener: push | `"{["` |
+| 2 | ] | pop `[`, matches | `"{"` |
+| 3 | ( | opener: push | `"{("` |
+| 4 | ) | pop `(`, matches | `"{"` |
+| 5 | } | pop `{`, matches | `""` |
+
+Answer `True`: every closer matched the most recent opener and the stack ended empty. O(n) time, O(n) space. For `"([)]"` the `)` pops `[` and fails at once; for `"(("` the loop finishes but the stack isn't empty.
+
+**Solution:**
+
+```js
+function isValid(s) {
+  const pairs = { ")": "(", "]": "[", "}": "{" };
+  const st = [];
+  for (const ch of s) {
+    if (ch in pairs) {                         // closer: must match the latest opener
+      if (st.length === 0) return false;
+      const top = st.pop();
+      if (top !== pairs[ch]) return false;
+    } else {
+      st.push(ch);
+    }
+  }
+  return st.length === 0;                      // leftover openers are unmatched
+}
+```
+```python
+def isValid(s):
+    pairs = {")": "(", "]": "[", "}": "{"}
+    st = []
+    for ch in s:
+        if ch in pairs:                        # closer: must match the latest opener
+            if len(st) == 0:
+                return False
+            top = st.pop()
+            if top != pairs[ch]:
+                return False
+        else:
+            st.append(ch)
+    return len(st) == 0                        # leftover openers are unmatched
+```
+
+</details>
+
+<details id="lc-155">
+<summary><b>155. Min Stack</b> (Medium, Day 4)</summary>
+
+**[155. Min Stack](https://leetcode.com/problems/min-stack/)** (Medium, Day 4). Calls: `push(-2)`, `push(0)`, `push(-3)`, `getMin()`, `pop()`, `top()`, `getMin()`.
+
+Scanning the stack for the minimum is O(n). **Key idea:** keep a second stack where each entry is the minimum *at that height*. Push and pop both stacks together, so the current minimum is always on top.
+
+| call | returns | stack | mins (min so far at each depth) |
+|---|---|---|---|
+| push(-2) | - | `[-2]` | `[-2]` |
+| push(0) | - | `[-2, 0]` | `[-2, -2]` |
+| push(-3) | - | `[-2, 0, -3]` | `[-2, -2, -3]` |
+| getMin() | -3 | `[-2, 0, -3]` | `[-2, -2, -3]` |
+| pop() | - | `[-2, 0]` | `[-2, -2]` |
+| top() | 0 | `[-2, 0]` | `[-2, -2]` |
+| getMin() | -2 | `[-2, 0]` | `[-2, -2]` |
+
+Every operation is O(1): the minimum for any stack height is stored next to it.
+
+**Solution:**
+
+```js
+class MinStack {
+  constructor() {
+    this.st = [];
+    this.mins = [];
+  }
+
+  push(val) {
+    this.st.push(val);
+    if (this.mins.length === 0) {
+      this.mins.push(val);
+    } else {
+      this.mins.push(Math.min(val, this.mins[this.mins.length - 1]));
+    }
+  }
+
+  pop() {
+    this.st.pop();
+    this.mins.pop();
+  }
+
+  top() {
+    return this.st[this.st.length - 1];
+  }
+
+  getMin() {
+    return this.mins[this.mins.length - 1];
+  }
+}
+```
+```python
+class MinStack:
+    def __init__(self):
+        self.st = []
+        self.mins = []
+
+    def push(self, val):
+        self.st.append(val)
+        if len(self.mins) == 0:
+            self.mins.append(val)
+        else:
+            self.mins.append(min(val, self.mins[-1]))
+
+    def pop(self):
+        self.st.pop()
+        self.mins.pop()
+
+    def top(self):
+        return self.st[-1]
+
+    def getMin(self):
+        return self.mins[-1]
+```
+
+</details>
+
+<details id="lc-739">
+<summary><b>739. Daily Temperatures</b> (Medium, Day 4)</summary>
+
+**[739. Daily Temperatures](https://leetcode.com/problems/daily-temperatures/)** (Medium, Day 4). This is the worked example at the top of this section, so the step-by-step trace is up there. Full solution:
+
+```js
+function dailyTemperatures(temperatures) {
+  const res = new Array(temperatures.length).fill(0);
+  const st = [];                               // st holds indices still waiting
+  for (let i = 0; i < temperatures.length; i++) {
+    while (st.length > 0 && temperatures[i] > temperatures[st[st.length - 1]]) {
+      const j = st.pop();
+      res[j] = i - j;
+    }
+    st.push(i);
+  }
+  return res;
+}
+```
+```python
+def dailyTemperatures(temperatures):
+    res = [0] * len(temperatures)
+    st = []                                    # st holds indices still waiting
+    for i in range(len(temperatures)):
+        while len(st) > 0 and temperatures[i] > temperatures[st[-1]]:
+            j = st.pop()
+            res[j] = i - j
+        st.append(i)
+    return res
+```
+
+</details>
+
+<details id="lc-735">
+<summary><b>735. Asteroid Collision</b> (Medium, Day 4, stretch)</summary>
+
+**[735. Asteroid Collision](https://leetcode.com/problems/asteroid-collision/)** (Medium, Day 4, stretch). `asteroids = [5, 10, -5, 7, -7, -12]` (sign is direction: positive moves right, negative moves left).
+
+Simulating the whole row again after every crash is O(n²). **Key idea:** survivors so far sit on a stack. A new left-mover can only hit right-movers on top of the stack, so it keeps popping smaller ones until it dies, ties, or reaches something it can't hit.
+
+| asteroid | collisions | stack after |
+|---|---|---|
+| 5 | no collision: push | `[5]` |
+| 10 | no collision: push | `[5, 10]` |
+| -5 | -5 explodes on 10 | `[5, 10]` |
+| 7 | no collision: push | `[5, 10, 7]` |
+| -7 | 7 and -7 both explode | `[5, 10]` |
+| -12 | 10 explodes; 5 explodes | `[-12]` |
+
+Answer `[-12]`. O(n) time (each asteroid is pushed and popped at most once), O(n) space. Only a left-moving asteroid meeting a right-moving one on top of the stack collides.
+
+**Solution:**
+
+```js
+function asteroidCollision(asteroids) {
+  const st = [];
+  for (const a of asteroids) {
+    let alive = true;
+    while (alive && a < 0 && st.length > 0 && st[st.length - 1] > 0) {   // head-on collision
+      const top = st[st.length - 1];
+      if (top < -a) {
+        st.pop();                              // top explodes, a keeps going
+        continue;
+      }
+      if (top === -a) {
+        st.pop();                              // both explode
+      }
+      alive = false;
+    }
+    if (alive) {
+      st.push(a);
+    }
+  }
+  return st;
+}
+```
+```python
+def asteroidCollision(asteroids):
+    st = []
+    for a in asteroids:
+        alive = True
+        while alive and a < 0 and len(st) > 0 and st[-1] > 0:   # head-on: top moves right, a moves left
+            top = st[-1]
+            if top < -a:
+                st.pop()                       # top explodes, a keeps going
+                continue
+            if top == -a:
+                st.pop()                       # both explode
+            alive = False
+        if alive:
+            st.append(a)
+    return st
+```
+
+</details>
+
+<details id="lc-239">
+<summary><b>239. Sliding Window Maximum</b> (Hard, Day 4, stretch)</summary>
+
+**[239. Sliding Window Maximum](https://leetcode.com/problems/sliding-window-maximum/)** (Hard, Day 4, stretch). This is the worked example at the top of this section, so the step-by-step trace is up there. Full solution:
+
+```js
+function maxSlidingWindow(nums, k) {
+  const dq = [];                               // indices, values decreasing
+  const res = [];
+  let head = 0;                                // dq[head] is the front
+  for (let i = 0; i < nums.length; i++) {
+    while (dq.length > head && nums[dq[dq.length - 1]] <= nums[i]) {   // smaller values can never be a max again
+      dq.pop();
+    }
+    dq.push(i);
+    if (dq[head] <= i - k) {                   // front left the window
+      head++;
+    }
+    if (i >= k - 1) {
+      res.push(nums[dq[head]]);
+    }
+  }
+  return res;
+}
+```
+```python
+from collections import deque
+
+def maxSlidingWindow(nums, k):
+    dq = deque()                               # indices, values decreasing
+    res = []
+    for i in range(len(nums)):
+        while len(dq) > 0 and nums[dq[-1]] <= nums[i]:   # smaller values can never be a max again
+            dq.pop()
+        dq.append(i)
+        if dq[0] <= i - k:                     # front left the window
+            dq.popleft()
+        if i >= k - 1:
+            res.append(nums[dq[0]])
+    return res
+```
+
+</details>
+
+<details id="lc-150">
+<summary><b>150. Evaluate Reverse Polish Notation</b> (Medium, extra practice)</summary>
+
+**[150. Evaluate Reverse Polish Notation](https://leetcode.com/problems/evaluate-reverse-polish-notation/)** (Medium, extra practice). `tokens = ["10", "6", "9", "3", "+", "-11", "*", "/", "*", "17", "+", "5", "+"]`.
+
+There's no slow way worth discussing: the lesson is the stack and the division rule. **Key idea:** numbers go on a stack; an operator pops the top two (`b` first, then `a`), computes `a op b`, and pushes the result. Division must truncate toward zero, which Python's `//` does not do for negatives.
+
+| token | action | stack after |
+|---|---|---|
+| `10` | push | `[10]` |
+| `6` | push | `[10, 6]` |
+| `9` | push | `[10, 6, 9]` |
+| `3` | push | `[10, 6, 9, 3]` |
+| `+` | 9 + 3 = 12 | `[10, 6, 12]` |
+| `-11` | push | `[10, 6, 12, -11]` |
+| `*` | 12 * -11 = -132 | `[10, 6, -132]` |
+| `/` | 6 / -132 = 0 (truncated; floor would give -1) | `[10, 0]` |
+| `*` | 10 * 0 = 0 | `[0]` |
+| `17` | push | `[0, 17]` |
+| `+` | 0 + 17 = 17 | `[17]` |
+| `5` | push | `[17, 5]` |
+| `+` | 17 + 5 = 22 | `[22]` |
+
+Answer `22`. O(n) time, O(n) space. Pop `b` first, then `a`, so `a / b` keeps the right order. Division truncates toward zero: Python's `//` floors, so use `int(a / b)` (JS: `Math.trunc`).
+
+**Solution:**
+
+```js
+function evalRPN(tokens) {
+  const st = [];
+  for (const tok of tokens) {
+    if (tok === "+" || tok === "-" || tok === "*" || tok === "/") {
+      const b = st.pop();                      // b is on top
+      const a = st.pop();
+      if (tok === "+") {
+        st.push(a + b);
+      } else if (tok === "-") {
+        st.push(a - b);
+      } else if (tok === "*") {
+        st.push(a * b);
+      } else {
+        st.push(Math.trunc(a / b));            // truncate toward zero
+      }
+    } else {
+      st.push(Number(tok));
+    }
+  }
+  return st[0];
+}
+```
+```python
+def evalRPN(tokens):
+    st = []
+    for tok in tokens:
+        if tok in ("+", "-", "*", "/"):
+            b = st.pop()                       # b is on top
+            a = st.pop()
+            if tok == "+":
+                st.append(a + b)
+            elif tok == "-":
+                st.append(a - b)
+            elif tok == "*":
+                st.append(a * b)
+            else:
+                st.append(int(a / b))          # truncate toward zero, not floor
+        else:
+            st.append(int(tok))
+    return st[0]
+```
+
+</details>
+
+<details id="lc-394">
+<summary><b>394. Decode String</b> (Medium, extra practice)</summary>
+
+**[394. Decode String](https://leetcode.com/problems/decode-string/)** (Medium, extra practice). `s = "3[a2[c]]"`.
+
+Expanding the innermost bracket and rescanning the string repeats work for every nesting level. **Key idea:** read left to right with a stack. On `[`, save the string built so far and the repeat count, then start fresh. On `]`, pop them and set `cur = saved + cur × count`.
+
+| char | action | num | cur | stack of (string before, count) |
+|---|---|---|---|---|
+| `3` | digit: build count | 3 | `""` | `[]` |
+| `[` | save (`""`, 3), start fresh | 0 | `""` | `[("", 3)]` |
+| `a` | letter: append | 0 | `"a"` | `[("", 3)]` |
+| `2` | digit: build count | 2 | `"a"` | `[("", 3)]` |
+| `[` | save (`"a"`, 2), start fresh | 0 | `""` | `[("", 3), ("a", 2)]` |
+| `c` | letter: append | 0 | `"c"` | `[("", 3), ("a", 2)]` |
+| `]` | pop (`"a"`, 2): `"a"` + `"c"` × 2 | 0 | `"acc"` | `[("", 3)]` |
+| `]` | pop (`""`, 3): `""` + `"acc"` × 3 | 0 | `"accaccacc"` | `[]` |
+
+Answer `"accaccacc"`. O(output length) time and space. Each `[` saves the outer string and its count; each `]` repeats the inner string and glues it back onto the outer one.
+
+**Solution:**
+
+```js
+function decodeString(s) {
+  const st = [];
+  let cur = "";
+  let num = 0;
+  for (const ch of s) {
+    if (ch >= "0" && ch <= "9") {
+      num = num * 10 + Number(ch);             // counts can have several digits
+    } else if (ch === "[") {
+      st.push([cur, num]);                     // save the outer string and its count
+      cur = "";
+      num = 0;
+    } else if (ch === "]") {
+      const top = st.pop();
+      const prev = top[0];
+      const k = top[1];
+      cur = prev + cur.repeat(k);
+    } else {
+      cur += ch;
+    }
+  }
+  return cur;
+}
+```
+```python
+def decodeString(s):
+    st = []
+    cur = ""
+    num = 0
+    for ch in s:
+        if ch.isdigit():
+            num = num * 10 + int(ch)           # counts can have several digits
+        elif ch == "[":
+            st.append([cur, num])              # save the outer string and its count
+            cur = ""
+            num = 0
+        elif ch == "]":
+            top = st.pop()
+            prev = top[0]
+            k = top[1]
+            cur = prev + cur * k
+        else:
+            cur += ch
+    return cur
+```
+
+</details>
+
+<details id="lc-496">
+<summary><b>496. Next Greater Element I</b> (Easy, extra practice)</summary>
+
+**[496. Next Greater Element I](https://leetcode.com/problems/next-greater-element-i/)** (Easy, extra practice). `nums1 = [4, 1, 2]`, `nums2 = [1, 3, 4, 2]`.
+
+For each `nums1` value, finding it in `nums2` and scanning right is O(n · m). **Key idea:** one monotonic-stack pass over `nums2` finds the next greater element of every value (a bigger value pops and answers the smaller ones waiting on the stack). Store answers in a map, then look up `nums1`.
+
+| x in nums2 | answered now | stack after | next greater map |
+|---|---|---|---|
+| 1 | - | `[1]` | `{}` |
+| 3 | 1 → 3 | `[3]` | `{1: 3}` |
+| 4 | 3 → 4 | `[4]` | `{1: 3, 3: 4}` |
+| 2 | - | `[4, 2]` | `{1: 3, 3: 4}` |
+
+Answer `[-1, 3, -1]`: look up each `nums1` value in the map, `-1` if it was never answered. O(n + m) time, O(n) space.
+
+**Solution:**
+
+```js
+function nextGreaterElement(nums1, nums2) {
+  const nxt = new Map();
+  const st = [];                               // st: values still waiting, decreasing
+  for (const x of nums2) {
+    while (st.length > 0 && x > st[st.length - 1]) {
+      const y = st.pop();
+      nxt.set(y, x);
+    }
+    st.push(x);
+  }
+  const res = [];
+  for (const x of nums1) {
+    if (nxt.has(x)) {
+      res.push(nxt.get(x));
+    } else {
+      res.push(-1);
+    }
+  }
+  return res;
+}
+```
+```python
+def nextGreaterElement(nums1, nums2):
+    nxt = {}
+    st = []                                    # st: values still waiting, decreasing
+    for x in nums2:
+        while len(st) > 0 and x > st[-1]:
+            y = st.pop()
+            nxt[y] = x
+        st.append(x)
+    res = []
+    for x in nums1:
+        if x in nxt:
+            res.append(nxt[x])
+        else:
+            res.append(-1)
+    return res
+```
+
+</details>
+<!-- solved:end -->
+
+## 6. Binary search
+**Triggers:** sorted input, "find first/last position", "minimum X such that condition holds", O(log n) demanded, huge answer range (10⁹).
+
+**Worked example: [875. Koko Eating Bananas](https://leetcode.com/problems/koko-eating-bananas/)**. `piles = [3, 6, 7, 11]`, `h = 8` hours.
+
+**Key idea:** you aren't searching an array, you're searching the *answer*. If speed `s` works, every faster speed also works. That `no no no yes yes yes` shape means binary search finds the first `yes`. The check is `hours(s) = Σ ceil(pile / s) ≤ h`.
+
+| lo | hi | mid (speed) | hours needed | finishes in ≤ 8? |
+|---|---|---|---|---|
+| 1 | 11 | 6 | 6 | yes → hi = mid |
+| 1 | 6 | 3 | 10 | no → lo = mid + 1 |
+| 4 | 6 | 5 | 8 | yes → hi = mid |
+| 4 | 5 | 4 | 8 | yes → hi = mid |
+
+Answer `4`. 4 checks instead of trying all 11 speeds; for speeds up to 10⁹ it's ~30 checks.
+
+**Same pattern, different costume** (say the pattern before reading further):
+- "Find target in a sorted array" → classic search ([704](#lc-704)).
+- "Search a sorted array that was rotated" → one half is always sorted; decide which side holds the target ([33](#lc-33)).
+- "Least ship capacity to deliver all packages within D days" → binary search the capacity ([1011](#lc-1011)).
+- "Value for key at timestamp ≤ t" → binary search inside each key's sorted history ([981](#lc-981)).
+
+**Template:**
+```js
+// Template: find the FIRST index where ok(i) is true (ok must go F F F T T T)
+let lo = 0;
+let hi = n;                               // hi = n means "not found"
+while (lo < hi) {
+  const mid = Math.floor((lo + hi) / 2);
+  if (ok(mid)) {
+    hi = mid;
+  } else {
+    lo = mid + 1;
+  }
+}
+return lo;
+
+// Binary search on the ANSWER (Koko): lo = smallest possible answer, hi = largest,
+// ok(speed) = "can finish in h hours at this speed?"
+```
+```python
+lo = 0
+hi = n                                       # hi = n means "not found"
+while lo < hi:
+    mid = (lo + hi) // 2                     # Python ints never overflow
+    if ok(mid):
+        hi = mid
+    else:
+        lo = mid + 1
+return lo
+# Stdlib shortcut on a sorted list: bisect_left(arr, x) = first index with arr[i] >= x
+```
+**Traps:** JS: always `Math.floor((lo + hi) / 2)`. Without `Math.floor`, `mid` is a fraction like `2.5`. (You may see `(lo + hi) >> 1` in other people's code: it breaks for numbers above 2³¹.) Infinite loops come from `lo = mid` (always `mid + 1`). Python: no overflow, just use `//`.
+
+<!-- solved:begin -->
+### Solved problems for this pattern
+Try each one before opening it. Inside: the input, the key idea, a step-by-step trace from running the code, and the solution.
+
+<details id="lc-704">
+<summary><b>704. Binary Search</b> (Easy, Day 4)</summary>
+
+**[704. Binary Search](https://leetcode.com/problems/binary-search/)** (Easy, Day 4). `nums = [-1, 0, 3, 5, 9, 12]`, `target = 5`.
+
+A linear scan is O(n) and ignores that the array is sorted. **Key idea:** compare with the middle element; since the array is sorted, one comparison rules out half of what's left.
+
+| lo | hi | mid | nums[mid] | action |
+|---|---|---|---|---|
+| 0 | 5 | 2 | 3 | 3 < 5 → lo = 3 |
+| 3 | 5 | 4 | 9 | 9 > 5 → hi = 3 |
+| 3 | 3 | 3 | 5 | **found** |
+
+Answer `3`. O(log n) time, O(1) space. With `lo <= hi` and `mid ± 1`, the range shrinks every step, and `lo > hi` means not found.
+
+**Solution:**
+
+```js
+function search(nums, target) {
+  let lo = 0;
+  let hi = nums.length - 1;
+  while (lo <= hi) {                           // [lo, hi] is still unchecked
+    const mid = Math.floor((lo + hi) / 2);
+    if (nums[mid] === target) return mid;
+    if (nums[mid] < target) {
+      lo = mid + 1;
+    } else {
+      hi = mid - 1;
+    }
+  }
+  return -1;
+}
+```
+```python
+def search(nums, target):
+    lo = 0
+    hi = len(nums) - 1
+    while lo <= hi:                            # [lo, hi] is still unchecked
+        mid = (lo + hi) // 2
+        if nums[mid] == target:
+            return mid
+        if nums[mid] < target:
+            lo = mid + 1
+        else:
+            hi = mid - 1
+    return -1
+```
+
+</details>
+
+<details id="lc-33">
+<summary><b>33. Search in Rotated Sorted Array</b> (Medium, Day 4)</summary>
+
+**[33. Search in Rotated Sorted Array](https://leetcode.com/problems/search-in-rotated-sorted-array/)** (Medium, Day 4). `nums = [4, 5, 6, 7, 0, 1, 2]`, `target = 0`.
+
+A linear scan is O(n); finding the rotation point first and then searching works but takes two searches. **Key idea:** split at `mid` and at least one half is sorted (check `nums[lo] <= nums[mid]`). If the target lies within that sorted half's range, search there; otherwise search the other half.
+
+| lo | hi | mid | nums[mid] | sorted half | action |
+|---|---|---|---|---|---|
+| 0 | 6 | 3 | 7 | left `4..7` | 0 not inside → lo = 4 |
+| 4 | 6 | 5 | 1 | left `0..1` | 0 inside → hi = 4 |
+| 4 | 4 | 4 | 0 | - | **found** |
+
+Answer `4`. O(log n) time, O(1) space. Only the sorted half supports a range check, so test the target against that half and go to the other half if it isn't there.
+
+**Solution:**
+
+```js
+function search(nums, target) {
+  let lo = 0;
+  let hi = nums.length - 1;
+  while (lo <= hi) {
+    const mid = Math.floor((lo + hi) / 2);
+    if (nums[mid] === target) return mid;
+    if (nums[lo] <= nums[mid]) {               // left half is sorted
+      if (nums[lo] <= target && target < nums[mid]) {
+        hi = mid - 1;
+      } else {
+        lo = mid + 1;
+      }
+    } else {                                   // right half is sorted
+      if (nums[mid] < target && target <= nums[hi]) {
+        lo = mid + 1;
+      } else {
+        hi = mid - 1;
+      }
+    }
+  }
+  return -1;
+}
+```
+```python
+def search(nums, target):
+    lo = 0
+    hi = len(nums) - 1
+    while lo <= hi:
+        mid = (lo + hi) // 2
+        if nums[mid] == target:
+            return mid
+        if nums[lo] <= nums[mid]:              # left half is sorted
+            if nums[lo] <= target and target < nums[mid]:
+                hi = mid - 1
+            else:
+                lo = mid + 1
+        else:                                  # right half is sorted
+            if nums[mid] < target and target <= nums[hi]:
+                lo = mid + 1
+            else:
+                hi = mid - 1
+    return -1
+```
+
+</details>
+
+<details id="lc-875">
+<summary><b>875. Koko Eating Bananas</b> (Medium, Day 4)</summary>
+
+**[875. Koko Eating Bananas](https://leetcode.com/problems/koko-eating-bananas/)** (Medium, Day 4). This is the worked example at the top of this section, so the step-by-step trace is up there. Full solution:
+
+```js
+function minEatingSpeed(piles, h) {
+  let lo = 1;                                  // answer is somewhere in [1, max pile]
+  let hi = 0;
+  for (const p of piles) {
+    hi = Math.max(hi, p);
+  }
+  while (lo < hi) {
+    const mid = Math.floor((lo + hi) / 2);
+    let hours = 0;
+    for (const p of piles) {
+      hours += Math.ceil(p / mid);
+    }
+    if (hours <= h) {
+      hi = mid;                                // mid works: try slower
+    } else {
+      lo = mid + 1;
+    }
+  }
+  return lo;
+}
+```
+```python
+def minEatingSpeed(piles, h):
+    lo = 1                                     # answer is somewhere in [1, max pile]
+    hi = 0
+    for p in piles:
+        hi = max(hi, p)
+    while lo < hi:
+        mid = (lo + hi) // 2
+        hours = 0
+        for p in piles:
+            hours += (p + mid - 1) // mid      # ceil(p / mid)
+        if hours <= h:
+            hi = mid                           # mid works: try slower
+        else:
+            lo = mid + 1
+    return lo
+```
+
+</details>
+
+<details id="lc-1011">
+<summary><b>1011. Capacity To Ship Packages Within D Days</b> (Medium, extra practice)</summary>
+
+**[1011. Capacity To Ship Packages Within D Days](https://leetcode.com/problems/capacity-to-ship-packages-within-d-days/)** (Medium, extra practice). `weights = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]`, `days = 5` (packages ship in the given order).
+
+Trying every capacity from the heaviest package up to the total is O(n · sum). **Key idea:** binary search the capacity. A greedy pass (fill each day until the next package won't fit) tells you how many days a capacity needs, and a bigger capacity never needs more days.
+
+| lo | hi | mid (capacity) | days needed | fits in ≤ 5? |
+|---|---|---|---|---|
+| 10 | 55 | 32 | 2 | yes → hi = 32 |
+| 10 | 32 | 21 | 3 | yes → hi = 21 |
+| 10 | 21 | 15 | 5 | yes → hi = 15 |
+| 10 | 15 | 12 | 6 | no → lo = 13 |
+| 13 | 15 | 14 | 6 | no → lo = 15 |
+
+Answer `15`. O(n · log(sum)) time, O(1) space. `lo` starts at the heaviest package (smaller can't ship it) and `hi` at the total (one day); more capacity never needs more days.
+
+**Solution:**
+
+```js
+function shipWithinDays(weights, days) {
+  function daysNeeded(cap) {
+    let d = 1;
+    let load = 0;
+    for (const w of weights) {
+      if (load + w > cap) {                    // doesn't fit: start the next day
+        d++;
+        load = 0;
+      }
+      load += w;
+    }
+    return d;
+  }
+
+  let lo = 0;                                  // must carry the heaviest
+  let hi = 0;                                  // one day carries all
+  for (const w of weights) {
+    lo = Math.max(lo, w);
+    hi += w;
+  }
+  while (lo < hi) {
+    const mid = Math.floor((lo + hi) / 2);
+    if (daysNeeded(mid) <= days) {
+      hi = mid;
+    } else {
+      lo = mid + 1;
+    }
+  }
+  return lo;
+}
+```
+```python
+def shipWithinDays(weights, days):
+    def days_needed(cap):
+        d = 1
+        load = 0
+        for w in weights:
+            if load + w > cap:                 # doesn't fit: start the next day
+                d += 1
+                load = 0
+            load += w
+        return d
+
+    lo = 0                                     # must carry the heaviest
+    hi = 0                                     # one day carries all
+    for w in weights:
+        lo = max(lo, w)
+        hi += w
+    while lo < hi:
+        mid = (lo + hi) // 2
+        if days_needed(mid) <= days:
+            hi = mid
+        else:
+            lo = mid + 1
+    return lo
+```
+
+</details>
+<!-- solved:end -->
+
+## 7. Linked list
+**Triggers:** it's a linked list. Three tricks solve 90% of them: **dummy head**, **fast/slow pointers**, **reverse in place**.
+
+**Worked example: [206. Reverse Linked List](https://leetcode.com/problems/reverse-linked-list/)**. `1 → 2 → 3 → 4 → null`.
+
+**Key idea:** walk once and flip each `next` arrow backwards. Save `cur.next` FIRST, or you lose the rest of the list. `prev` is the already-reversed part; `cur` is the part still to do.
+
+| node flipped | prev (reversed part) | cur (still to do) |
+|---|---|---|
+| 1 | 1 → null | 2 → 3 → 4 → null |
+| 2 | 2 → 1 → null | 3 → 4 → null |
+| 3 | 3 → 2 → 1 → null | 4 → null |
+| 4 | 4 → 3 → 2 → 1 → null | null |
+
+Return `prev`: `4 → 3 → 2 → 1 → null`.
+
+**Same pattern, different costume** (say the pattern before reading further):
+- "Does this list have a cycle?" → slow moves 1, fast moves 2; they meet only if there's a cycle ([141](#lc-141)).
+- "Remove the nth node from the end" → move fast n steps ahead, then move both ([19](#lc-19)).
+- "Merge two sorted lists" → dummy head + one tail pointer ([21](#lc-21)).
+- "Is the list a palindrome?" → find the middle (fast/slow), reverse the second half, compare ([234](#lc-234)).
+
+**Template:**
+```js
+// reverse
+let prev = null;
+let cur = head;
+while (cur !== null) {
+  const next = cur.next;               // save it before re-linking
+  cur.next = prev;
+  prev = cur;
+  cur = next;
+}
+return prev;
+
+// fast/slow: middle of list, or cycle detection
+let slow = head;
+let fast = head;
+while (fast !== null && fast.next !== null) {
+  slow = slow.next;
+  fast = fast.next.next;
+  // cycle detection: if (slow === fast) there is a cycle
+}
+
+// dummy node: when the head might change (merge, remove)
+const dummy = new ListNode(0, head);
+```
+```python
+# reverse
+prev = None
+cur = head
+while cur is not None:
+    nxt = cur.next                           # save it before re-linking
+    cur.next = prev
+    prev = cur
+    cur = nxt
+return prev
+
+# fast/slow
+slow = head
+fast = head
+while fast is not None and fast.next is not None:
+    slow = slow.next
+    fast = fast.next.next
+
+# dummy node
+dummy = ListNode(0, head)
+```
+**Traps:** losing the `next` pointer before re-linking. Draw the boxes on paper for 30 seconds first. Always.
+
+<!-- solved:begin -->
+### Solved problems for this pattern
+Try each one before opening it. Inside: the input, the key idea, a step-by-step trace from running the code, and the solution.
+
+<details id="lc-206">
+<summary><b>206. Reverse Linked List</b> (Easy, Day 5)</summary>
+
+**[206. Reverse Linked List](https://leetcode.com/problems/reverse-linked-list/)** (Easy, Day 5). This is the worked example at the top of this section, so the step-by-step trace is up there. Full solution:
+
+```js
+function reverseList(head) {
+  let prev = null;
+  let cur = head;
+  while (cur) {
+    const next = cur.next;                     // save the rest before re-pointing
+    cur.next = prev;
+    prev = cur;
+    cur = next;
+  }
+  return prev;
+}
+```
+```python
+def reverseList(head):
+    prev = None
+    cur = head
+    while cur:
+        nxt = cur.next                         # save the rest before re-pointing
+        cur.next = prev
+        prev = cur
+        cur = nxt
+    return prev
+```
+
+</details>
+
+<details id="lc-21">
+<summary><b>21. Merge Two Sorted Lists</b> (Easy, Day 5)</summary>
+
+**[21. Merge Two Sorted Lists](https://leetcode.com/problems/merge-two-sorted-lists/)** (Easy, Day 5). `list1 = 1 → 2 → 4`, `list2 = 1 → 3 → 4`.
+
+Copying both lists into an array and sorting costs O((n + m) log(n + m)) and extra space. **Key idea:** both lists are already sorted, so the next node is always one of the two heads. A dummy node gives the merged list a fixed start, and a `tail` pointer appends the smaller head each step.
+
+| list1 (rest) | list2 (rest) | take | merged so far |
+|---|---|---|---|
+| `1 → 2 → 4` | `1 → 3 → 4` | `1` from list1 (tie: list1 first) | `1` |
+| `2 → 4` | `1 → 3 → 4` | `1` from list2 | `1 → 1` |
+| `2 → 4` | `3 → 4` | `2` from list1 | `1 → 1 → 2` |
+| `4` | `3 → 4` | `3` from list2 | `1 → 1 → 2 → 3` |
+| `4` | `4` | `4` from list1 (tie: list1 first) | `1 → 1 → 2 → 3 → 4` |
+| `null` | `4` | **one list empty: attach `4`** | `1 → 1 → 2 → 3 → 4 → 4` |
+
+Answer `1 → 1 → 2 → 3 → 4 → 4`. O(n + m) time, O(1) extra space: nodes are relinked, not copied.
+
+**Solution:**
+
+```js
+function mergeTwoLists(list1, list2) {
+  const dummy = new ListNode();
+  let tail = dummy;
+  while (list1 && list2) {
+    if (list1.val <= list2.val) {
+      tail.next = list1;
+      list1 = list1.next;
+    } else {
+      tail.next = list2;
+      list2 = list2.next;
+    }
+    tail = tail.next;
+  }
+  if (list1) {                                 // attach whatever is left
+    tail.next = list1;
+  } else {
+    tail.next = list2;
+  }
+  return dummy.next;
+}
+```
+```python
+def mergeTwoLists(list1, list2):
+    dummy = ListNode()
+    tail = dummy
+    while list1 and list2:
+        if list1.val <= list2.val:
+            tail.next = list1
+            list1 = list1.next
+        else:
+            tail.next = list2
+            list2 = list2.next
+        tail = tail.next
+    if list1:                                  # attach whatever is left
+        tail.next = list1
+    else:
+        tail.next = list2
+    return dummy.next
+```
+
+</details>
+
+<details id="lc-141">
+<summary><b>141. Linked List Cycle</b> (Easy, Day 5)</summary>
+
+**[141. Linked List Cycle](https://leetcode.com/problems/linked-list-cycle/)** (Easy, Day 5). `head = 3 → 2 → 0 → -4`, and the tail `-4` points back to node `2` (so `2 → 0 → -4` loops forever).
+
+A set of visited nodes works but costs O(n) space. **Key idea:** run two pointers, `slow` one step and `fast` two steps. With no cycle, `fast` falls off the end. With a cycle, `fast` laps `slow` and they land on the same node.
+
+| step | slow (1 step) | fast (2 steps) | same node? |
+|---|---|---|---|
+| start | 3 | 3 | no |
+| 1 | 2 | 0 | no |
+| 2 | 0 | 2 | no |
+| 3 | -4 | -4 | **yes: cycle** |
+
+Answer `true`. Inside a cycle, fast gains one node per step on slow, so it must land on it. O(n) time, O(1) space.
+
+**Solution:**
+
+```js
+function hasCycle(head) {
+  let slow = head;
+  let fast = head;
+  while (fast && fast.next) {
+    slow = slow.next;
+    fast = fast.next.next;
+    if (slow === fast) return true;            // same node, not just same value
+  }
+  return false;
+}
+```
+```python
+def hasCycle(head):
+    slow = head
+    fast = head
+    while fast and fast.next:
+        slow = slow.next
+        fast = fast.next.next
+        if slow is fast:                       # same node, not just same value
+            return True
+    return False
+```
+
+</details>
+
+<details id="lc-234">
+<summary><b>234. Palindrome Linked List</b> (Easy, Day 5)</summary>
+
+**[234. Palindrome Linked List](https://leetcode.com/problems/palindrome-linked-list/)** (Easy, Day 5). `head = 1 → 2 → 3 → 2 → 1`.
+
+Copying the values into an array and checking it with two pointers is easy but O(n) space. **Key idea:** find the middle with slow/fast pointers, reverse the second half in place, then walk the first half and the reversed second half together, comparing values.
+
+| phase | slow / left | fast / right | note |
+|---|---|---|---|
+| find middle | 1 | 1 | both start at the head |
+| find middle | 2 | 3 | slow +1, fast +2 |
+| find middle | 3 | 1 | slow +1, fast +2: fast can't move 2 more, so slow `3` is the middle |
+| reverse 2nd half | `1 → 2 → 3` | `1 → 2 → 3` | first half (left), reversed second half (right) |
+| compare | 1 | 1 | match |
+| compare | 2 | 2 | match |
+| compare | 3 | 3 | match |
+
+Answer `true`. O(n) time, O(1) space (copying to an array would be O(n) space). The middle node ends both halves, so it is compared with itself.
+
+**Solution:**
+
+```js
+function isPalindrome(head) {
+  let slow = head;
+  let fast = head;
+  while (fast && fast.next) {                  // slow stops at the middle
+    slow = slow.next;
+    fast = fast.next.next;
+  }
+  let prev = null;
+  while (slow) {                               // reverse the second half
+    const next = slow.next;
+    slow.next = prev;
+    prev = slow;
+    slow = next;
+  }
+  let left = head;
+  let right = prev;
+  while (right) {
+    if (left.val !== right.val) return false;
+    left = left.next;
+    right = right.next;
+  }
+  return true;
+}
+```
+```python
+def isPalindrome(head):
+    slow = head
+    fast = head
+    while fast and fast.next:                  # slow stops at the middle
+        slow = slow.next
+        fast = fast.next.next
+    prev = None
+    while slow:                                # reverse the second half
+        nxt = slow.next
+        slow.next = prev
+        prev = slow
+        slow = nxt
+    left = head
+    right = prev
+    while right:
+        if left.val != right.val:
+            return False
+        left = left.next
+        right = right.next
+    return True
+```
+
+</details>
+
+<details id="lc-19">
+<summary><b>19. Remove Nth Node From End of List</b> (Medium, Day 5)</summary>
+
+**[19. Remove Nth Node From End of List](https://leetcode.com/problems/remove-nth-node-from-end-of-list/)** (Medium, Day 5). `head = 1 → 2 → 3 → 4 → 5`, `n = 2`.
+
+Counting the length first and then walking to `length - n` takes two passes. **Key idea:** move `fast` `n` nodes ahead of `slow`, then move both until `fast` reaches the last node. `slow` is then just before the node to delete. Start both at a dummy node so deleting the head needs no special case.
+
+| phase | slow | fast | note |
+|---|---|---|---|
+| start | dummy | dummy | both at dummy |
+| open gap | dummy | 1 | fast moves alone (1 of 2) |
+| open gap | dummy | 2 | fast moves alone (2 of 2) |
+| move both | 1 | 3 | gap stays 2 |
+| move both | 2 | 4 | gap stays 2 |
+| move both | 3 | 5 | gap stays 2 |
+| remove | 3 | 5 | **fast is at the tail, so slow.next = `4` is nth from end: skip it** |
+
+Answer `1 → 2 → 3 → 5`. One pass, O(n) time, O(1) space. The dummy makes removing the head (n = length) the same as any other case.
+
+**Solution:**
+
+```js
+function removeNthFromEnd(head, n) {
+  const dummy = new ListNode(0, head);
+  let slow = dummy;
+  let fast = dummy;
+  for (let i = 0; i < n; i++) {                // open a gap of n nodes
+    fast = fast.next;
+  }
+  while (fast.next) {
+    slow = slow.next;
+    fast = fast.next;
+  }
+  slow.next = slow.next.next;                  // slow is just before the target
+  return dummy.next;
+}
+```
+```python
+def removeNthFromEnd(head, n):
+    dummy = ListNode(0, head)
+    slow = dummy
+    fast = dummy
+    for _ in range(n):                         # open a gap of n nodes
+        fast = fast.next
+    while fast.next:
+        slow = slow.next
+        fast = fast.next
+    slow.next = slow.next.next                 # slow is just before the target
+    return dummy.next
+```
+
+</details>
+
+<details id="lc-2">
+<summary><b>2. Add Two Numbers</b> (Medium, Day 5)</summary>
+
+**[2. Add Two Numbers](https://leetcode.com/problems/add-two-numbers/)** (Medium, Day 5). `l1 = 2 → 4 → 9` (the number 942), `l2 = 5 → 6 → 4` (the number 465). Digits are stored least significant first.
+
+Converting the lists to integers overflows in most languages for long lists. **Key idea:** the digits are already in the order you add them by hand, so walk both lists together, add digit + digit + carry, write `sum % 10` and carry `sum // 10`. Keep going while either list or the carry is left.
+
+| l1 digit | l2 digit | carry in | sum | write | carry out |
+|---|---|---|---|---|---|
+| 2 | 5 | 0 | 7 | 7 | 0 |
+| 4 | 6 | 0 | 10 | 0 | 1 |
+| 9 | 4 | 1 | 14 | 4 | 1 |
+| 0 | 0 | 1 | 1 | 1 | 0 |
+
+Answer `7 → 0 → 4 → 1` (942 + 465 = 1407, digits stored backwards). O(max(n, m)) time, O(1) extra space besides the output. The last row has no digits left, only the carry: that is why the loop runs while `carry` too.
+
+**Solution:**
+
+```js
+function addTwoNumbers(l1, l2) {
+  const dummy = new ListNode();
+  let tail = dummy;
+  let carry = 0;
+  while (l1 || l2 || carry) {                  // a final carry still needs a node
+    let a = 0;
+    if (l1) {
+      a = l1.val;
+    }
+    let b = 0;
+    if (l2) {
+      b = l2.val;
+    }
+    const total = carry + a + b;
+    carry = Math.floor(total / 10);
+    const digit = total % 10;
+    tail.next = new ListNode(digit);
+    tail = tail.next;
+    if (l1) {
+      l1 = l1.next;
+    }
+    if (l2) {
+      l2 = l2.next;
+    }
+  }
+  return dummy.next;
+}
+```
+```python
+def addTwoNumbers(l1, l2):
+    dummy = ListNode()
+    tail = dummy
+    carry = 0
+    while l1 or l2 or carry:                   # a final carry still needs a node
+        a = 0
+        if l1:
+            a = l1.val
+        b = 0
+        if l2:
+            b = l2.val
+        total = carry + a + b
+        carry = total // 10
+        digit = total % 10
+        tail.next = ListNode(digit)
+        tail = tail.next
+        if l1:
+            l1 = l1.next
+        if l2:
+            l2 = l2.next
+    return dummy.next
+```
+
+</details>
+
+<details id="lc-143">
+<summary><b>143. Reorder List</b> (Medium, Day 5, stretch)</summary>
+
+**[143. Reorder List](https://leetcode.com/problems/reorder-list/)** (Medium, Day 5, stretch). `head = 1 → 2 → 3 → 4 → 5`. Target order: first, last, second, second-to-last, ... so `1 → 5 → 2 → 4 → 3`.
+
+Copying the nodes into an array and pairing `i` with `n - 1 - i` works but uses O(n) space. **Key idea:** the second half is needed backwards, so cut the list at the middle (slow/fast), reverse the second half in place, then weave the two halves together one node at a time.
+
+| step | first (rest) | second (rest) | list from head |
+|---|---|---|---|
+| split after middle | `1 → 2 → 3` | `4 → 5` | `1 → 2 → 3` |
+| reverse second half | `1 → 2 → 3` | `5 → 4` | `1 → 2 → 3` |
+| weave `1` → `5` → `2` | `2 → 3` | `4` | `1 → 5 → 2 → 3` |
+| weave `2` → `4` → `3` | `3` | `null` | `1 → 5 → 2 → 4 → 3` |
+
+Answer `1 → 5 → 2 → 4 → 3` (modified in place). O(n) time, O(1) space: it's three list tricks in a row (middle, reverse, merge).
+
+**Solution:**
+
+```js
+function reorderList(head) {
+  let slow = head;
+  let fast = head;
+  while (fast.next && fast.next.next) {        // slow ends on the last node of half 1
+    slow = slow.next;
+    fast = fast.next.next;
+  }
+  let second = slow.next;
+  slow.next = null;                            // cut the list in two
+  let prev = null;
+  while (second) {                             // reverse half 2
+    const next = second.next;
+    second.next = prev;
+    prev = second;
+    second = next;
+  }
+  let first = head;
+  second = prev;
+  while (second) {                             // weave: one node from each half
+    const n1 = first.next;
+    const n2 = second.next;
+    first.next = second;
+    second.next = n1;
+    first = n1;
+    second = n2;
+  }
+}
+```
+```python
+def reorderList(head):
+    slow = head
+    fast = head
+    while fast.next and fast.next.next:        # slow ends on the last node of half 1
+        slow = slow.next
+        fast = fast.next.next
+    second = slow.next
+    slow.next = None                           # cut the list in two
+    prev = None
+    while second:                              # reverse half 2
+        nxt = second.next
+        second.next = prev
+        prev = second
+        second = nxt
+    first = head
+    second = prev
+    while second:                              # weave: one node from each half
+        n1 = first.next
+        n2 = second.next
+        first.next = second
+        second.next = n1
+        first = n1
+        second = n2
+```
+
+</details>
+
+<details id="lc-138">
+<summary><b>138. Copy List with Random Pointer</b> (Medium, Day 5, stretch)</summary>
+
+**[138. Copy List with Random Pointer](https://leetcode.com/problems/copy-list-with-random-pointer/)** (Medium, Day 5, stretch). `head = [[7, null], [13, 0], [11, 4], [10, 2], [1, 0]]`: five nodes `7 → 13 → 11 → 10 → 1`, each pair is `[value, index its random pointer targets]`. So 13's random points to 7, 11's to 1, 10's to 11, 1's to 7. Copies are written with a prime, like `7'`.
+
+Copying `next` pointers is easy; the problem is that a `random` pointer can target a node you haven't copied yet. **Key idea:** pass 1 creates every copy and records `old node → new node` in a hashmap. Pass 2 wires each copy with `copy[old.next]` and `copy[old.random]`. Map `null → null` so tails need no check.
+
+| pass | old node | copy | copy.next | copy.random |
+|---|---|---|---|---|
+| 1: create | 7 | `7'` | - | - |
+| 1: create | 13 | `13'` | - | - |
+| 1: create | 11 | `11'` | - | - |
+| 1: create | 10 | `10'` | - | - |
+| 1: create | 1 | `1'` | - | - |
+| 2: wire | 7 | `7'` | `13'` | `null` |
+| 2: wire | 13 | `13'` | `11'` | `7'` |
+| 2: wire | 11 | `11'` | `10'` | `1'` |
+| 2: wire | 10 | `10'` | `1'` | `11'` |
+| 2: wire | 1 | `1'` | `null` | `7'` |
+
+Answer: a new list `[[7, null], [13, 0], [11, 4], [10, 2], [1, 0]]` that shares no nodes with the original. O(n) time, O(n) space for the map. Two passes because a random pointer can point forward to a node not yet copied.
+
+**Solution:**
+
+```js
+function copyRandomList(head) {
+  const copy = new Map();                      // old node -> new node
+  copy.set(null, null);
+  let cur = head;
+  while (cur) {                                // pass 1: create every copy
+    copy.set(cur, new Node(cur.val));
+    cur = cur.next;
+  }
+  cur = head;
+  while (cur) {                                // pass 2: wire next and random
+    copy.get(cur).next = copy.get(cur.next);
+    copy.get(cur).random = copy.get(cur.random);
+    cur = cur.next;
+  }
+  return copy.get(head);
+}
+```
+```python
+def copyRandomList(head):
+    copy = {None: None}                        # old node -> new node
+    cur = head
+    while cur:                                 # pass 1: create every copy
+        copy[cur] = Node(cur.val)
+        cur = cur.next
+    cur = head
+    while cur:                                 # pass 2: wire next and random
+        copy[cur].next = copy[cur.next]
+        copy[cur].random = copy[cur.random]
+        cur = cur.next
+    return copy[head]
+```
+
+</details>
+<!-- solved:end -->
+
+## 8. Tree DFS (recursion)
+**Triggers:** almost any tree question. Ask yourself: **"What should my child return to me so I can compute my answer?"**
+
+**Worked example: [543. Diameter of Binary Tree](https://leetcode.com/problems/diameter-of-binary-tree/)**. Tree `[1, 2, 3, 4, 5]`: 1 has children 2 and 3; 2 has children 4 and 5.
+
+**Key idea:** every recursive tree solution answers two questions. *What do I return to my parent?* Here: my height. *What do I record globally?* Here: the longest path that bends at me, `L + R`. Children are processed first (post-order), so the table runs bottom-up:
+
+| node | L (left height) | R (right height) | path through node L + R | best so far | returns 1 + max(L, R) |
+|---|---|---|---|---|---|
+| 4 | 0 | 0 | 0 | 0 | 1 |
+| 5 | 0 | 0 | 0 | 0 | 1 |
+| 2 | 1 | 1 | 2 | 2 | 2 |
+| 3 | 0 | 0 | 0 | 2 | 1 |
+| 1 | 2 | 1 | 3 | 3 | 3 |
+
+Answer `3` (path 4 → 2 → 1 → 3, counted in edges).
+
+**Same pattern, different costume** (say the pattern before reading further):
+- "Maximum depth of a tree" → return `1 + max(left, right)`, nothing global ([104](#lc-104)).
+- "Is the tree height-balanced?" → return the height, or -1 as an "already unbalanced" signal ([110](#lc-110)).
+- "Lowest common ancestor of p and q" → return the node if found; the node where both sides return non-null is the answer ([236](#lc-236)).
+- "Is there a root-to-leaf path with this sum?" → pass `remaining` down, check at leaves ([112](#lc-112)).
+
+**Template:**
+```js
+function dfs(node) {
+  if (node === null) return 0;         // base case: what does an empty tree return?
+  const L = dfs(node.left);
+  const R = dfs(node.right);
+  best = Math.max(best, L + R);        // "track a global" (diameter-style)
+  return 1 + Math.max(L, R);           // "return to parent" (height)
+}
+```
+```python
+best = 0
+def dfs(node):
+    nonlocal best                            # needed to ASSIGN an outer variable
+    if node is None:                         # base case: what does an empty tree return?
+        return 0
+    L = dfs(node.left)
+    R = dfs(node.right)
+    best = max(best, L + R)                  # track a global
+    return 1 + max(L, R)                     # return to parent
+```
+LCA (236): if node is null or p or q, return node. Recurse left/right. If both non-null, node is the LCA. Else return the non-null side.
+**Traps:** mixing up "what I return" with "what I record". Write both as comments before coding.
+
+<!-- solved:begin -->
+### Solved problems for this pattern
+Try each one before opening it. Inside: the input, the key idea, a step-by-step trace from running the code, and the solution.
+
+<details id="lc-104">
+<summary><b>104. Maximum Depth of Binary Tree</b> (Easy, Day 6)</summary>
+
+**[104. Maximum Depth of Binary Tree](https://leetcode.com/problems/maximum-depth-of-binary-tree/)** (Easy, Day 6). Tree `[3, 9, 20, null, null, 15, 7]`: 3 has children 9 and 20; 20 has children 15 and 7.
+
+There's no shortcut: every node might be on the deepest path. **Key idea:** a node's depth is `1 + max(left depth, right depth)`, and an empty tree has depth 0. Each child returns its depth to the parent.
+
+| node | left depth | right depth | returns 1 + max |
+|---|---|---|---|
+| 9 | 0 | 0 | 1 |
+| 15 | 0 | 0 | 1 |
+| 7 | 0 | 0 | 1 |
+| 20 | 1 | 1 | 2 |
+| 3 | 1 | 2 | 3 |
+
+Answer `3`. Each node is visited once: O(n) time, O(h) space for the recursion (h = tree height).
+
+**Solution:**
+
+```js
+function maxDepth(root) {
+  if (!root) return 0;
+  return 1 + Math.max(maxDepth(root.left), maxDepth(root.right));
+}
+```
+```python
+def maxDepth(root):
+    if not root:
+        return 0
+    return 1 + max(maxDepth(root.left), maxDepth(root.right))
+```
+
+</details>
+
+<details id="lc-226">
+<summary><b>226. Invert Binary Tree</b> (Easy, Day 6)</summary>
+
+**[226. Invert Binary Tree](https://leetcode.com/problems/invert-binary-tree/)** (Easy, Day 6). Tree `[4, 2, 7, 1, 3, 6, 9]`: 4 has children 2 and 7; 2 has children 1 and 3; 7 has children 6 and 9.
+
+Mirroring means every node swaps its left and right child. **Key idea:** invert both subtrees recursively, then swap them. An empty tree is already inverted.
+
+| node | new left | new right | its subtree now |
+|---|---|---|---|
+| 1 | null | null | `[1]` |
+| 3 | null | null | `[3]` |
+| 2 | 3 | 1 | `[2, 3, 1]` |
+| 6 | null | null | `[6]` |
+| 9 | null | null | `[9]` |
+| 7 | 9 | 6 | `[7, 9, 6]` |
+| 4 | 7 | 2 | `[4, 7, 2, 9, 6, 3, 1]` |
+
+Answer `[4, 7, 2, 9, 6, 3, 1]`. O(n) time, O(h) space. Children are inverted first, then swapped, so every subtree is already mirrored when its parent swaps it.
+
+**Solution:**
+
+```js
+function invertTree(root) {
+  if (!root) return null;
+  const left = invertTree(root.left);
+  const right = invertTree(root.right);
+  root.left = right;
+  root.right = left;
+  return root;
+}
+```
+```python
+def invertTree(root):
+    if not root:
+        return None
+    left = invertTree(root.left)
+    right = invertTree(root.right)
+    root.left = right
+    root.right = left
+    return root
+```
+
+</details>
+
+<details id="lc-100">
+<summary><b>100. Same Tree</b> (Easy, Day 6)</summary>
+
+**[100. Same Tree](https://leetcode.com/problems/same-tree/)** (Easy, Day 6). `p = [1, 2, 3, 4]`: 1 has children 2 and 3; 2 has a left child 4. `q = [1, 2, 3, null, 4]`: the same values, but 4 is 2's *right* child.
+
+Comparing traversal lists alone can be fooled by shape (without null markers). **Key idea:** walk both trees together. Two nulls match; one null or different values means `false`; otherwise both left subtrees and both right subtrees must match.
+
+| p node | q node | result |
+|---|---|---|
+| 1 | 1 | values match, check left then right |
+| 2 | 2 | values match, check left then right |
+| 4 | null | **one is null: `false`** |
+
+Answer `false`. The `false` short-circuits the `and`, so nothing else is compared. O(n) time, O(h) space.
+
+**Solution:**
+
+```js
+function isSameTree(p, q) {
+  if (!p && !q) return true;
+  if (!p || !q || p.val !== q.val) return false;
+  return isSameTree(p.left, q.left) && isSameTree(p.right, q.right);
+}
+```
+```python
+def isSameTree(p, q):
+    if not p and not q:
+        return True
+    if not p or not q or p.val != q.val:
+        return False
+    return isSameTree(p.left, q.left) and isSameTree(p.right, q.right)
+```
+
+</details>
+
+<details id="lc-543">
+<summary><b>543. Diameter of Binary Tree</b> (Easy, Day 6)</summary>
+
+**[543. Diameter of Binary Tree](https://leetcode.com/problems/diameter-of-binary-tree/)** (Easy, Day 6). This is the worked example at the top of this section, so the step-by-step trace is up there. Full solution:
+
+```js
+function diameterOfBinaryTree(root) {
+  let best = 0;
+  function height(node) {
+    if (!node) return 0;
+    const L = height(node.left);
+    const R = height(node.right);
+    best = Math.max(best, L + R);              // longest path that bends at this node
+    return 1 + Math.max(L, R);                 // what the parent needs: my height
+  }
+  height(root);
+  return best;
+}
+```
+```python
+def diameterOfBinaryTree(root):
+    best = 0
+    def height(node):
+        nonlocal best
+        if not node:
+            return 0
+        L = height(node.left)
+        R = height(node.right)
+        best = max(best, L + R)                # longest path that bends at this node
+        return 1 + max(L, R)                   # what the parent needs: my height
+    height(root)
+    return best
+```
+
+</details>
+
+<details id="lc-110">
+<summary><b>110. Balanced Binary Tree</b> (Easy, Day 6)</summary>
+
+**[110. Balanced Binary Tree](https://leetcode.com/problems/balanced-binary-tree/)** (Easy, Day 6). Tree `[1, 2, 3, 4, 5, null, null, 6, 7]`: 1 has children 2 and 3; 2 has children 4 and 5; 4 has children 6 and 7. The left side is two levels deeper than the right.
+
+Computing `height()` separately at every node repeats work: O(n²) on a long chain. **Key idea:** one post-order pass where each node returns its height, or `-1` to mean "something below me is unbalanced". A `-1` from either child is passed straight up.
+
+| node | L height | R height | returns |
+|---|---|---|---|
+| 6 | 0 | 0 | 1 |
+| 7 | 0 | 0 | 1 |
+| 4 | 1 | 1 | 2 |
+| 5 | 0 | 0 | 1 |
+| 2 | 2 | 1 | 3 |
+| 3 | 0 | 0 | 1 |
+| 1 | 3 | 1 | `-1` (**heights differ by 2**) |
+
+Answer `false`. One bottom-up pass: O(n) time, O(h) space. Calling a separate height() at every node would be O(n²).
+
+**Solution:**
+
+```js
+function isBalanced(root) {
+  function height(node) {                      // height, or -1 if unbalanced
+    if (!node) return 0;
+    const L = height(node.left);
+    const R = height(node.right);
+    if (L === -1 || R === -1 || Math.abs(L - R) > 1) return -1;
+    return 1 + Math.max(L, R);
+  }
+  return height(root) !== -1;
+}
+```
+```python
+def isBalanced(root):
+    def height(node):                          # height, or -1 if unbalanced
+        if not node:
+            return 0
+        L = height(node.left)
+        R = height(node.right)
+        if L == -1 or R == -1 or abs(L - R) > 1:
+            return -1
+        return 1 + max(L, R)
+    return height(root) != -1
+```
+
+</details>
+
+<details id="lc-112">
+<summary><b>112. Path Sum</b> (Easy, Day 6)</summary>
+
+**[112. Path Sum](https://leetcode.com/problems/path-sum/)** (Easy, Day 6). Tree `[5, 4, 8, 11, null, 13, 4, 7, 2, null, null, null, 1]`, `targetSum = 22`. 5 has children 4 and 8; 4 has a left child 11; 11 has children 7 and 2; 8 has children 13 and 4; that 4 has a right child 1.
+
+Listing every root-to-leaf path and summing each one repeats work. **Key idea:** pass the amount still needed down the tree, subtracting each node's value. At a leaf, check if exactly `0` is left. The trap: the check only counts at a leaf, not at any node where the sum happens to match.
+
+| node | need on arrival | need after node | check |
+|---|---|---|---|
+| 5 | 22 | 17 | not a leaf: go down |
+| 4 | 17 | 13 | not a leaf: go down |
+| 11 | 13 | 2 | not a leaf: go down |
+| 7 | 2 | -5 | leaf, not 0: no |
+| 2 | 2 | 0 | **leaf, 0 left: found** |
+
+Answer `true` (path 5 → 4 → 11 → 2). The `or` stops the search at the first hit, so 8's side is never visited. O(n) time, O(h) space.
+
+**Solution:**
+
+```js
+function hasPathSum(root, targetSum) {
+  if (!root) return false;
+  const rem = targetSum - root.val;
+  if (!root.left && !root.right) return rem === 0; // only a leaf ends a path
+  return hasPathSum(root.left, rem) || hasPathSum(root.right, rem);
+}
+```
+```python
+def hasPathSum(root, targetSum):
+    if not root:
+        return False
+    rem = targetSum - root.val
+    if not root.left and not root.right:       # only a leaf ends a path
+        return rem == 0
+    return hasPathSum(root.left, rem) or hasPathSum(root.right, rem)
+```
+
+</details>
+
+<details id="lc-236">
+<summary><b>236. Lowest Common Ancestor of a Binary Tree</b> (Medium, Day 6)</summary>
+
+**[236. Lowest Common Ancestor of a Binary Tree](https://leetcode.com/problems/lowest-common-ancestor-of-a-binary-tree/)** (Medium, Day 6). Tree `[3, 5, 1, 6, 2, 0, 8, null, null, 7, 4]`, `p = 6`, `q = 4`. 3 has children 5 and 1; 5 has children 6 and 2; 1 has children 0 and 8; 2 has children 7 and 4.
+
+Storing the root-to-p and root-to-q paths and comparing them works but needs extra passes and space. **Key idea:** each call returns `p` or `q` if it finds one in its subtree, else `null`. The first node where *both* sides return something is the answer; otherwise pass up whichever side found something.
+
+| node | left returns | right returns | returns |
+|---|---|---|---|
+| 6 | - | - | `6` (it is p, stop) |
+| 7 | null | null | `null` |
+| 4 | - | - | `4` (it is q, stop) |
+| 2 | null | 4 | `4` |
+| 5 | 6 | 4 | **`5`: p and q split here** |
+| 0 | null | null | `null` |
+| 8 | null | null | `null` |
+| 1 | null | null | `null` |
+| 3 | 5 | null | `5` |
+
+Answer `5`. 5 is the first node where p and q come back from different sides; the root just passes it up. O(n) time, O(h) space.
+
+**Solution:**
+
+```js
+function lowestCommonAncestor(root, p, q) {
+  if (!root || root === p || root === q) return root;
+  const left = lowestCommonAncestor(root.left, p, q);
+  const right = lowestCommonAncestor(root.right, p, q);
+  if (left && right) return root;              // p and q are on different sides
+  if (left) return left;
+  return right;
+}
+```
+```python
+def lowestCommonAncestor(root, p, q):
+    if not root or root is p or root is q:
+        return root
+    left = lowestCommonAncestor(root.left, p, q)
+    right = lowestCommonAncestor(root.right, p, q)
+    if left and right:                         # p and q are on different sides
+        return root
+    if left:
+        return left
+    return right
+```
+
+</details>
+
+<details id="lc-113">
+<summary><b>113. Path Sum II</b> (Medium, Day 6, stretch)</summary>
+
+**[113. Path Sum II](https://leetcode.com/problems/path-sum-ii/)** (Medium, Day 6, stretch). Tree `[5, 4, 8, 11, null, 13, 4, 7, 2, null, null, 5, 1]`, `targetSum = 22`. 5 has children 4 and 8; 4 has a left child 11; 11 has children 7 and 2; 8 has children 13 and 4; that 4 has children 5 and 1.
+
+Same walk as Path Sum (112), but now every matching path must be returned. **Key idea:** keep one `path` list: append the node on the way down, `pop()` it on the way back up (backtracking). At a leaf with `0` left, save a *copy* of `path`, because the list keeps changing afterwards.
+
+| node | path | need after node | note |
+|---|---|---|---|
+| 5 | `[5]` | 17 | not a leaf: go down |
+| 4 | `[5, 4]` | 13 | not a leaf: go down |
+| 11 | `[5, 4, 11]` | 2 | not a leaf: go down |
+| 7 | `[5, 4, 11, 7]` | -5 | leaf, not 0 |
+| 2 | `[5, 4, 11, 2]` | 0 | **leaf, 0 left: record a copy** |
+| 8 | `[5, 8]` | 9 | not a leaf: go down |
+| 13 | `[5, 8, 13]` | -4 | leaf, not 0 |
+| 4 | `[5, 8, 4]` | 5 | not a leaf: go down |
+| 5 | `[5, 8, 4, 5]` | 0 | **leaf, 0 left: record a copy** |
+| 1 | `[5, 8, 4, 1]` | 4 | leaf, not 0 |
+
+Answer `[[5, 4, 11, 2], [5, 8, 4, 5]]`. O(n · h) time: each recorded path is copied, and a copy is up to h long. O(h) space for `path` and the recursion. `path.pop()` on the way back up is what lets one list serve every branch.
+
+**Solution:**
+
+```js
+function pathSum(root, targetSum) {
+  const res = [];
+  const path = [];
+  function dfs(node, rem) {
+    if (!node) return;
+    path.push(node.val);
+    rem -= node.val;
+    if (!node.left && !node.right && rem === 0) {
+      res.push(path.slice());                  // copy: path keeps changing
+    }
+    dfs(node.left, rem);
+    dfs(node.right, rem);
+    path.pop();                                // backtrack
+  }
+  dfs(root, targetSum);
+  return res;
+}
+```
+```python
+def pathSum(root, targetSum):
+    res = []
+    path = []
+    def dfs(node, rem):
+        if not node:
+            return
+        path.append(node.val)
+        rem -= node.val
+        if not node.left and not node.right and rem == 0:
+            res.append(path[:])                # copy: path keeps changing
+        dfs(node.left, rem)
+        dfs(node.right, rem)
+        path.pop()                             # backtrack
+    dfs(root, targetSum)
+    return res
+```
+
+</details>
+
+<details id="lc-572">
+<summary><b>572. Subtree of Another Tree</b> (Easy, Day 6, stretch)</summary>
+
+**[572. Subtree of Another Tree](https://leetcode.com/problems/subtree-of-another-tree/)** (Easy, Day 6, stretch). `root = [3, 4, 5, 1, 2, null, null, null, null, 0]`: 3 has children 4 and 5; 4 has children 1 and 2; 2 has a left child 0. `subRoot = [4, 1, 2]`: 4 has children 1 and 2.
+
+**Key idea:** try every node of `root` as a starting point and run Same Tree (100) against `subRoot`. The trap: a subtree must include *everything* below the node, so a node that matches on top but has extra children below does not count.
+
+| root node tried | same as subRoot? | first mismatch |
+|---|---|---|
+| 3 | `false` | `3` vs `4` |
+| 4 | `false` | `0` vs `null` |
+| 1 | `false` | `1` vs `4` |
+| 2 | `false` | `2` vs `4` |
+| 0 | `false` | `0` vs `4` |
+| 5 | `false` | `5` vs `4` |
+
+Answer `false`. At node 4 the values match all the way down, but 2 has a child `0` that subRoot's 2 lacks: a subtree must match to the leaves. O(n · m) time, O(h) space.
+
+**Solution:**
+
+```js
+function isSubtree(root, subRoot) {
+  function same(a, b) {
+    if (!a || !b) return a === b;              // true only if both are null
+    return a.val === b.val && same(a.left, b.left) && same(a.right, b.right);
+  }
+  if (!root) return false;
+  return same(root, subRoot) || isSubtree(root.left, subRoot) || isSubtree(root.right, subRoot);
+}
+```
+```python
+def isSubtree(root, subRoot):
+    def same(a, b):
+        if not a or not b:
+            return a is b                      # true only if both are null
+        return a.val == b.val and same(a.left, b.left) and same(a.right, b.right)
+    if not root:
+        return False
+    return same(root, subRoot) or isSubtree(root.left, subRoot) or isSubtree(root.right, subRoot)
+```
+
+</details>
+<!-- solved:end -->
+
+## 9. Tree BFS (level order)
+**Triggers:** "level by level", "right side view", "minimum depth", "zigzag".
+
+**Worked example: [102. Binary Tree Level Order Traversal](https://leetcode.com/problems/binary-tree-level-order-traversal/)**. Tree `[3, 9, 20, null, null, 15, 7]`: 3 has children 9 and 20; 20 has children 15 and 7.
+
+**Key idea:** process the tree one level at a time. The current level's nodes are exactly what's in the queue when the level starts, so record them, then build the next level from their children.
+
+| level | nodes recorded | next level (children) |
+|---|---|---|
+| 0 | [3] | [9, 20] |
+| 1 | [9, 20] | [15, 7] |
+| 2 | [15, 7] | [] |
+
+Answer `[[3], [9, 20], [15, 7]]`.
+
+**Same pattern, different costume** (say the pattern before reading further):
+- "What do you see from the right side of the tree?" → BFS, keep the LAST node of each level ([199](#lc-199)).
+- "Minimum depth" → BFS, stop at the first leaf (faster than DFS on lopsided trees).
+- "Zigzag level order" → same BFS, reverse every other level ([103](#lc-103)).
+- "Average of each level" → same BFS, average each level's values ([637](#lc-637)).
+
+**Template:**
+```js
+if (root === null) return [];
+const res = [];
+let q = [root];                         // the current level
+while (q.length > 0) {
+  const next = [];                      // the level below
+  const level = [];
+  for (const node of q) {
+    level.push(node.val);
+    if (node.left !== null) {
+      next.push(node.left);
+    }
+    if (node.right !== null) {
+      next.push(node.right);
+    }
+  }
+  res.push(level);
+  q = next;                             // swap arrays: no shift() needed
+}
+```
+```python
+if root is None:
+    return []
+res = []
+q = [root]                                   # the current level
+while len(q) > 0:
+    nxt = []                                 # the level below
+    level = []
+    for node in q:
+        level.append(node.val)
+        if node.left is not None:
+            nxt.append(node.left)
+        if node.right is not None:
+            nxt.append(node.right)
+    res.append(level)
+    q = nxt
+```
+
+<!-- solved:begin -->
+### Solved problems for this pattern
+Try each one before opening it. Inside: the input, the key idea, a step-by-step trace from running the code, and the solution.
+
+<details id="lc-102">
+<summary><b>102. Binary Tree Level Order Traversal</b> (Medium, Day 7)</summary>
+
+**[102. Binary Tree Level Order Traversal](https://leetcode.com/problems/binary-tree-level-order-traversal/)** (Medium, Day 7). This is the worked example at the top of this section, so the step-by-step trace is up there. Full solution:
+
+```js
+function levelOrder(root) {
+  const res = [];
+  let level = [];
+  if (root) {
+    level.push(root);
+  }
+  while (level.length > 0) {
+    const vals = [];
+    for (const n of level) {
+      vals.push(n.val);
+    }
+    res.push(vals);
+    const next = [];
+    for (const n of level) {
+      if (n.left) {
+        next.push(n.left);
+      }
+      if (n.right) {
+        next.push(n.right);
+      }
+    }
+    level = next;                              // swap arrays: no shift() needed
+  }
+  return res;
+}
+```
+```python
+def levelOrder(root):
+    res = []
+    level = []
+    if root:
+        level.append(root)
+    while level:
+        vals = []
+        for n in level:
+            vals.append(n.val)
+        res.append(vals)
+        next_level = []                        # next level
+        for n in level:
+            if n.left:
+                next_level.append(n.left)
+            if n.right:
+                next_level.append(n.right)
+        level = next_level
+    return res
+```
+
+</details>
+
+<details id="lc-199">
+<summary><b>199. Binary Tree Right Side View</b> (Medium, Day 7)</summary>
+
+**[199. Binary Tree Right Side View](https://leetcode.com/problems/binary-tree-right-side-view/)** (Medium, Day 7). Tree `[1, 2, 3, 4]`: 1 has children 2 and 3; 2 has a left child 4.
+
+The trap is walking only right children: here that gives `[1, 3]` and misses `4`. **Key idea:** you see exactly one node per level, the rightmost one. Run level-order BFS and keep the last node of each level.
+
+| level | nodes, left to right | last one (seen) |
+|---|---|---|
+| 0 | `[1]` | `1` |
+| 1 | `[2, 3]` | `3` |
+| 2 | `[4]` | `4` |
+
+Answer `[1, 3, 4]`. Node 4 is a *left* child but nothing on its level is to its right, so it is seen: "just follow right children" would miss it. O(n) time, O(w) space (w = widest level).
+
+**Solution:**
+
+```js
+function rightSideView(root) {
+  const res = [];
+  let level = [];
+  if (root) {
+    level.push(root);
+  }
+  while (level.length > 0) {
+    res.push(level[level.length - 1].val);     // rightmost node of this level
+    const next = [];
+    for (const n of level) {
+      if (n.left) {
+        next.push(n.left);
+      }
+      if (n.right) {
+        next.push(n.right);
+      }
+    }
+    level = next;
+  }
+  return res;
+}
+```
+```python
+def rightSideView(root):
+    res = []
+    level = []
+    if root:
+        level.append(root)
+    while level:
+        res.append(level[len(level) - 1].val)  # rightmost node of this level
+        next_level = []
+        for n in level:
+            if n.left:
+                next_level.append(n.left)
+            if n.right:
+                next_level.append(n.right)
+        level = next_level
+    return res
+```
+
+</details>
+
+<details id="lc-103">
+<summary><b>103. Binary Tree Zigzag Level Order Traversal</b> (Medium, extra practice)</summary>
+
+**[103. Binary Tree Zigzag Level Order Traversal](https://leetcode.com/problems/binary-tree-zigzag-level-order-traversal/)** (Medium, extra practice). Tree `[1, 2, 3, 4, 5, 6, 7]`: 1 has children 2 and 3; 2 has children 4 and 5; 3 has children 6 and 7.
+
+Changing the order you visit children per level gets confusing fast. **Key idea:** run the normal level-order BFS, and reverse the values of every other level before recording them. A boolean flips each level.
+
+| level | BFS order | direction | recorded |
+|---|---|---|---|
+| 0 | `[1]` | left to right | `[1]` |
+| 1 | `[2, 3]` | **right to left: reverse** | `[3, 2]` |
+| 2 | `[4, 5, 6, 7]` | left to right | `[4, 5, 6, 7]` |
+
+Answer `[[1], [3, 2], [4, 5, 6, 7]]`. The BFS itself never changes; only the recorded copy is flipped on odd levels. O(n) time, O(w) space.
+
+**Solution:**
+
+```js
+function zigzagLevelOrder(root) {
+  const res = [];
+  let level = [];
+  if (root) {
+    level.push(root);
+  }
+  let leftToRight = true;
+  while (level.length > 0) {
+    const vals = [];
+    for (const n of level) {
+      vals.push(n.val);
+    }
+    if (!leftToRight) {
+      vals.reverse();
+    }
+    res.push(vals);
+    leftToRight = !leftToRight;
+    const next = [];
+    for (const n of level) {
+      if (n.left) {
+        next.push(n.left);
+      }
+      if (n.right) {
+        next.push(n.right);
+      }
+    }
+    level = next;
+  }
+  return res;
+}
+```
+```python
+def zigzagLevelOrder(root):
+    res = []
+    level = []
+    if root:
+        level.append(root)
+    left_to_right = True
+    while level:
+        vals = []
+        for n in level:
+            vals.append(n.val)
+        if not left_to_right:
+            vals.reverse()
+        res.append(vals)
+        left_to_right = not left_to_right
+        next_level = []
+        for n in level:
+            if n.left:
+                next_level.append(n.left)
+            if n.right:
+                next_level.append(n.right)
+        level = next_level
+    return res
+```
+
+</details>
+
+<details id="lc-637">
+<summary><b>637. Average of Levels in Binary Tree</b> (Easy, extra practice)</summary>
+
+**[637. Average of Levels in Binary Tree](https://leetcode.com/problems/average-of-levels-in-binary-tree/)** (Easy, extra practice). Tree `[3, 9, 20, null, null, 15, 7]`: 3 has children 9 and 20; 20 has children 15 and 7.
+
+**Key idea:** "per level" means level-order BFS. Each level is a complete list when you hold it, so sum it and divide by its length.
+
+| level | values | sum | count | average |
+|---|---|---|---|---|
+| 0 | `[3]` | 3 | 1 | `3.0` |
+| 1 | `[9, 20]` | 29 | 2 | `14.5` |
+| 2 | `[15, 7]` | 22 | 2 | `11.0` |
+
+Answer `[3.0, 14.5, 11.0]`. O(n) time, O(w) space. Use real division (`/` in Python 3), not integer division `//`.
+
+**Solution:**
+
+```js
+function averageOfLevels(root) {
+  const res = [];
+  let level = [root];                          // the tree has at least one node
+  while (level.length > 0) {
+    let total = 0;
+    for (const n of level) {
+      total += n.val;
+    }
+    res.push(total / level.length);
+    const next = [];
+    for (const n of level) {
+      if (n.left) {
+        next.push(n.left);
+      }
+      if (n.right) {
+        next.push(n.right);
+      }
+    }
+    level = next;
+  }
+  return res;
+}
+```
+```python
+def averageOfLevels(root):
+    res = []
+    level = [root]                             # the tree has at least one node
+    while level:
+        total = 0
+        for n in level:
+            total += n.val
+        res.append(total / len(level))
+        next_level = []
+        for n in level:
+            if n.left:
+                next_level.append(n.left)
+            if n.right:
+                next_level.append(n.right)
+        level = next_level
+    return res
+```
+
+</details>
+<!-- solved:end -->
+
+## 10. BST
+**Triggers:** "binary search tree". **In-order traversal of a BST = sorted order.** That one fact solves most of them.
+
+**Worked example: [98. Validate Binary Search Tree](https://leetcode.com/problems/validate-binary-search-tree/)**. Tree `[5, 4, 6, null, null, 3, 7]`: 5 has children 4 and 6; 6 has children 3 and 7.
+
+**The trap:** comparing each node only with its children says this tree is fine (4 < 5 < 6, and 3 < 6 < 7). But 3 sits in 5's RIGHT subtree, so it must be > 5. **Key idea:** pass the allowed `(low, high)` range down. Going left caps `high`; going right raises `low`.
+
+| node | allowed range | check |
+|---|---|---|
+| 5 | (-∞, ∞) | ok |
+| 4 | (-∞, 5) | ok |
+| 6 | (5, ∞) | ok |
+| 3 | (5, 6) | **FAIL** |
+
+Answer `false`: node 3 breaks the range (5, 6).
+
+**Same pattern, different costume** (say the pattern before reading further):
+- "kth smallest value in a BST" → in-order traversal is sorted; stop at the kth node ([230](#lc-230)).
+- "Lowest common ancestor in a BST" → both values smaller: go left; both bigger: go right; otherwise you're there ([235](#lc-235)).
+- "Convert a sorted array to a balanced BST" → the middle element is the root, recurse on each half ([108](#lc-108)).
+
+**How:**
+- Validate BST: pass down `(min, max)` bounds; do NOT just compare with children.
+- Kth smallest: in-order traversal, count down k.
+- LCA in BST: if both < node go left, both > node go right, else node is the answer.
+
+<!-- solved:begin -->
+### Solved problems for this pattern
+Try each one before opening it. Inside: the input, the key idea, a step-by-step trace from running the code, and the solution.
+
+<details id="lc-98">
+<summary><b>98. Validate Binary Search Tree</b> (Medium, Day 7)</summary>
+
+**[98. Validate Binary Search Tree](https://leetcode.com/problems/validate-binary-search-tree/)** (Medium, Day 7). This is the worked example at the top of this section, so the step-by-step trace is up there. Full solution:
+
+```js
+function isValidBST(root) {
+  function ok(node, low, high) {               // node.val must be strictly inside (low, high)
+    if (!node) return true;
+    if (node.val <= low || node.val >= high) return false;
+    return ok(node.left, low, node.val) && ok(node.right, node.val, high);
+  }
+  return ok(root, -Infinity, Infinity);
+}
+```
+```python
+from math import inf
+
+def isValidBST(root):
+    def ok(node, low, high):                   # node.val must be strictly inside (low, high)
+        if not node:
+            return True
+        if node.val <= low or node.val >= high:
+            return False
+        return ok(node.left, low, node.val) and ok(node.right, node.val, high)
+    return ok(root, -inf, inf)
+```
+
+</details>
+
+<details id="lc-230">
+<summary><b>230. Kth Smallest Element in a BST</b> (Medium, Day 7)</summary>
+
+**[230. Kth Smallest Element in a BST](https://leetcode.com/problems/kth-smallest-element-in-a-bst/)** (Medium, Day 7). Tree `[5, 3, 6, 2, 4, null, null, 1]`, `k = 3`. 5 has children 3 and 6; 3 has children 2 and 4; 2 has a left child 1.
+
+Collecting all values and sorting is O(n log n) and ignores the BST. **Key idea:** in-order traversal of a BST visits values in sorted order. Do it iteratively with a stack and stop at the kth pop.
+
+| stack after going left | pop (next smallest) | k left |
+|---|---|---|
+| `[5, 3, 2, 1]` | `1` | 2 |
+| `[5, 3, 2]` | `2` | 1 |
+| `[5, 3]` | `3` | **0: this is the answer** |
+
+Answer `3`. O(h + k) time: it stops after k pops instead of sorting the whole tree. O(h) space for the stack.
+
+**Solution:**
+
+```js
+function kthSmallest(root, k) {
+  const stack = [];
+  let node = root;
+  while (true) {
+    while (node) {                             // go as far left as possible
+      stack.push(node);
+      node = node.left;
+    }
+    node = stack.pop();                        // next smallest value
+    k--;
+    if (k === 0) return node.val;
+    node = node.right;
+  }
+}
+```
+```python
+def kthSmallest(root, k):
+    stack = []
+    node = root
+    while True:
+        while node:                            # go as far left as possible
+            stack.append(node)
+            node = node.left
+        node = stack.pop()                     # next smallest value
+        k -= 1
+        if k == 0:
+            return node.val
+        node = node.right
+```
+
+</details>
+
+<details id="lc-235">
+<summary><b>235. Lowest Common Ancestor of a Binary Search Tree</b> (Medium, Day 7)</summary>
+
+**[235. Lowest Common Ancestor of a Binary Search Tree](https://leetcode.com/problems/lowest-common-ancestor-of-a-binary-search-tree/)** (Medium, Day 7). Tree `[6, 2, 8, 0, 4, 7, 9, null, null, 3, 5]`, `p = 3`, `q = 5`. 6 has children 2 and 8; 2 has children 0 and 4; 8 has children 7 and 9; 4 has children 3 and 5.
+
+The general LCA (236) searches the whole tree. **Key idea:** a BST tells you where `p` and `q` are. If both are smaller than the node, the LCA is to the left; both bigger, to the right. The first node where they split (or that equals one of them) is the answer.
+
+| node | p = 3, q = 5 vs node | move |
+|---|---|---|
+| 6 | both smaller | go left |
+| 2 | both bigger | go right |
+| 4 | one on each side | **stop: answer `4`** |
+
+Answer `4`. Only one path from the root is walked: O(h) time, O(1) space. If p or q *is* the node, that also counts as "not both on one side", so the node is the answer.
+
+**Solution:**
+
+```js
+function lowestCommonAncestor(root, p, q) {
+  let node = root;
+  while (node) {
+    if (p.val < node.val && q.val < node.val) {
+      node = node.left;
+    } else if (p.val > node.val && q.val > node.val) {
+      node = node.right;
+    } else {
+      return node;                             // they split here, or one of them is here
+    }
+  }
+}
+```
+```python
+def lowestCommonAncestor(root, p, q):
+    node = root
+    while node:
+        if p.val < node.val and q.val < node.val:
+            node = node.left
+        elif p.val > node.val and q.val > node.val:
+            node = node.right
+        else:
+            return node                        # they split here, or one of them is here
+```
+
+</details>
+
+<details id="lc-108">
+<summary><b>108. Convert Sorted Array to Binary Search Tree</b> (Easy, extra practice)</summary>
+
+**[108. Convert Sorted Array to Binary Search Tree](https://leetcode.com/problems/convert-sorted-array-to-binary-search-tree/)** (Easy, extra practice). `nums = [-10, -3, 0, 5, 9]`.
+
+Inserting the values one by one into a BST gives a straight chain, because they arrive sorted. **Key idea:** the middle value goes at the root, so half the values go left and half go right. Recurse on each half with index bounds (no slicing needed).
+
+| lo..hi | values | mid | node | placed as |
+|---|---|---|---|---|
+| 0..4 | `[-10, -3, 0, 5, 9]` | 2 | `0` | root |
+| 0..1 | `[-10, -3]` | 0 | `-10` | left child of 0 |
+| 1..1 | `[-3]` | 1 | `-3` | right child of -10 |
+| 3..4 | `[5, 9]` | 3 | `5` | right child of 0 |
+| 4..4 | `[9]` | 4 | `9` | right child of 5 |
+
+Answer `[0, -10, 5, null, -3, null, 9]`. Taking the middle each time splits the rest evenly, so the heights differ by at most 1. O(n) time, O(log n) recursion depth. Other balanced answers are also accepted.
+
+**Solution:**
+
+```js
+function sortedArrayToBST(nums) {
+  function build(lo, hi) {
+    if (lo > hi) return null;
+    const mid = Math.floor((lo + hi) / 2);
+    const node = new TreeNode(nums[mid]);
+    node.left = build(lo, mid - 1);
+    node.right = build(mid + 1, hi);
+    return node;
+  }
+  return build(0, nums.length - 1);
+}
+```
+```python
+def sortedArrayToBST(nums):
+    def build(lo, hi):
+        if lo > hi:
+            return None
+        mid = (lo + hi) // 2
+        node = TreeNode(nums[mid])
+        node.left = build(lo, mid - 1)
+        node.right = build(mid + 1, hi)
+        return node
+    return build(0, len(nums) - 1)
+```
+
+</details>
+<!-- solved:end -->
+
+## 11. Heap / Top-K
+**Triggers:** "k largest/smallest/closest/most frequent", "merge k sorted", "always take the cheapest next", running median, scheduling.
+
+**Worked example: [215. Kth Largest Element in an Array](https://leetcode.com/problems/kth-largest-element-in-an-array/)**. `nums = [3, 2, 1, 5, 6, 4]`, `k = 2`.
+
+Sorting works in O(n log n). **Key idea:** you only need the top k, so keep a **min-heap of size k**. Its top is the smallest of the k largest seen so far, which is exactly the kth largest. Anything smaller gets popped. O(n log k).
+
+| x | popped (heap had > k) | heap after (sorted for reading) | top = kth largest so far |
+|---|---|---|---|
+| 3 | - | [3] | 3 |
+| 2 | - | [2, 3] | 2 |
+| 1 | 1 | [2, 3] | 2 |
+| 5 | 2 | [3, 5] | 3 |
+| 6 | 3 | [5, 6] | 5 |
+| 4 | 4 | [5, 6] | 5 |
+
+Answer `5`.
+
+**Same pattern, different costume** (say the pattern before reading further):
+- "k most frequent elements" → count, then a heap of size k keyed by count ([347](#lc-347); bucket sort also works).
+- "k closest points to the origin" → MAX-heap of size k keyed by distance ([973](#lc-973)).
+- "Merge k sorted lists" → heap holding the current head of each list ([23](#lc-23); see k-way merge below).
+- "Smash the two heaviest stones each turn" → max-heap, pop two, push the difference ([1046](#lc-1046)).
+
+**Template:**
+```js
+const Heap = require('../toolkit/ds').Heap;   // in an OA: TYPE IT (toolkit/ds.js)
+// k largest -> keep a MIN-heap of size k; the top is the kth largest
+const h = new Heap((a, b) => a - b);
+for (const x of nums) {
+  h.push(x);
+  if (h.size() > k) {
+    h.pop();                           // drop the smallest
+  }
+}
+return h.peek();
+// k closest points -> MAX-heap by distance, size k
+const mh = new Heap((a, b) => b[0] - a[0]);
+```
+```python
+import heapq                                 # stdlib: available on every OA platform
+h = []                                        # k largest -> MIN-heap of size k
+for x in nums:
+    heapq.heappush(h, x)
+    if len(h) > k:
+        heapq.heappop(h)                     # drop the smallest
+return h[0]
+# MAX-heap: push -x. Pairs: push (priority, index, item) so ties never compare the items.
+```
+**Traps (Python):** `heapq` is min-only (negate for max) and compares whole tuples, so add a tiebreak index. **Traps (JS):** JS has no heap. On LeetCode you *can* use `MinPriorityQueue`, but **CodeSignal / HackerRank / Codility don't have it**. Practise with your own. Sorting (O(n log n)) is often acceptable if you're stuck. Say so out loud, then mention the heap.
+
+### Variant: two heaps (running median)
+Example: [295. Find Median from Data Stream](https://leetcode.com/problems/find-median-from-data-stream/). Keep the smaller half in a MAX-heap and the larger half in a MIN-heap, with sizes equal or `low` one bigger. The median sits on the tops. To add x: push to `low`, move `low`'s top to `high`, and if `high` is now bigger, move its top back.
+
+| add | low half (max-heap) | high half (min-heap) | median |
+|---|---|---|---|
+| 5 | [5] | [] | 5 |
+| 15 | [5] | [15] | 10 |
+| 1 | [1, 5] | [15] | 5 |
+| 3 | [1, 3] | [5, 15] | 4 |
+| 8 | [1, 3, 5] | [8, 15] | 5 |
+
+Each add is O(log n) and each median is O(1). Lyft has reported a sliding-window version of this.
+
+```js
+class MedianFinder {
+  constructor() {
+    this.low = new Heap((a, b) => b - a);   // max-heap: smaller half
+    this.high = new Heap((a, b) => a - b);  // min-heap: larger half
+  }
+  addNum(x) {
+    this.low.push(x);
+    this.high.push(this.low.pop());                              // biggest of low moves up
+    if (this.high.size() > this.low.size()) {                    // keep low >= high
+      this.low.push(this.high.pop());
+    }
+  }
+  findMedian() {
+    if (this.low.size() > this.high.size()) {
+      return this.low.peek();
+    }
+    return (this.low.peek() + this.high.peek()) / 2;
+  }
+}
+```
+```python
+class MedianFinder:
+    def __init__(self):
+        self.low = []                         # max-heap (store -x): smaller half
+        self.high = []                        # min-heap: larger half
+
+    def addNum(self, x):
+        heapq.heappush(self.low, -x)
+        heapq.heappush(self.high, -heapq.heappop(self.low))      # biggest of low moves up
+        if len(self.high) > len(self.low):                       # keep len(low) >= len(high)
+            heapq.heappush(self.low, -heapq.heappop(self.high))
+
+    def findMedian(self):
+        if len(self.low) > len(self.high):
+            return -self.low[0]
+        return (-self.low[0] + self.high[0]) / 2
+```
+
+### Variant: k-way merge
+Example: [23. Merge k Sorted Lists](https://leetcode.com/problems/merge-k-sorted-lists/), lists `[[1, 4, 5], [1, 3, 4], [2, 6]]`. The heap holds one entry per list: its current smallest. Pop the global minimum, then push the next element from the SAME list. O(N log k) for N total elements. Store `(value, list index, position)` so ties never compare nodes.
+
+| pop | push next from same list | heap after | output |
+|---|---|---|---|
+| 1 (list 0) | 4 (list 0) | [1, 2, 4] | [1] |
+| 1 (list 1) | 3 (list 1) | [2, 3, 4] | [1, 1] |
+| 2 (list 2) | 6 (list 2) | [3, 4, 6] | [1, 1, 2] |
+| 3 (list 1) | 4 (list 1) | [4, 4, 6] | [1, 1, 2, 3] |
+| 4 (list 0) | 5 (list 0) | [4, 5, 6] | [1, 1, 2, 3, 4] |
+| 4 (list 1) | - | [5, 6] | [1, 1, 2, 3, 4, 4] |
+| 5 (list 0) | - | [6] | [1, 1, 2, 3, 4, 4, 5] |
+| 6 (list 2) | - | [] | [1, 1, 2, 3, 4, 4, 5, 6] |
+
+```js
+function mergeK(lists) {
+  const h = new Heap((a, b) => a[0] - b[0]);                 // [value, listIndex, position]
+  for (let i = 0; i < lists.length; i++) {
+    if (lists[i].length > 0) {
+      h.push([lists[i][0], i, 0]);                           // first element of each list
+    }
+  }
+  const out = [];
+  while (h.size() > 0) {
+    const top = h.pop();
+    const v = top[0];
+    const i = top[1];
+    const j = top[2];
+    out.push(v);
+    if (j + 1 < lists[i].length) {
+      h.push([lists[i][j + 1], i, j + 1]);                   // next element from the SAME list
+    }
+  }
+  return out;
+}
+```
+```python
+def merge_k(lists):
+    h = []                                                 # (value, list index, position)
+    for i in range(len(lists)):
+        if len(lists[i]) > 0:
+            heapq.heappush(h, (lists[i][0], i, 0))         # first element of each list
+    out = []
+    while len(h) > 0:
+        top = heapq.heappop(h)
+        v = top[0]
+        i = top[1]
+        j = top[2]
+        out.append(v)
+        if j + 1 < len(lists[i]):
+            heapq.heappush(h, (lists[i][j + 1], i, j + 1)) # next element from the SAME list
+    return out
+```
+
+<!-- solved:begin -->
+### Solved problems for this pattern
+Try each one before opening it. Inside: the input, the key idea, a step-by-step trace from running the code, and the solution.
+
+<details id="lc-1046">
+<summary><b>1046. Last Stone Weight</b> (Easy, Day 8)</summary>
+
+**[1046. Last Stone Weight](https://leetcode.com/problems/last-stone-weight/)** (Easy, Day 8). `stones = [2, 7, 4, 1, 8, 1]`.
+
+Re-sorting the stones after every smash costs O(n log n) per turn. **Key idea:** a max-heap hands you the two heaviest in O(log n). Pop two, push back the difference if it isn't zero, repeat until at most one stone is left.
+
+| smash (heaviest two) | pushed back | heap after (heaviest first) |
+|---|---|---|
+| 8 vs 7 | 1 | `[4, 2, 1, 1, 1]` |
+| 4 vs 2 | 2 | `[2, 1, 1, 1]` |
+| 2 vs 1 | 1 | `[1, 1, 1]` |
+| 1 vs 1 | - (both destroyed) | `[1]` |
+
+Answer `1`. O(n log n): each smash removes at least one stone and costs O(log n).
+
+**Solution:**
+
+```js
+function lastStoneWeight(stones) {
+  const h = new Heap((a, b) => b - a);         // Heap: toolkit/ds.js (max-heap)
+  for (const s of stones) {
+    h.push(s);
+  }
+  while (h.size() > 1) {
+    const y = h.pop();                         // heaviest
+    const x = h.pop();                         // second heaviest
+    if (y > x) {
+      h.push(y - x);
+    }
+  }
+  if (h.size() > 0) {
+    return h.peek();
+  }
+  return 0;
+}
+```
+```python
+import heapq
+
+
+def lastStoneWeight(stones):
+    h = []                                     # max-heap via negatives
+    for s in stones:
+        h.append(-s)
+    heapq.heapify(h)
+    while len(h) > 1:
+        y = -heapq.heappop(h)                  # heaviest
+        x = -heapq.heappop(h)                  # second heaviest
+        if y > x:
+            heapq.heappush(h, -(y - x))
+    if len(h) > 0:
+        return -h[0]
+    return 0
+```
+
+</details>
+
+<details id="lc-215">
+<summary><b>215. Kth Largest Element in an Array</b> (Medium, Day 8)</summary>
+
+**[215. Kth Largest Element in an Array](https://leetcode.com/problems/kth-largest-element-in-an-array/)** (Medium, Day 8). This is the worked example at the top of this section, so the step-by-step trace is up there. Full solution:
+
+```js
+function findKthLargest(nums, k) {
+  const h = new Heap((a, b) => a - b);         // Heap: toolkit/ds.js (min-heap of size k)
+  for (const x of nums) {
+    h.push(x);
+    if (h.size() > k) {
+      h.pop();                                 // drop the smallest of k + 1
+    }
+  }
+  return h.peek();
+}
+```
+```python
+import heapq
+
+
+def findKthLargest(nums, k):
+    h = []                                     # min-heap holding the k largest seen so far
+    for x in nums:
+        heapq.heappush(h, x)
+        if len(h) > k:
+            heapq.heappop(h)                   # drop the smallest of k + 1
+    return h[0]
+```
+
+</details>
+
+<details id="lc-973">
+<summary><b>973. K Closest Points to Origin</b> (Medium, Day 8)</summary>
+
+**[973. K Closest Points to Origin](https://leetcode.com/problems/k-closest-points-to-origin/)** (Medium, Day 8). `points = [[3, 3], [5, -1], [-2, 4], [1, 1]]`, `k = 2`.
+
+Sorting every point by distance is O(n log n). **Key idea:** keep a MAX-heap of size k keyed by squared distance. Its top is the farthest of the k closest so far, so when a closer point arrives the top is the one to drop.
+
+| point | dist² | popped (farthest, heap had > k) | heap after (dist²) |
+|---|---|---|---|
+| `[3, 3]` | 18 | - | `[3, 3]` (18) |
+| `[5, -1]` | 26 | - | `[3, 3]` (18), `[5, -1]` (26) |
+| `[-2, 4]` | 20 | `[5, -1]` (dist² 26) | `[3, 3]` (18), `[-2, 4]` (20) |
+| `[1, 1]` | 2 | `[-2, 4]` (dist² 20) | `[1, 1]` (2), `[3, 3]` (18) |
+
+Answer `[[1, 1], [3, 3]]` (any order). O(n log k) time, O(k) space. Compare squared distances: no square root needed.
+
+**Solution:**
+
+```js
+function kClosest(points, k) {
+  const h = new Heap((a, b) => b[0] - a[0]);   // Heap: toolkit/ds.js (max-heap of [dist², x, y])
+  for (const p of points) {
+    const x = p[0];
+    const y = p[1];
+    h.push([x * x + y * y, x, y]);
+    if (h.size() > k) {
+      h.pop();                                 // drop the farthest
+    }
+  }
+  const out = [];
+  while (h.size() > 0) {
+    const item = h.pop();
+    out.push([item[1], item[2]]);
+  }
+  return out;
+}
+```
+```python
+import heapq
+
+
+def kClosest(points, k):
+    h = []                                     # max-heap of size k: (-dist², x, y)
+    for p in points:
+        x = p[0]
+        y = p[1]
+        heapq.heappush(h, (-(x * x + y * y), x, y))
+        if len(h) > k:
+            heapq.heappop(h)                   # drop the farthest
+    out = []
+    for item in h:
+        out.append([item[1], item[2]])
+    return out
+```
+
+</details>
+
+<details id="lc-692">
+<summary><b>692. Top K Frequent Words</b> (Medium, Day 8)</summary>
+
+**[692. Top K Frequent Words](https://leetcode.com/problems/top-k-frequent-words/)** (Medium, Day 8). `words = ["i", "love", "leetcode", "i", "love", "coding"]`, `k = 3`.
+
+Count, then sort every distinct word: O(m log m). **Key idea:** put `(count, word)` pairs in a heap ordered by count descending, then word ascending, and pop k times. The tie-break is the whole lesson: it has to live in the comparator.
+
+| step | popped (word×count) | output | heap left (best first) |
+|---|---|---|---|
+| heapify | - | `[]` | i×2, love×2, coding×1, leetcode×1 |
+| pop | i×2 | `["i"]` | love×2, coding×1, leetcode×1 |
+| pop | love×2 | `["i", "love"]` | coding×1, leetcode×1 |
+| pop | coding×1 | `["i", "love", "coding"]` | leetcode×1 |
+
+Answer `["i", "love", "coding"]`. `i` beats `love` and `coding` beats `leetcode` on the alphabetical tie-break. O(m + k log m) for m distinct words.
+
+**Solution:**
+
+```js
+function topKFrequent(words, k) {
+  const count = new Map();
+  for (const w of words) {
+    if (count.has(w)) {
+      count.set(w, count.get(w) + 1);
+    } else {
+      count.set(w, 1);
+    }
+  }
+  // higher count first, then alphabetical
+  function compare(a, b) {
+    if (a[0] !== b[0]) return b[0] - a[0];
+    if (a[1] < b[1]) return -1;
+    if (a[1] > b[1]) return 1;
+    return 0;
+  }
+  const h = new Heap(compare);                 // Heap: toolkit/ds.js
+  for (const w of count.keys()) {
+    h.push([count.get(w), w]);
+  }
+  const out = [];
+  for (let i = 0; i < k; i++) {
+    const top = h.pop();
+    out.push(top[1]);
+  }
+  return out;
+}
+```
+```python
+import heapq
+
+
+def topKFrequent(words, k):
+    count = {}
+    for w in words:
+        count[w] = count.get(w, 0) + 1
+    h = []                                     # higher count first, then alphabetical
+    for w in count:
+        h.append((-count[w], w))
+    heapq.heapify(h)
+    out = []
+    for _ in range(k):
+        top = heapq.heappop(h)
+        out.append(top[1])
+    return out
+```
+
+</details>
+
+<details id="lc-621">
+<summary><b>621. Task Scheduler</b> (Medium, Day 8, stretch)</summary>
+
+**[621. Task Scheduler](https://leetcode.com/problems/task-scheduler/)** (Medium, Day 8, stretch). `tasks = ["A", "A", "A", "B", "B", "B"]`, `n = 2`.
+
+Trying every order is factorial. **Key idea:** each time unit, run the ready task with the most copies left (max-heap). A task that just ran waits in a cooling queue and returns to the heap `n` units later; when the heap is empty, the CPU idles.
+
+| time | runs | heap after (ready) | cooling |
+|---|---|---|---|
+| 1 | A | B×3 | A×2 (back after 3) |
+| 2 | B | - | A×2 (back after 3), B×2 (back after 4) |
+| 3 | idle | A×2 | B×2 (back after 4) |
+| 4 | A | B×2 | A×1 (back after 6) |
+| 5 | B | - | A×1 (back after 6), B×1 (back after 7) |
+| 6 | idle | A×1 | B×1 (back after 7) |
+| 7 | A | B×1 | - |
+| 8 | B | - | - |
+
+Answer `8`. One loop pass per time unit, and the heap holds at most 26 tasks, so O(answer) time. Shortcut formula: `max(len(tasks), (maxCount - 1) * (n + 1) + numberOfTasksWithMaxCount)`.
+
+**Solution:**
+
+```js
+function leastInterval(tasks, n) {
+  const count = new Map();
+  for (const t of tasks) {
+    if (count.has(t)) {
+      count.set(t, count.get(t) + 1);
+    } else {
+      count.set(t, 1);
+    }
+  }
+  // most copies left first; ties by task name (same order as the Python tuples)
+  function compare(a, b) {
+    if (a[0] !== b[0]) return b[0] - a[0];
+    if (a[1] < b[1]) return -1;
+    if (a[1] > b[1]) return 1;
+    return 0;
+  }
+  const h = new Heap(compare);                 // Heap: toolkit/ds.js
+  for (const t of count.keys()) {
+    h.push([count.get(t), t]);
+  }
+  const cooling = [];                          // [count, task, time it rejoins the heap]
+  let head = 0;
+  let time = 0;
+  while (h.size() > 0 || head < cooling.length) {
+    time++;
+    if (h.size() > 0) {
+      const top = h.pop();
+      const c = top[0];
+      const t = top[1];
+      if (c - 1 > 0) {
+        cooling.push([c - 1, t, time + n]);    // copies left: cool down
+      }
+    }
+    if (head < cooling.length && cooling[head][2] === time) {
+      const item = cooling[head];
+      head++;
+      h.push([item[0], item[1]]);
+    }
+  }
+  return time;
+}
+```
+```python
+import heapq
+from collections import deque
+
+
+def leastInterval(tasks, n):
+    count = {}
+    for t in tasks:
+        count[t] = count.get(t, 0) + 1
+    h = []                                     # max-heap by copies left
+    for t in count:
+        h.append((-count[t], t))
+    heapq.heapify(h)
+    cooling = deque()                          # (negCount, task, time it rejoins the heap)
+    time = 0
+    while len(h) > 0 or len(cooling) > 0:
+        time += 1
+        if len(h) > 0:
+            top = heapq.heappop(h)
+            c = top[0]
+            t = top[1]
+            if c + 1 < 0:                      # copies left: cool down
+                cooling.append((c + 1, t, time + n))
+        if len(cooling) > 0 and cooling[0][2] == time:
+            item = cooling.popleft()
+            heapq.heappush(h, (item[0], item[1]))
+    return time
+```
+
+</details>
+
+<details id="lc-295">
+<summary><b>295. Find Median from Data Stream</b> (Hard, Day 8, stretch)</summary>
+
+**[295. Find Median from Data Stream](https://leetcode.com/problems/find-median-from-data-stream/)** (Hard, Day 8, stretch). This is the worked example at the top of this section, so the step-by-step trace is up there. Full solution:
+
+```js
+class MedianFinder {
+  constructor() {
+    this.low = new Heap((a, b) => b - a);      // Heap: toolkit/ds.js (max-heap: smaller half)
+    this.high = new Heap((a, b) => a - b);     // Heap: toolkit/ds.js (min-heap: larger half)
+  }
+  addNum(num) {
+    this.low.push(num);
+    this.high.push(this.low.pop());            // biggest of low moves up
+    if (this.high.size() > this.low.size()) {  // keep low >= high
+      this.low.push(this.high.pop());
+    }
+  }
+  findMedian() {
+    if (this.low.size() > this.high.size()) return this.low.peek();
+    return (this.low.peek() + this.high.peek()) / 2;
+  }
+}
+```
+```python
+import heapq
+
+
+class MedianFinder:
+    def __init__(self):
+        self.low = []                          # low = max-heap (store -x)
+        self.high = []                         # high = min-heap
+
+    def addNum(self, num):
+        heapq.heappush(self.low, -num)
+        heapq.heappush(self.high, -heapq.heappop(self.low))   # biggest of low moves up
+        if len(self.high) > len(self.low):                    # keep len(low) >= len(high)
+            heapq.heappush(self.low, -heapq.heappop(self.high))
+
+    def findMedian(self):
+        if len(self.low) > len(self.high):
+            return -self.low[0]
+        return (-self.low[0] + self.high[0]) / 2
+```
+
+</details>
+
+<details id="lc-23">
+<summary><b>23. Merge k Sorted Lists</b> (Hard, extra practice)</summary>
+
+**[23. Merge k Sorted Lists](https://leetcode.com/problems/merge-k-sorted-lists/)** (Hard, extra practice). This is the worked example at the top of this section, so the step-by-step trace is up there. Full solution:
+
+```js
+function mergeKLists(lists) {
+  const h = new Heap((a, b) => a.val - b.val);  // Heap: toolkit/ds.js (min-heap of list heads)
+  for (const node of lists) {
+    if (node) {
+      h.push(node);
+    }
+  }
+  const dummy = new ListNode();
+  let tail = dummy;
+  while (h.size() > 0) {
+    const node = h.pop();
+    tail.next = node;
+    tail = node;
+    if (node.next) {                           // next node from the SAME list
+      h.push(node.next);
+    }
+  }
+  return dummy.next;
+}
+```
+```python
+import heapq
+
+
+def mergeKLists(lists):
+    # (value, list index, node): the index breaks ties so nodes are never compared
+    h = []
+    for i in range(len(lists)):
+        node = lists[i]
+        if node:
+            h.append((node.val, i, node))
+    heapq.heapify(h)
+    dummy = ListNode()
+    tail = dummy
+    while len(h) > 0:
+        top = heapq.heappop(h)
+        i = top[1]
+        node = top[2]
+        tail.next = node
+        tail = node
+        if node.next:                          # next node from the SAME list
+            heapq.heappush(h, (node.next.val, i, node.next))
+    return dummy.next
+```
+
+</details>
+<!-- solved:end -->
+
+## 12. Intervals
+**Triggers:** meetings, bookings, time ranges, "overlap", "merge", "minimum rooms".
+
+**Worked example: [56. Merge Intervals](https://leetcode.com/problems/merge-intervals/)**. `intervals = [[1, 3], [8, 10], [2, 6], [9, 12], [15, 18]]`.
+
+**Key idea:** sort by start (`[[1, 3], [2, 6], [8, 10], [9, 12], [15, 18]]`). Now an interval can only overlap the LAST merged one, so one pass is enough.
+
+| interval | decision | merged so far |
+|---|---|---|
+| [1, 3] | first interval | [[1, 3]] |
+| [2, 6] | 2 ≤ 3 overlaps → extend end to max(3, 6) | [[1, 6]] |
+| [8, 10] | 8 > 6 → new interval | [[1, 6], [8, 10]] |
+| [9, 12] | 9 ≤ 10 overlaps → extend end to max(10, 12) | [[1, 6], [8, 12]] |
+| [15, 18] | 15 > 12 → new interval | [[1, 6], [8, 12], [15, 18]] |
+
+Answer `[[1, 6], [8, 12], [15, 18]]`.
+
+**Same pattern, different costume** (say the pattern before reading further):
+- "Insert a new meeting into a sorted, non-overlapping list" → copy what's before, merge what overlaps, copy the rest ([57](#lc-57)).
+- "Fewest removals so nothing overlaps" → sort by END, greedily keep the earliest-ending ([435](#lc-435)).
+- "How many rooms do these meetings need?" → line sweep, §23 ([253](#lc-253)).
+- "Can one person attend all meetings?" → sort, check each start ≥ previous end ([252](https://leetcode.com/problems/meeting-rooms/) (Premium)).
+
+**Template:**
+```js
+intervals.sort((a, b) => a[0] - b[0]);        // ALWAYS sort by start first
+const merged = [intervals[0]];
+for (let i = 1; i < intervals.length; i++) {
+  const start = intervals[i][0];
+  const end = intervals[i][1];
+  const last = merged[merged.length - 1];
+  if (start <= last[1]) {
+    last[1] = Math.max(last[1], end);           // overlap -> extend
+  } else {
+    merged.push([start, end]);
+  }
+}
+// "How many at once?" (meeting rooms): sweep line
+// events: +1 at start, -1 at end; sort by time, ends before starts at the same time
+```
+```python
+intervals.sort(key=lambda iv: iv[0])          # ALWAYS sort by start first
+merged = [intervals[0]]
+for i in range(1, len(intervals)):
+    start = intervals[i][0]
+    end = intervals[i][1]
+    last = merged[-1]
+    if start <= last[1]:
+        last[1] = max(last[1], end)           # overlap -> extend
+    else:
+        merged.append([start, end])
+```
+
+<!-- solved:begin -->
+### Solved problems for this pattern
+Try each one before opening it. Inside: the input, the key idea, a step-by-step trace from running the code, and the solution.
+
+<details id="lc-56">
+<summary><b>56. Merge Intervals</b> (Medium, Day 8)</summary>
+
+**[56. Merge Intervals](https://leetcode.com/problems/merge-intervals/)** (Medium, Day 8). This is the worked example at the top of this section, so the step-by-step trace is up there. Full solution:
+
+```js
+function merge(intervals) {
+  intervals.sort((a, b) => a[0] - b[0]);       // sort by start
+  const merged = [];
+  for (const iv of intervals) {
+    const s = iv[0];
+    const e = iv[1];
+    if (merged.length > 0 && s <= merged[merged.length - 1][1]) {   // overlaps: extend
+      const last = merged[merged.length - 1];
+      last[1] = Math.max(last[1], e);
+    } else {
+      merged.push([s, e]);
+    }
+  }
+  return merged;
+}
+```
+```python
+def merge(intervals):
+    intervals.sort(key=lambda iv: iv[0])       # sort by start
+    merged = []
+    for iv in intervals:
+        s = iv[0]
+        e = iv[1]
+        if len(merged) > 0 and s <= merged[-1][1]:   # overlaps the last merged one: extend it
+            last = merged[-1]
+            last[1] = max(last[1], e)
+        else:
+            merged.append([s, e])
+    return merged
+```
+
+</details>
+
+<details id="lc-57">
+<summary><b>57. Insert Interval</b> (Medium, Day 8)</summary>
+
+**[57. Insert Interval](https://leetcode.com/problems/insert-interval/)** (Medium, Day 8). `intervals = [[1, 2], [3, 5], [6, 7], [8, 10], [12, 16]]`, `newInterval = [4, 8]`.
+
+Appending the new interval and re-running Merge Intervals costs O(n log n). **Key idea:** the list is already sorted, so walk it once in three phases: copy intervals that end before the new one starts, absorb every interval that overlaps it, then copy the rest.
+
+| interval | decision | new interval now | result so far |
+|---|---|---|---|
+| `[1, 2]` | ends 2 < start 4: before, copy | `[4, 8]` | `[[1, 2]]` |
+| `[3, 5]` | starts 3 ≤ end 8: overlaps, absorb | `[3, 8]` | `[[1, 2]]` |
+| `[6, 7]` | starts 6 ≤ end 8: overlaps, absorb | `[3, 8]` | `[[1, 2]]` |
+| `[8, 10]` | starts 8 ≤ end 8: overlaps, absorb | `[3, 10]` | `[[1, 2]]` |
+| - | no more overlaps: add the merged interval | `[3, 10]` | `[[1, 2], [3, 10]]` |
+| `[[12, 16]]` | starts after end 10: copy the rest | `[3, 10]` | `[[1, 2], [3, 10], [12, 16]]` |
+
+Answer `[[1, 2], [3, 10], [12, 16]]`. O(n): the input is already sorted, so no sort is needed.
+
+**Solution:**
+
+```js
+function insert(intervals, newInterval) {
+  let s = newInterval[0];
+  let e = newInterval[1];
+  const res = [];
+  let i = 0;
+  const n = intervals.length;
+  while (i < n && intervals[i][1] < s) {       // ends before the new one starts
+    res.push(intervals[i]);
+    i++;
+  }
+  while (i < n && intervals[i][0] <= e) {      // overlaps: absorb
+    s = Math.min(s, intervals[i][0]);
+    e = Math.max(e, intervals[i][1]);
+    i++;
+  }
+  res.push([s, e]);
+  while (i < n) {                              // starts after the new one ends
+    res.push(intervals[i]);
+    i++;
+  }
+  return res;
+}
+```
+```python
+def insert(intervals, newInterval):
+    s = newInterval[0]
+    e = newInterval[1]
+    res = []
+    i = 0
+    n = len(intervals)
+    while i < n and intervals[i][1] < s:       # ends before the new one starts
+        res.append(intervals[i])
+        i += 1
+    while i < n and intervals[i][0] <= e:      # overlaps: absorb into the new one
+        s = min(s, intervals[i][0])
+        e = max(e, intervals[i][1])
+        i += 1
+    res.append([s, e])
+    while i < n:                               # starts after the new one ends
+        res.append(intervals[i])
+        i += 1
+    return res
+```
+
+</details>
+
+<details id="lc-435">
+<summary><b>435. Non-overlapping Intervals</b> (Medium, Day 8, stretch)</summary>
+
+**[435. Non-overlapping Intervals](https://leetcode.com/problems/non-overlapping-intervals/)** (Medium, Day 8, stretch). `intervals = [[1, 2], [2, 3], [3, 4], [1, 3]]`.
+
+Trying every subset to remove is O(2^n). **Key idea:** flip the question to "keep as many as possible". Sort by END and always keep the interval that finishes first, since it leaves the most room for the rest. Anything that overlaps the last kept interval is removed.
+
+| interval (sorted by end) | decision | kept end | removed |
+|---|---|---|---|
+| `[1, 2]` | first: keep | 2 | 0 |
+| `[2, 3]` | start 2 ≥ kept end 2: keep | 3 | 0 |
+| `[1, 3]` | start 1 < kept end 3: remove | 3 | 1 |
+| `[3, 4]` | start 3 ≥ kept end 3: keep | 4 | 1 |
+
+Answer `1`. O(n log n) for the sort. Touching intervals like `[1, 2]` and `[2, 3]` do not overlap, hence `>=`.
+
+**Solution:**
+
+```js
+function eraseOverlapIntervals(intervals) {
+  intervals.sort((a, b) => a[1] - b[1]);       // earliest end first
+  let removed = 0;
+  let prevEnd = -Infinity;
+  for (const iv of intervals) {
+    const s = iv[0];
+    const e = iv[1];
+    if (s >= prevEnd) {                        // fits after the last kept one: keep it
+      prevEnd = e;
+    } else {
+      removed++;                               // overlaps: remove it
+    }
+  }
+  return removed;
+}
+```
+```python
+def eraseOverlapIntervals(intervals):
+    intervals.sort(key=lambda iv: iv[1])       # earliest end first
+    removed = 0
+    prev_end = -float("inf")
+    for iv in intervals:
+        s = iv[0]
+        e = iv[1]
+        if s >= prev_end:                      # fits after the last kept one: keep it
+            prev_end = e
+        else:
+            removed += 1                       # overlaps: remove it
+    return removed
+```
+
+</details>
+<!-- solved:end -->
+
+## 13. Graphs: BFS / DFS (grids and adjacency lists)
+**Triggers:** grid of cells, islands, "connected", "spread" (rotting/infection), "shortest path" with equal edge weights, dependencies.
+
+**Worked example: [1091-style shortest path in a grid](https://leetcode.com/problems/shortest-path-in-binary-matrix/)**. Walk from `S` (top left) to `T` (bottom right), 4 directions, `#` is a wall:
+
+```
+S..#
+.#..
+...T
+```
+
+**Key idea:** BFS visits cells in rings of increasing distance, so the FIRST time it reaches a cell is the shortest distance. Mark cells visited when you PUSH them, not when you pop. Each cell below shows its BFS distance from S:
+
+|  | col 0 | col 1 | col 2 | col 3 |
+|---|---|---|---|---|
+| row 0 | 0 | 1 | 2 | # |
+| row 1 | 1 | # | 3 | 4 |
+| row 2 | 2 | 3 | 4 | 5 |
+
+Answer `5`. DFS could find *a* path but not guaranteed the shortest; BFS is.
+
+**Same pattern, different costume** (say the pattern before reading further):
+- "Count the islands" → loop over cells; each unvisited `1` starts a flood fill (BFS or DFS) and adds 1 ([200](#lc-200)).
+- "Minutes until every orange rots" → MULTI-source BFS: push ALL rotten oranges first, count rings ([994](#lc-994)).
+- "Clone a graph" → BFS/DFS with a map from old node to new node ([133](#lc-133)).
+- "Number of connected friend groups" → DFS over an adjacency matrix, or union-find ([547](#lc-547)).
+
+**Template:**
+```js
+// GRID BFS: shortest path / spreading. Mark visited WHEN PUSHING, not when popping
+const DIRS = [[1, 0], [-1, 0], [0, 1], [0, -1]];
+const R = grid.length;
+const C = grid[0].length;
+const seen = [];                                // R x C grid of false
+for (let r = 0; r < R; r++) {
+  seen.push(new Array(C).fill(false));
+}
+const q = [[sr, sc, 0]];                        // [row, col, distance]
+let head = 0;                                   // q[head] is the front of the queue
+seen[sr][sc] = true;
+while (head < q.length) {
+  const cell = q[head];
+  head++;
+  const r = cell[0];
+  const c = cell[1];
+  const d = cell[2];
+  if (r === tr && c === tc) return d;
+  for (const dir of DIRS) {
+    const nr = r + dir[0];
+    const nc = c + dir[1];
+    if (nr < 0 || nc < 0 || nr >= R || nc >= C) continue;
+    if (seen[nr][nc] || grid[nr][nc] === WALL) continue;
+    seen[nr][nc] = true;
+    q.push([nr, nc, d + 1]);
+  }
+}
+
+// ADJACENCY LIST from an edge list
+const adj = [];
+for (let i = 0; i < n; i++) {
+  adj.push([]);
+}
+for (const edge of edges) {
+  const u = edge[0];
+  const v = edge[1];
+  adj[u].push(v);                               // undirected: add both directions
+  adj[v].push(u);
+}
+```
+```python
+from collections import deque
+DIRS = [(1, 0), (-1, 0), (0, 1), (0, -1)]
+R = len(grid)
+C = len(grid[0])
+seen = []                                    # R x C grid of False
+for r in range(R):
+    seen.append([False] * C)
+q = deque()
+q.append((sr, sc, 0))                        # (row, col, distance)
+seen[sr][sc] = True                          # mark visited WHEN PUSHING
+while len(q) > 0:
+    cell = q.popleft()                       # never list.pop(0): O(n)
+    r = cell[0]
+    c = cell[1]
+    d = cell[2]
+    if r == tr and c == tc:
+        return d
+    for direction in DIRS:
+        nr = r + direction[0]
+        nc = c + direction[1]
+        if nr < 0 or nc < 0 or nr >= R or nc >= C:
+            continue
+        if seen[nr][nc] or grid[nr][nc] == WALL:
+            continue
+        seen[nr][nc] = True
+        q.append((nr, nc, d + 1))
+
+# adjacency list
+adj = []
+for i in range(n):
+    adj.append([])
+for edge in edges:
+    u = edge[0]
+    v = edge[1]
+    adj[u].append(v)                         # undirected: add both directions
+    adj[v].append(u)
+```
+**Traps:** `q.shift()` is O(n). On a 1000×1000 grid it times out. Use the `head` index. Marking visited on pop instead of push makes duplicates explode. Multi-source BFS (rotting oranges): push ALL sources first. **Python:** `list.pop(0)` is the same O(n) trap: use `deque.popleft()`. Recursive DFS hits Python's 1000-frame limit on big grids: go iterative or call `sys.setrecursionlimit(10**6)`.
+
+<!-- solved:begin -->
+### Solved problems for this pattern
+Try each one before opening it. Inside: the input, the key idea, a step-by-step trace from running the code, and the solution.
+
+<details id="lc-200">
+<summary><b>200. Number of Islands</b> (Medium, Day 9)</summary>
+
+**[200. Number of Islands](https://leetcode.com/problems/number-of-islands/)** (Medium, Day 9). `grid` (`1` = land, `0` = water):
+```
+1 1 0 0 1
+1 0 0 1 1
+0 0 1 0 0
+1 0 1 1 0
+```
+
+Checking every pair of land cells for a connecting path is far too slow. **Key idea:** scan the grid; each `1` you meet that is not yet visited is a new island. Flood fill it (BFS) and sink every cell it reaches to `0`, so the scan never counts it again.
+
+| found `1` at | BFS sinks these cells | islands |
+|---|---|---|
+| (0, 0) | (0, 0), (1, 0), (0, 1) | 1 |
+| (0, 4) | (0, 4), (1, 4), (1, 3) | 2 |
+| (2, 2) | (2, 2), (3, 2), (3, 3) | 3 |
+| (3, 0) | (3, 0) | 4 |
+
+Answer `4`. `(1, 3)` and `(2, 2)` touch only diagonally, so they are in different islands. O(R·C) time: every cell is sunk at most once. O(R·C) space for the queue in the worst case.
+
+**Solution:**
+
+```js
+function numIslands(grid) {
+  const R = grid.length;
+  const C = grid[0].length;
+  let count = 0;
+  for (let r = 0; r < R; r++) {
+    for (let c = 0; c < C; c++) {
+      if (grid[r][c] !== '1') continue;
+      count++;
+      grid[r][c] = '0';                          // sink when pushing, not when popping
+      const q = [];
+      q.push([r, c]);
+      for (let h = 0; h < q.length; h++) {
+        const i = q[h][0];
+        const j = q[h][1];
+        for (const nb of [[i + 1, j], [i - 1, j], [i, j + 1], [i, j - 1]]) {
+          const ni = nb[0];
+          const nj = nb[1];
+          if (ni >= 0 && ni < R && nj >= 0 && nj < C && grid[ni][nj] === '1') {
+            grid[ni][nj] = '0';
+            q.push([ni, nj]);
+          }
+        }
+      }
+    }
+  }
+  return count;
+}
+```
+```python
+from collections import deque
+
+
+def numIslands(grid):
+    R = len(grid)
+    C = len(grid[0])
+    count = 0
+    for r in range(R):
+        for c in range(C):
+            if grid[r][c] != "1":
+                continue
+            count += 1
+            grid[r][c] = "0"                     # sink when pushing, not when popping
+            q = deque()
+            q.append((r, c))
+            while q:
+                cell = q.popleft()
+                i = cell[0]
+                j = cell[1]
+                for nb in ((i + 1, j), (i - 1, j), (i, j + 1), (i, j - 1)):
+                    ni = nb[0]
+                    nj = nb[1]
+                    if ni >= 0 and ni < R and nj >= 0 and nj < C and grid[ni][nj] == "1":
+                        grid[ni][nj] = "0"
+                        q.append((ni, nj))
+    return count
+```
+
+</details>
+
+<details id="lc-695">
+<summary><b>695. Max Area of Island</b> (Medium, Day 9)</summary>
+
+**[695. Max Area of Island](https://leetcode.com/problems/max-area-of-island/)** (Medium, Day 9). `grid`:
+```
+1 1 0 0 0
+1 0 0 1 1
+0 0 1 1 0
+0 1 0 0 0
+```
+
+Same scan as Number of Islands, but each flood fill also counts the cells it visits. **Key idea:** the flood fill's cell count is that island's area; keep the largest. Zero each cell when you push it so it is counted once.
+
+| start | cells popped by the DFS | area | best |
+|---|---|---|---|
+| (0, 0) | (0, 0), (0, 1), (1, 0) | 3 | 3 |
+| (1, 3) | (1, 3), (1, 4), (2, 3), (2, 2) | 4 | 4 |
+| (3, 1) | (3, 1) | 1 | 4 |
+
+Answer `4`. O(R·C) time and space: each land cell is pushed once, then zeroed so it is never counted twice.
+
+**Solution:**
+
+```js
+function maxAreaOfIsland(grid) {
+  const R = grid.length;
+  const C = grid[0].length;
+  let best = 0;
+  for (let r = 0; r < R; r++) {
+    for (let c = 0; c < C; c++) {
+      if (grid[r][c] !== 1) continue;
+      grid[r][c] = 0;                            // mark visited when pushing
+      const stack = [[r, c]];
+      let area = 0;
+      while (stack.length > 0) {                 // iterative DFS
+        const cell = stack.pop();
+        const i = cell[0];
+        const j = cell[1];
+        area++;
+        for (const nb of [[i + 1, j], [i - 1, j], [i, j + 1], [i, j - 1]]) {
+          const ni = nb[0];
+          const nj = nb[1];
+          if (ni >= 0 && ni < R && nj >= 0 && nj < C && grid[ni][nj] === 1) {
+            grid[ni][nj] = 0;
+            stack.push([ni, nj]);
+          }
+        }
+      }
+      best = Math.max(best, area);
+    }
+  }
+  return best;
+}
+```
+```python
+def maxAreaOfIsland(grid):
+    R = len(grid)
+    C = len(grid[0])
+    best = 0
+    for r in range(R):
+        for c in range(C):
+            if grid[r][c] != 1:
+                continue
+            grid[r][c] = 0                       # mark visited when pushing
+            stack = [(r, c)]
+            area = 0
+            while stack:                         # iterative DFS: no recursion limit
+                cell = stack.pop()
+                i = cell[0]
+                j = cell[1]
+                area += 1
+                for nb in ((i + 1, j), (i - 1, j), (i, j + 1), (i, j - 1)):
+                    ni = nb[0]
+                    nj = nb[1]
+                    if ni >= 0 and ni < R and nj >= 0 and nj < C and grid[ni][nj] == 1:
+                        grid[ni][nj] = 0
+                        stack.append((ni, nj))
+            best = max(best, area)
+    return best
+```
+
+</details>
+
+<details id="lc-994">
+<summary><b>994. Rotting Oranges</b> (Medium, Day 9)</summary>
+
+**[994. Rotting Oranges](https://leetcode.com/problems/rotting-oranges/)** (Medium, Day 9). `grid` (`2` rotten, `1` fresh, `0` empty), two rotten oranges at opposite corners:
+```
+2 1 1 1
+0 0 1 1
+1 1 1 2
+```
+
+Running a separate BFS from each rotten orange and taking minimums repeats work. **Key idea:** multi-source BFS. Push ALL rotten oranges first, then process the queue one ring at a time; each ring is one minute. If fresh oranges remain when the queue empties, return `-1`.
+
+| minute | newly rotten | fresh left | grid (rows split by /) |
+|---|---|---|---|
+| 0 | start: (0, 0), (2, 3) | 8 | `2111 / 0011 / 1112` |
+| 1 | (0, 1), (1, 3), (2, 2) | 5 | `2211 / 0012 / 1122` |
+| 2 | (0, 2), (0, 3), (1, 2), (2, 1) | 1 | `2222 / 0022 / 1222` |
+| 3 | (2, 0) | 0 | `2222 / 0022 / 2222` |
+
+Answer `3`. Both rotten oranges start in the queue together, so the two waves spread at the same time and meet in the middle. O(R·C) time and space.
+
+**Solution:**
+
+```js
+function orangesRotting(grid) {
+  const R = grid.length;
+  const C = grid[0].length;
+  const q = [];
+  let h = 0;                                     // q[h] is the front of the queue
+  let fresh = 0;
+  for (let r = 0; r < R; r++) {
+    for (let c = 0; c < C; c++) {
+      if (grid[r][c] === 2) {
+        q.push([r, c]);                          // every rotten orange is a source
+      } else if (grid[r][c] === 1) {
+        fresh++;
+      }
+    }
+  }
+  let minutes = 0;
+  while (q.length - h > 0 && fresh > 0) {
+    const ring = q.length - h;                   // one ring of the BFS = one minute
+    for (let k = 0; k < ring; k++) {
+      const r = q[h][0];
+      const c = q[h][1];
+      h++;
+      for (const nb of [[r + 1, c], [r - 1, c], [r, c + 1], [r, c - 1]]) {
+        const nr = nb[0];
+        const nc = nb[1];
+        if (nr >= 0 && nr < R && nc >= 0 && nc < C && grid[nr][nc] === 1) {
+          grid[nr][nc] = 2;
+          fresh--;
+          q.push([nr, nc]);
+        }
+      }
+    }
+    minutes++;
+  }
+  if (fresh > 0) {
+    return -1;
+  } else {
+    return minutes;
+  }
+}
+```
+```python
+from collections import deque
+
+
+def orangesRotting(grid):
+    R = len(grid)
+    C = len(grid[0])
+    q = deque()
+    fresh = 0
+    for r in range(R):
+        for c in range(C):
+            if grid[r][c] == 2:
+                q.append((r, c))                 # every rotten orange is a source
+            elif grid[r][c] == 1:
+                fresh += 1
+    minutes = 0
+    while len(q) > 0 and fresh > 0:
+        ring = len(q)                            # one ring of the BFS = one minute
+        for _ in range(ring):
+            cell = q.popleft()
+            r = cell[0]
+            c = cell[1]
+            for nb in ((r + 1, c), (r - 1, c), (r, c + 1), (r, c - 1)):
+                nr = nb[0]
+                nc = nb[1]
+                if nr >= 0 and nr < R and nc >= 0 and nc < C and grid[nr][nc] == 1:
+                    grid[nr][nc] = 2
+                    fresh -= 1
+                    q.append((nr, nc))
+        minutes += 1
+    if fresh > 0:
+        return -1
+    else:
+        return minutes
+```
+
+</details>
+
+<details id="lc-133">
+<summary><b>133. Clone Graph</b> (Medium, Day 9)</summary>
+
+**[133. Clone Graph](https://leetcode.com/problems/clone-graph/)** (Medium, Day 9). `adjList = [[2, 4], [1, 3], [2, 4], [1, 3]]`: a square 1-2-3-4-1. You are given node 1.
+
+Copying nodes naively recurses forever around the cycle and duplicates shared nodes. **Key idea:** BFS with a map from each original node to its clone. Create a clone the first time a node is seen (and queue it); every time, append the neighbor's clone to the current clone's neighbors.
+
+| pop | neighbor | action | cloned so far |
+|---|---|---|---|
+| 1 | 2 | new clone of 2, queue it | `[1, 2]` |
+| 1 | 4 | new clone of 4, queue it | `[1, 2, 4]` |
+| 2 | 1 | already cloned: just link | `[1, 2, 4]` |
+| 2 | 3 | new clone of 3, queue it | `[1, 2, 3, 4]` |
+| 4 | 1 | already cloned: just link | `[1, 2, 3, 4]` |
+| 4 | 3 | already cloned: just link | `[1, 2, 3, 4]` |
+| 3 | 2 | already cloned: just link | `[1, 2, 3, 4]` |
+| 3 | 4 | already cloned: just link | `[1, 2, 3, 4]` |
+
+Answer: a new node `1` whose neighbors are clones `[2, 4]`, and so on. The map stops the cycle 1-2-3-4-1 from looping forever. O(V + E) time, O(V) space.
+
+**Solution:**
+
+```js
+function cloneGraph(node) {
+  if (!node) return null;
+  const clones = new Map();                      // original -> copy, doubles as "visited"
+  clones.set(node, new Node(node.val));
+  const q = [];
+  q.push(node);
+  for (let h = 0; h < q.length; h++) {
+    const cur = q[h];
+    for (const nb of cur.neighbors) {
+      if (!clones.has(nb)) {
+        clones.set(nb, new Node(nb.val));
+        q.push(nb);
+      }
+      clones.get(cur).neighbors.push(clones.get(nb));
+    }
+  }
+  return clones.get(node);
+}
+```
+```python
+from collections import deque
+
+
+def cloneGraph(node):
+    if not node:
+        return None
+    clones = {}                                  # original -> copy, doubles as "visited"
+    clones[node] = Node(node.val)
+    q = deque()
+    q.append(node)
+    while q:
+        cur = q.popleft()
+        for nb in cur.neighbors:
+            if nb not in clones:
+                clones[nb] = Node(nb.val)
+                q.append(nb)
+            clones[cur].neighbors.append(clones[nb])
+    return clones[node]
+```
+
+</details>
+
+<details id="lc-1091">
+<summary><b>1091. Shortest Path in Binary Matrix</b> (Medium, Day 9)</summary>
+
+**[1091. Shortest Path in Binary Matrix](https://leetcode.com/problems/shortest-path-in-binary-matrix/)** (Medium, Day 9). `grid` (`1` = wall), go from top left to bottom right moving in 8 directions:
+```
+0 0 1 0
+1 0 1 0
+0 0 1 0
+0 1 0 0
+```
+
+Trying every path is exponential. **Key idea:** all steps cost 1, so BFS from `(0, 0)` reaches each cell first by a shortest path. Use 8 neighbors, and remember the answer counts cells, so the start already has length `1`. If either corner is blocked, return `-1` right away.
+
+|  | col 0 | col 1 | col 2 | col 3 |
+|---|---|---|---|---|
+| row 0 | 1 | 2 | # | . |
+| row 1 | # | 2 | # | 6 |
+| row 2 | 3 | 3 | # | 5 |
+| row 3 | 4 | # | 4 | 5 |
+
+Answer `5`. Each cell shows the path length (in cells) when BFS first reached it; `#` is a wall, `.` was never reached. The diagonal step `(2, 1)` to `(3, 2)` squeezes past two walls. The right column is only reached by coming back up from row 3, and BFS stops as soon as it pops the target, so `(0, 3)` is never reached. O(n²) time and space.
+
+**Solution:**
+
+```js
+function shortestPathBinaryMatrix(grid) {
+  const n = grid.length;
+  if (grid[0][0] === 1 || grid[n - 1][n - 1] === 1) return -1;
+  const dist = [];                               // 0 = not reached yet
+  for (let i = 0; i < n; i++) {
+    dist.push(new Array(n).fill(0));
+  }
+  dist[0][0] = 1;                                // the length counts cells, so the start is 1
+  const q = [];
+  q.push([0, 0]);
+  for (let h = 0; h < q.length; h++) {
+    const r = q[h][0];
+    const c = q[h][1];
+    if (r === n - 1 && c === n - 1) return dist[r][c];
+    for (let dr = -1; dr <= 1; dr++) {
+      for (let dc = -1; dc <= 1; dc++) {         // (0, 0) is skipped: the cell itself is already reached
+        const nr = r + dr;
+        const nc = c + dc;
+        if (nr >= 0 && nr < n && nc >= 0 && nc < n && grid[nr][nc] === 0 && dist[nr][nc] === 0) {
+          dist[nr][nc] = dist[r][c] + 1;
+          q.push([nr, nc]);
+        }
+      }
+    }
+  }
+  return -1;
+}
+```
+```python
+from collections import deque
+
+
+def shortestPathBinaryMatrix(grid):
+    n = len(grid)
+    if grid[0][0] == 1 or grid[n - 1][n - 1] == 1:
+        return -1
+    dist = []                                    # 0 = not reached yet
+    for _ in range(n):
+        dist.append([0] * n)
+    dist[0][0] = 1                               # the length counts cells, so the start is 1
+    q = deque()
+    q.append((0, 0))
+    while q:
+        cell = q.popleft()
+        r = cell[0]
+        c = cell[1]
+        if r == n - 1 and c == n - 1:
+            return dist[r][c]
+        for dr in range(-1, 2):
+            for dc in range(-1, 2):              # (0, 0) is skipped: the cell itself is already reached
+                nr = r + dr
+                nc = c + dc
+                if nr >= 0 and nr < n and nc >= 0 and nc < n and grid[nr][nc] == 0 and dist[nr][nc] == 0:
+                    dist[nr][nc] = dist[r][c] + 1
+                    q.append((nr, nc))
+    return -1
+```
+
+</details>
+
+<details id="lc-827">
+<summary><b>827. Making A Large Island</b> (Hard, Day 9)</summary>
+
+**[827. Making A Large Island](https://leetcode.com/problems/making-a-large-island/)** (Hard, Day 9). `grid`:
+```
+1 1 0
+1 0 1
+0 1 1
+```
+
+Flipping each `0` and re-running a flood fill is O(n⁴). **Key idea:** label every island once with its own id (`2`, `3`, ...) and record its size. Then a flipped `0` joins the DISTINCT islands it touches: size `1 + sum of their sizes`. Use a set of ids, because one island can touch the cell from two sides.
+
+| step | what it sees | size if flipped | best |
+|---|---|---|---|
+| label from (0, 0) | island `2`, size 3 | - | 3 |
+| label from (1, 2) | island `3`, size 3 | - | 3 |
+| flip (0, 2) | touches ids `[3, 2]`, distinct `[2, 3]` | 1 + 3 + 3 = 7 | 7 |
+| flip (1, 1) | touches ids `[3, 2, 3, 2]`, distinct `[2, 3]` | 1 + 3 + 3 = 7 | 7 |
+| flip (2, 0) | touches ids `[2, 3]`, distinct `[2, 3]` | 1 + 3 + 3 = 7 | 7 |
+
+Answer `7`. Labelled grid after pass 1: `220 / 203 / 033`. At `(1, 1)` the cell touches the same islands from two sides each; adding sizes without the set would give `13`. O(n²) time and space: one labelling pass, one pass over the zeros.
+
+**Solution:**
+
+```js
+function largestIsland(grid) {
+  const n = grid.length;
+  const size = new Map();                        // island id -> area
+  let label = 2;                                 // ids start at 2 so they never clash with 0 / 1
+  for (let r = 0; r < n; r++) {
+    for (let c = 0; c < n; c++) {
+      if (grid[r][c] !== 1) continue;
+      grid[r][c] = label;
+      const stack = [[r, c]];
+      let area = 0;
+      while (stack.length > 0) {
+        const cell = stack.pop();
+        const i = cell[0];
+        const j = cell[1];
+        area++;
+        for (const nb of [[i + 1, j], [i - 1, j], [i, j + 1], [i, j - 1]]) {
+          const ni = nb[0];
+          const nj = nb[1];
+          if (ni >= 0 && ni < n && nj >= 0 && nj < n && grid[ni][nj] === 1) {
+            grid[ni][nj] = label;
+            stack.push([ni, nj]);
+          }
+        }
+      }
+      size.set(label, area);
+      label++;
+    }
+  }
+  let best = 0;                                  // covers a grid with no 0 to flip
+  for (const island of size.keys()) {
+    best = Math.max(best, size.get(island));
+  }
+  for (let r = 0; r < n; r++) {
+    for (let c = 0; c < n; c++) {
+      if (grid[r][c] !== 0) continue;
+      const ids = new Set();                     // a set: count each island once
+      for (const nb of [[r + 1, c], [r - 1, c], [r, c + 1], [r, c - 1]]) {
+        const i = nb[0];
+        const j = nb[1];
+        if (i >= 0 && i < n && j >= 0 && j < n && grid[i][j] > 1) {
+          ids.add(grid[i][j]);
+        }
+      }
+      let total = 1;
+      for (const island of ids) {
+        total += size.get(island);
+      }
+      best = Math.max(best, total);
+    }
+  }
+  return best;
+}
+```
+```python
+def largestIsland(grid):
+    n = len(grid)
+    size = {}                                    # island id -> area
+    label = 2                                    # ids start at 2 so they never clash with 0 / 1
+    for r in range(n):
+        for c in range(n):
+            if grid[r][c] != 1:
+                continue
+            grid[r][c] = label
+            stack = [(r, c)]
+            area = 0
+            while stack:
+                cell = stack.pop()
+                i = cell[0]
+                j = cell[1]
+                area += 1
+                for nb in ((i + 1, j), (i - 1, j), (i, j + 1), (i, j - 1)):
+                    ni = nb[0]
+                    nj = nb[1]
+                    if ni >= 0 and ni < n and nj >= 0 and nj < n and grid[ni][nj] == 1:
+                        grid[ni][nj] = label
+                        stack.append((ni, nj))
+            size[label] = area
+            label += 1
+    best = 0                                     # covers a grid with no 0 to flip
+    for island in size:
+        best = max(best, size[island])
+    for r in range(n):
+        for c in range(n):
+            if grid[r][c] != 0:
+                continue
+            ids = set()                          # a set: count each island once
+            for nb in ((r + 1, c), (r - 1, c), (r, c + 1), (r, c - 1)):
+                i = nb[0]
+                j = nb[1]
+                if i >= 0 and i < n and j >= 0 and j < n and grid[i][j] > 1:
+                    ids.add(grid[i][j])
+            total = 1
+            for island in ids:
+                total += size[island]
+            best = max(best, total)
+    return best
+```
+
+</details>
+
+<details id="lc-130">
+<summary><b>130. Surrounded Regions</b> (Medium, Day 9, stretch)</summary>
+
+**[130. Surrounded Regions](https://leetcode.com/problems/surrounded-regions/)** (Medium, Day 9, stretch). `board`:
+```
+X X X X X
+X O O X X
+X X O X O
+X O X O O
+X O X X X
+```
+
+Checking each `O` region for whether it escapes to the border is awkward. **Key idea:** flip the question. Only regions connected to a border `O` survive, so flood fill from every border `O` and mark those cells safe (`S`). Then one pass: `S` goes back to `O`, everything else becomes `X`.
+
+| step | marked safe (`S`) | board (rows split by /) |
+|---|---|---|
+| border `O` cells | (2, 4), (3, 4), (4, 1) | `XXXXX / XOOXX / XXOXS / XOXOS / XSXXX` |
+| pop (4, 1) | (3, 1) | `XXXXX / XOOXX / XXOXS / XSXOS / XSXXX` |
+| pop (3, 1) | - | `XXXXX / XOOXX / XXOXS / XSXOS / XSXXX` |
+| pop (3, 4) | (3, 3) | `XXXXX / XOOXX / XXOXS / XSXSS / XSXXX` |
+| pop (3, 3) | - | `XXXXX / XOOXX / XXOXS / XSXSS / XSXXX` |
+| pop (2, 4) | - | `XXXXX / XOOXX / XXOXS / XSXSS / XSXXX` |
+| final pass | `S` back to `O`, every other cell to `X` | `XXXXX / XXXXX / XXXXO / XOXOO / XOXXX` |
+
+Answer: the board after the final pass. The three interior `O` cells never connect to the border, so they flip to `X`. O(R·C) time and space.
+
+**Solution:**
+
+```js
+function solve(board) {
+  const R = board.length;
+  const C = board[0].length;
+  const stack = [];
+  for (let r = 0; r < R; r++) {
+    for (let c = 0; c < C; c++) {
+      if ((r === 0 || r === R - 1 || c === 0 || c === C - 1) && board[r][c] === 'O') {
+        board[r][c] = 'S';                       // S = safe: touches the border
+        stack.push([r, c]);
+      }
+    }
+  }
+  while (stack.length > 0) {
+    const cell = stack.pop();
+    const r = cell[0];
+    const c = cell[1];
+    for (const nb of [[r + 1, c], [r - 1, c], [r, c + 1], [r, c - 1]]) {
+      const nr = nb[0];
+      const nc = nb[1];
+      if (nr >= 0 && nr < R && nc >= 0 && nc < C && board[nr][nc] === 'O') {
+        board[nr][nc] = 'S';
+        stack.push([nr, nc]);
+      }
+    }
+  }
+  for (let r = 0; r < R; r++) {
+    for (let c = 0; c < C; c++) {
+      if (board[r][c] === 'S') {
+        board[r][c] = 'O';
+      } else {
+        board[r][c] = 'X';                       // captured O's become X
+      }
+    }
+  }
+}
+```
+```python
+def solve(board):
+    R = len(board)
+    C = len(board[0])
+    stack = []
+    for r in range(R):
+        for c in range(C):
+            if (r == 0 or r == R - 1 or c == 0 or c == C - 1) and board[r][c] == "O":
+                board[r][c] = "S"                # S = safe: touches the border
+                stack.append((r, c))
+    while stack:
+        cell = stack.pop()
+        r = cell[0]
+        c = cell[1]
+        for nb in ((r + 1, c), (r - 1, c), (r, c + 1), (r, c - 1)):
+            nr = nb[0]
+            nc = nb[1]
+            if nr >= 0 and nr < R and nc >= 0 and nc < C and board[nr][nc] == "O":
+                board[nr][nc] = "S"
+                stack.append((nr, nc))
+    for r in range(R):
+        for c in range(C):
+            if board[r][c] == "S":
+                board[r][c] = "O"
+            else:
+                board[r][c] = "X"                # captured O's become X
+```
+
+</details>
+
+<details id="lc-417">
+<summary><b>417. Pacific Atlantic Water Flow</b> (Medium, Day 9, stretch)</summary>
+
+**[417. Pacific Atlantic Water Flow](https://leetcode.com/problems/pacific-atlantic-water-flow/)** (Medium, Day 9, stretch). `heights` (Pacific touches the top and left edges, Atlantic the bottom and right):
+```
+1 2 2 3
+3 2 3 4
+2 4 5 3
+6 7 1 4
+```
+
+Running a search downhill from every cell is O((R·C)²). **Key idea:** reverse the flow. Start a BFS from each ocean's edge cells and only step to a neighbor that is the same height or higher (water could flow from it back to you). The answer is the cells reached by both searches.
+
+|  | col 0 | col 1 | col 2 | col 3 |
+|---|---|---|---|---|
+| row 0 | 1 P | 2 P | 2 P | 3 **PA** |
+| row 1 | 3 P | 2 P | 3 P | 4 **PA** |
+| row 2 | 2 P | 4 P | 5 **PA** | 3 A |
+| row 3 | 6 **PA** | 7 **PA** | 1 A | 4 A |
+
+Answer `[[0, 3], [1, 3], [2, 2], [3, 0], [3, 1]]`. Each cell shows its height, then `P` if the climb from the Pacific edges (top, left) reached it and `A` if the climb from the Atlantic edges (bottom, right) did. Cells with both are the answer. O(R·C) time and space: two BFS passes instead of one search per cell.
+
+**Solution:**
+
+```js
+function pacificAtlantic(heights) {
+  const R = heights.length;
+  const C = heights[0].length;
+  function climb(starts) {                       // BFS uphill from an ocean's edge
+    const seen = [];
+    for (let r = 0; r < R; r++) {
+      seen.push(new Array(C).fill(false));
+    }
+    const q = [];
+    for (const cell of starts) {
+      seen[cell[0]][cell[1]] = true;
+      q.push(cell);
+    }
+    for (let h = 0; h < q.length; h++) {
+      const r = q[h][0];
+      const c = q[h][1];
+      for (const nb of [[r + 1, c], [r - 1, c], [r, c + 1], [r, c - 1]]) {
+        const nr = nb[0];
+        const nc = nb[1];
+        if (nr >= 0 && nr < R && nc >= 0 && nc < C && !seen[nr][nc] && heights[nr][nc] >= heights[r][c]) {
+          seen[nr][nc] = true;
+          q.push([nr, nc]);
+        }
+      }
+    }
+    return seen;
+  }
+  const pacStart = [];
+  const atlStart = [];
+  for (let c = 0; c < C; c++) {
+    pacStart.push([0, c]);
+    atlStart.push([R - 1, c]);
+  }
+  for (let r = 1; r < R; r++) {
+    pacStart.push([r, 0]);
+  }
+  for (let r = 0; r < R - 1; r++) {
+    atlStart.push([r, C - 1]);
+  }
+  const pac = climb(pacStart);
+  const atl = climb(atlStart);
+  const out = [];
+  for (let r = 0; r < R; r++) {
+    for (let c = 0; c < C; c++) {
+      if (pac[r][c] && atl[r][c]) {
+        out.push([r, c]);
+      }
+    }
+  }
+  return out;
+}
+```
+```python
+from collections import deque
+
+
+def pacificAtlantic(heights):
+    R = len(heights)
+    C = len(heights[0])
+
+    def climb(starts):                           # BFS uphill from an ocean's edge
+        seen = set()
+        q = deque()
+        for cell in starts:
+            seen.add(cell)
+            q.append(cell)
+        while q:
+            cell = q.popleft()
+            r = cell[0]
+            c = cell[1]
+            for nb in ((r + 1, c), (r - 1, c), (r, c + 1), (r, c - 1)):
+                nr = nb[0]
+                nc = nb[1]
+                if (nr >= 0 and nr < R and nc >= 0 and nc < C and (nr, nc) not in seen
+                        and heights[nr][nc] >= heights[r][c]):
+                    seen.add((nr, nc))
+                    q.append((nr, nc))
+        return seen
+
+    pac_start = []
+    atl_start = []
+    for c in range(C):
+        pac_start.append((0, c))
+        atl_start.append((R - 1, c))
+    for r in range(1, R):
+        pac_start.append((r, 0))
+    for r in range(R - 1):
+        atl_start.append((r, C - 1))
+    pac = climb(pac_start)
+    atl = climb(atl_start)
+    out = []
+    for r in range(R):
+        for c in range(C):
+            if (r, c) in pac and (r, c) in atl:
+                out.append([r, c])
+    return out
+```
+
+</details>
+
+<details id="lc-127">
+<summary><b>127. Word Ladder</b> (Hard, Day 10, stretch)</summary>
+
+**[127. Word Ladder](https://leetcode.com/problems/word-ladder/)** (Hard, Day 10, stretch). `beginWord = "hit"`, `endWord = "cog"`, `wordList = ["hot", "dot", "dog", "lot", "log", "cog"]`.
+
+Comparing each word with every other word to build the graph is O(N² · L). **Key idea:** words are nodes and one-letter changes are edges, all of cost 1, so BFS gives the shortest ladder. Find neighbors fast with wildcard buckets: `hot` sits in `*ot`, `h*t` and `ho*`, and any word in the same bucket is one change away.
+
+| pop | length | newly queued | queue after |
+|---|---|---|---|
+| `"hit"` | 1 | hot (via `h*t`) | `["hot"]` |
+| `"hot"` | 2 | dot (via `*ot`), lot (via `*ot`) | `["dot", "lot"]` |
+| `"dot"` | 3 | dog (via `do*`) | `["lot", "dog"]` |
+| `"lot"` | 3 | log (via `lo*`) | `["dog", "log"]` |
+| `"dog"` | 4 | cog (via `*og`) | `["log", "cog"]` |
+| `"log"` | 4 | - | `["cog"]` |
+| `"cog"` | 5 | reached `endWord`: stop | `[]` |
+
+Answer `5` (`hit → hot → dot → dog → cog`, counting words). The `*` buckets find all neighbors of a word in O(L) lookups instead of comparing it with every word. O(N · L²) time, O(N · L) space.
+
+**Solution:**
+
+```js
+function ladderLength(beginWord, endWord, wordList) {
+  if (!wordList.includes(endWord)) return 0;
+  const buckets = new Map();                     // "h*t" -> words matching that pattern
+  for (const w of wordList) {
+    for (let i = 0; i < w.length; i++) {
+      const key = w.slice(0, i) + '*' + w.slice(i + 1);
+      if (!buckets.has(key)) {
+        buckets.set(key, []);
+      }
+      buckets.get(key).push(w);
+    }
+  }
+  const seen = new Set();
+  seen.add(beginWord);
+  const q = [];
+  q.push([beginWord, 1]);                        // length counts words, so the start is 1
+  for (let h = 0; h < q.length; h++) {
+    const w = q[h][0];
+    const steps = q[h][1];
+    if (w === endWord) return steps;
+    for (let i = 0; i < w.length; i++) {
+      const key = w.slice(0, i) + '*' + w.slice(i + 1);
+      if (buckets.has(key)) {
+        for (const nxt of buckets.get(key)) {
+          if (!seen.has(nxt)) {
+            seen.add(nxt);
+            q.push([nxt, steps + 1]);
+          }
+        }
+      }
+      buckets.set(key, []);                      // a bucket only needs expanding once
+    }
+  }
+  return 0;
+}
+```
+```python
+from collections import deque
+
+
+def ladderLength(beginWord, endWord, wordList):
+    if endWord not in wordList:
+        return 0
+    buckets = {}                                 # "h*t" -> words matching that pattern
+    for w in wordList:
+        for i in range(len(w)):
+            key = w[:i] + "*" + w[i + 1:]
+            if key not in buckets:
+                buckets[key] = []
+            buckets[key].append(w)
+    seen = set()
+    seen.add(beginWord)
+    q = deque()
+    q.append((beginWord, 1))                     # length counts words, so the start is 1
+    while q:
+        item = q.popleft()
+        w = item[0]
+        steps = item[1]
+        if w == endWord:
+            return steps
+        for i in range(len(w)):
+            key = w[:i] + "*" + w[i + 1:]
+            if key in buckets:
+                for nxt in buckets[key]:
+                    if nxt not in seen:
+                        seen.add(nxt)
+                        q.append((nxt, steps + 1))
+            buckets[key] = []                    # a bucket only needs expanding once
+    return 0
+```
+
+</details>
+<!-- solved:end -->
+
+## 14. Topological sort
+**Triggers:** "prerequisites", "order of tasks", "build order", "can all courses be finished" (= is there a cycle in a directed graph).
+
+**Worked example: [210. Course Schedule II](https://leetcode.com/problems/course-schedule-ii/)**. `numCourses = 4`, `prerequisites = [[1, 0], [2, 0], [3, 1], [3, 2]]` (`[a, b]` means take b before a). Starting in-degrees `[0, 1, 1, 2]`.
+
+**Key idea (Kahn's algorithm):** a course with in-degree 0 has no unmet prerequisites, so take it. Taking it lowers the in-degree of every course that depends on it; any that hit 0 join the queue.
+
+| take | in-degrees after | newly free | queue | order |
+|---|---|---|---|---|
+| 0 | [0, 0, 0, 2] | [1, 2] | [1, 2] | [0] |
+| 1 | [0, 0, 0, 1] | - | [2] | [0, 1] |
+| 2 | [0, 0, 0, 0] | [3] | [3] | [0, 1, 2] |
+| 3 | [0, 0, 0, 0] | - | [] | [0, 1, 2, 3] |
+
+Answer `[0, 1, 2, 3]`. If the order is shorter than n, some courses never reached 0: there's a cycle, so return `[]`.
+
+**Same pattern, different costume** (say the pattern before reading further):
+- "Can you finish all courses?" → same algorithm, return `len(order) == n` ([207](#lc-207)).
+- "Build order for packages with dependencies" → topo sort of the dependency graph.
+- "Alien dictionary: letter order from sorted words" → edges from the first differing letter, then topo sort ([269](https://leetcode.com/problems/alien-dictionary/) (Premium)).
+
+**Template:**
+```js
+// Kahn's algorithm (BFS on in-degrees)
+const indeg = new Array(n).fill(0);
+const adj = [];
+for (let i = 0; i < n; i++) {
+  adj.push([]);
+}
+for (const pair of prereqs) {
+  const a = pair[0];
+  const b = pair[1];                    // b must come before a
+  adj[b].push(a);
+  indeg[a]++;
+}
+const q = [];
+for (let i = 0; i < n; i++) {
+  if (indeg[i] === 0) {
+    q.push(i);                          // no prerequisites: ready now
+  }
+}
+const order = [];
+for (let h = 0; h < q.length; h++) {
+  const u = q[h];
+  order.push(u);
+  for (const v of adj[u]) {
+    indeg[v]--;
+    if (indeg[v] === 0) {
+      q.push(v);
+    }
+  }
+}
+if (order.length === n) {
+  return order;
+}
+return [];                              // shorter -> cycle
+```
+```python
+indeg = [0] * n
+adj = []
+for i in range(n):
+    adj.append([])
+for pair in prereqs:
+    a = pair[0]
+    b = pair[1]                              # b must come before a
+    adj[b].append(a)
+    indeg[a] += 1
+q = deque()
+for i in range(n):
+    if indeg[i] == 0:
+        q.append(i)                          # no prerequisites: ready now
+order = []
+while len(q) > 0:
+    u = q.popleft()
+    order.append(u)
+    for v in adj[u]:
+        indeg[v] -= 1
+        if indeg[v] == 0:
+            q.append(v)
+if len(order) == n:
+    return order
+return []                                    # shorter -> cycle
+```
+
+<!-- solved:begin -->
+### Solved problems for this pattern
+Try each one before opening it. Inside: the input, the key idea, a step-by-step trace from running the code, and the solution.
+
+<details id="lc-207">
+<summary><b>207. Course Schedule</b> (Medium, Day 10)</summary>
+
+**[207. Course Schedule](https://leetcode.com/problems/course-schedule/)** (Medium, Day 10). `numCourses = 5`, `prerequisites = [[1, 0], [2, 1], [3, 2], [2, 3], [4, 0]]` (`[a, b]` means take `b` before `a`). Courses `2` and `3` require each other.
+
+All courses can be finished exactly when the prerequisite graph has no cycle. **Key idea:** run Kahn's algorithm (the same as Course Schedule II) and just count how many courses get taken. Courses on a cycle never reach in-degree 0, so the count falls short.
+
+| take | in-degrees after | newly free | queue | taken |
+|---|---|---|---|---|
+| start | `[0, 1, 2, 1, 1]` | - | `[0]` | 0 |
+| 0 | `[0, 0, 2, 1, 0]` | `[1, 4]` | `[1, 4]` | 1 |
+| 1 | `[0, 0, 1, 1, 0]` | - | `[4]` | 2 |
+| 4 | `[0, 0, 1, 1, 0]` | - | `[]` | 3 |
+
+Answer `False`. The queue empties after 3 of 5 courses: `2` and `3` each wait on the other, so their in-degree never reaches 0. O(V + E) time and space.
+
+**Solution:**
+
+```js
+function canFinish(numCourses, prerequisites) {
+  const indeg = new Array(numCourses).fill(0);
+  const adj = [];
+  for (let i = 0; i < numCourses; i++) {
+    adj.push([]);
+  }
+  for (const pre of prerequisites) {             // b must come before a
+    const a = pre[0];
+    const b = pre[1];
+    adj[b].push(a);
+    indeg[a]++;
+  }
+  const q = [];
+  for (let i = 0; i < numCourses; i++) {
+    if (indeg[i] === 0) {
+      q.push(i);
+    }
+  }
+  let taken = 0;
+  for (let h = 0; h < q.length; h++) {
+    const u = q[h];
+    taken++;
+    for (const v of adj[u]) {
+      indeg[v]--;
+      if (indeg[v] === 0) {
+        q.push(v);
+      }
+    }
+  }
+  return taken === numCourses;                   // fewer -> a cycle blocked some courses
+}
+```
+```python
+from collections import deque
+
+
+def canFinish(numCourses, prerequisites):
+    indeg = [0] * numCourses
+    adj = []
+    for _ in range(numCourses):
+        adj.append([])
+    for pre in prerequisites:                    # b must come before a
+        a = pre[0]
+        b = pre[1]
+        adj[b].append(a)
+        indeg[a] += 1
+    q = deque()
+    for i in range(numCourses):
+        if indeg[i] == 0:
+            q.append(i)
+    taken = 0
+    while q:
+        u = q.popleft()
+        taken += 1
+        for v in adj[u]:
+            indeg[v] -= 1
+            if indeg[v] == 0:
+                q.append(v)
+    return taken == numCourses                   # fewer -> a cycle blocked some courses
+```
+
+</details>
+
+<details id="lc-210">
+<summary><b>210. Course Schedule II</b> (Medium, Day 10)</summary>
+
+**[210. Course Schedule II](https://leetcode.com/problems/course-schedule-ii/)** (Medium, Day 10). This is the worked example at the top of this section, so the step-by-step trace is up there. Full solution:
+
+```js
+function findOrder(numCourses, prerequisites) {
+  const indeg = new Array(numCourses).fill(0);
+  const adj = [];
+  for (let i = 0; i < numCourses; i++) {
+    adj.push([]);
+  }
+  for (const pre of prerequisites) {             // b must come before a
+    const a = pre[0];
+    const b = pre[1];
+    adj[b].push(a);
+    indeg[a]++;
+  }
+  const q = [];
+  for (let i = 0; i < numCourses; i++) {
+    if (indeg[i] === 0) {
+      q.push(i);
+    }
+  }
+  const order = [];
+  for (let h = 0; h < q.length; h++) {
+    const u = q[h];
+    order.push(u);
+    for (const v of adj[u]) {
+      indeg[v]--;
+      if (indeg[v] === 0) {
+        q.push(v);
+      }
+    }
+  }
+  if (order.length === numCourses) {
+    return order;
+  } else {
+    return [];                                   // shorter -> cycle
+  }
+}
+```
+```python
+from collections import deque
+
+
+def findOrder(numCourses, prerequisites):
+    indeg = [0] * numCourses
+    adj = []
+    for _ in range(numCourses):
+        adj.append([])
+    for pre in prerequisites:                    # b must come before a
+        a = pre[0]
+        b = pre[1]
+        adj[b].append(a)
+        indeg[a] += 1
+    q = deque()
+    for i in range(numCourses):
+        if indeg[i] == 0:
+            q.append(i)
+    order = []
+    while q:
+        u = q.popleft()
+        order.append(u)
+        for v in adj[u]:
+            indeg[v] -= 1
+            if indeg[v] == 0:
+                q.append(v)
+    if len(order) == numCourses:
+        return order
+    else:
+        return []                                # shorter -> cycle
+```
+
+</details>
+<!-- solved:end -->
+
+## 15. Union-find
+**Triggers:** "number of connected components", "are x and y connected", edges arriving one by one, "redundant edge".
+
+**Worked example: [684. Redundant Connection](https://leetcode.com/problems/redundant-connection/)**. Nodes 1-5, `edges = [[1, 2], [1, 3], [2, 4], [3, 4], [4, 5]]`, added in order.
+
+**Key idea:** union-find tracks which nodes are already connected. `find(x)` walks up to the group's root. For each edge, if both ends already share a root, they were connected before this edge, so the edge creates a cycle. Otherwise join the groups.
+
+| edge | find(a) | find(b) | action | parent of nodes 1-5 after |
+|---|---|---|---|---|
+| [1, 2] | 1 | 2 | join: parent[2] = 1 | [1, 1, 3, 4, 5] |
+| [1, 3] | 1 | 3 | join: parent[3] = 1 | [1, 1, 1, 4, 5] |
+| [2, 4] | 1 | 4 | join: parent[4] = 1 | [1, 1, 1, 1, 5] |
+| [3, 4] | 1 | 1 | **same root → this edge closes a cycle** | [1, 1, 1, 1, 5] |
+| [4, 5] | 1 | 5 | join: parent[5] = 1 | [1, 1, 1, 1, 1] |
+
+Answer `[3, 4]`.
+
+**Same pattern, different costume** (say the pattern before reading further):
+- "How many connected components?" → start with n groups and subtract 1 for every successful union ([323](https://leetcode.com/problems/number-of-connected-components-in-an-undirected-graph/) (Premium), [547](#lc-547)).
+- "Merge accounts that share an email" → union account indexes by shared email ([721](#lc-721)).
+- "Islands appear one at a time; report the count after each" → union with land neighbours as cells are added ([305](https://leetcode.com/problems/number-of-islands-ii/) (Premium)).
+
+**Template:** `UnionFind` in [toolkit/ds.js](toolkit/ds.js) / [toolkit/ds.py](toolkit/ds.py). Memorize: `find` with path compression, `union` returns false when already joined (= that edge makes a cycle).
+
+<!-- solved:begin -->
+### Solved problems for this pattern
+Try each one before opening it. Inside: the input, the key idea, a step-by-step trace from running the code, and the solution.
+
+<details id="lc-547">
+<summary><b>547. Number of Provinces</b> (Medium, Day 10)</summary>
+
+**[547. Number of Provinces](https://leetcode.com/problems/number-of-provinces/)** (Medium, Day 10). `isConnected` for 5 cities: `0`, `1`, `3` are all friends with each other, and `2` is friends with `4`.
+```
+1 1 0 1 0
+1 1 0 1 0
+0 0 1 0 1
+1 1 0 1 0
+0 0 1 0 1
+```
+
+A DFS from each unvisited city also works in O(n²). **Key idea (union-find):** start with `n` provinces. For each friendship (upper triangle only, the matrix is symmetric), join the two cities' groups; every join that actually merges two different groups removes one province.
+
+| friends | roots | action | parent after | provinces |
+|---|---|---|---|---|
+| (0, 1) | 0, 1 | join: parent[1] = 0 | `[0, 0, 2, 3, 4]` | 4 |
+| (0, 3) | 0, 3 | join: parent[3] = 0 | `[0, 0, 2, 0, 4]` | 3 |
+| (1, 3) | 0, 0 | same root: already one province | `[0, 0, 2, 0, 4]` | 3 |
+| (2, 4) | 2, 4 | join: parent[4] = 2 | `[0, 0, 2, 0, 2]` | 2 |
+
+Answer `2`. Start with 5 provinces and subtract 1 per successful join. The pair `(1, 3)` was already linked through `0`, so it changes nothing. O(n² · α(n)) time: the matrix has n² cells. O(n) space.
+
+**Solution:**
+
+```js
+function findCircleNum(isConnected) {
+  const n = isConnected.length;
+  const parent = [];
+  for (let i = 0; i < n; i++) {
+    parent.push(i);
+  }
+  function find(x) {
+    while (parent[x] !== x) {
+      parent[x] = parent[parent[x]];             // path halving
+      x = parent[x];
+    }
+    return x;
+  }
+  let count = n;
+  for (let i = 0; i < n; i++) {
+    for (let j = i + 1; j < n; j++) {            // the matrix is symmetric: upper triangle is enough
+      if (isConnected[i][j] === 1) {
+        const ri = find(i);
+        const rj = find(j);
+        if (ri !== rj) {
+          parent[rj] = ri;
+          count--;                               // two provinces became one
+        }
+      }
+    }
+  }
+  return count;
+}
+```
+```python
+def findCircleNum(isConnected):
+    n = len(isConnected)
+    parent = []
+    for i in range(n):
+        parent.append(i)
+
+    def find(x):
+        while parent[x] != x:
+            parent[x] = parent[parent[x]]        # path halving
+            x = parent[x]
+        return x
+
+    count = n
+    for i in range(n):
+        for j in range(i + 1, n):                # the matrix is symmetric: upper triangle is enough
+            if isConnected[i][j] == 1:
+                ri = find(i)
+                rj = find(j)
+                if ri != rj:
+                    parent[rj] = ri
+                    count -= 1                   # two provinces became one
+    return count
+```
+
+</details>
+
+<details id="lc-684">
+<summary><b>684. Redundant Connection</b> (Medium, Day 10, stretch)</summary>
+
+**[684. Redundant Connection](https://leetcode.com/problems/redundant-connection/)** (Medium, Day 10, stretch). This is the worked example at the top of this section, so the step-by-step trace is up there. Full solution:
+
+```js
+function findRedundantConnection(edges) {
+  const parent = [];                             // nodes are 1..n, and n == edges.length
+  for (let i = 0; i < edges.length + 1; i++) {
+    parent.push(i);
+  }
+  function find(x) {
+    while (parent[x] !== x) {
+      parent[x] = parent[parent[x]];             // path halving
+      x = parent[x];
+    }
+    return x;
+  }
+  for (const edge of edges) {
+    const a = edge[0];
+    const b = edge[1];
+    const ra = find(a);
+    const rb = find(b);
+    if (ra === rb) return [a, b];                // already connected: this edge closes the cycle
+    parent[rb] = ra;
+  }
+}
+```
+```python
+def findRedundantConnection(edges):
+    parent = []                                  # nodes are 1..n, and n == len(edges)
+    for i in range(len(edges) + 1):
+        parent.append(i)
+
+    def find(x):
+        while parent[x] != x:
+            parent[x] = parent[parent[x]]        # path halving
+            x = parent[x]
+        return x
+
+    for edge in edges:
+        a = edge[0]
+        b = edge[1]
+        ra = find(a)
+        rb = find(b)
+        if ra == rb:
+            return [a, b]                        # already connected: this edge closes the cycle
+        parent[rb] = ra
+```
+
+</details>
+
+<details id="lc-721">
+<summary><b>721. Accounts Merge</b> (Medium, extra practice)</summary>
+
+**[721. Accounts Merge](https://leetcode.com/problems/accounts-merge/)** (Medium, extra practice). `accounts = [["John", "j1@m", "j2@m"], ["John", "j3@m"], ["Mary", "m1@m"], ["John", "j2@m", "j3@m"]]`.
+
+Comparing every pair of accounts for a shared email is O(n²) and misses chains (A shares with C, C with B). **Key idea:** union-find over account indexes. Remember the first account that owned each email; when another account lists the same email, union the two. Then group emails by their account's root, sort them, and put the name in front. Never merge by name: two Johns can be different people.
+
+| account | email | action | parent after |
+|---|---|---|---|
+| 0 | `"j1@m"` | first time: owner = 0 | `[0, 1, 2, 3]` |
+| 0 | `"j2@m"` | first time: owner = 0 | `[0, 1, 2, 3]` |
+| 1 | `"j3@m"` | first time: owner = 1 | `[0, 1, 2, 3]` |
+| 2 | `"m1@m"` | first time: owner = 2 | `[0, 1, 2, 3]` |
+| 3 | `"j2@m"` | seen in account 0: parent[3] = 0 | `[0, 1, 2, 0]` |
+| 3 | `"j3@m"` | seen in account 1: parent[0] = 1 | `[1, 1, 2, 0]` |
+
+Answer `[["John", "j1@m", "j2@m", "j3@m"], ["Mary", "m1@m"]]` (any order). Account `3` shares `j2@m` with account `0` and `j3@m` with account `1`, so it chains all three Johns together. O(E · α(n) + E log E) time for E emails (the sort dominates), O(E) space.
+
+**Solution:**
+
+```js
+function accountsMerge(accounts) {
+  const parent = [];
+  for (let i = 0; i < accounts.length; i++) {
+    parent.push(i);
+  }
+  function find(x) {
+    while (parent[x] !== x) {
+      parent[x] = parent[parent[x]];             // path halving
+      x = parent[x];
+    }
+    return x;
+  }
+  const owner = new Map();                       // email -> first account index that listed it
+  for (let i = 0; i < accounts.length; i++) {
+    const acc = accounts[i];
+    for (let k = 1; k < acc.length; k++) {       // acc[0] is the name
+      const email = acc[k];
+      if (owner.has(email)) {
+        const ri = find(i);
+        const rj = find(owner.get(email));
+        if (ri !== rj) {
+          parent[ri] = rj;                       // same email -> same person
+        }
+      } else {
+        owner.set(email, i);
+      }
+    }
+  }
+  const groups = new Map();                      // root account -> its emails
+  for (const email of owner.keys()) {
+    const root = find(owner.get(email));
+    if (!groups.has(root)) {
+      groups.set(root, []);
+    }
+    groups.get(root).push(email);
+  }
+  const result = [];
+  for (const root of groups.keys()) {
+    const emails = groups.get(root);
+    emails.sort();             // plain sort() compares UTF-16 code units, which matches ASCII order for emails
+    const merged = [accounts[root][0]];
+    for (const email of emails) {
+      merged.push(email);
+    }
+    result.push(merged);
+  }
+  return result;
+}
+```
+```python
+def accountsMerge(accounts):
+    parent = []
+    for i in range(len(accounts)):
+        parent.append(i)
+
+    def find(x):
+        while parent[x] != x:
+            parent[x] = parent[parent[x]]        # path halving
+            x = parent[x]
+        return x
+
+    owner = {}                                   # email -> first account index that listed it
+    for i in range(len(accounts)):
+        acc = accounts[i]
+        for k in range(1, len(acc)):             # acc[0] is the name
+            email = acc[k]
+            if email in owner:
+                ri = find(i)
+                rj = find(owner[email])
+                if ri != rj:
+                    parent[ri] = rj              # same email -> same person
+            else:
+                owner[email] = i
+    groups = {}                                  # root account -> its emails
+    for email in owner:
+        root = find(owner[email])
+        if root not in groups:
+            groups[root] = []
+        groups[root].append(email)
+    result = []
+    for root in groups:
+        emails = groups[root]
+        emails.sort()
+        merged = [accounts[root][0]]
+        for email in emails:
+            merged.append(email)
+        result.append(merged)
+    return result
+```
+
+</details>
+<!-- solved:end -->
+
+## 16. Dijkstra
+**Triggers:** shortest path with **different positive weights** (time, cost, distance). If all weights are equal, BFS is simpler.
+
+**Worked example: [743. Network Delay Time (shape)](https://leetcode.com/problems/network-delay-time/)**. Edges `A→B 4`, `A→C 1`, `C→B 2`, `C→D 7`, `B→D 1`. Shortest time from A to everyone?
+
+**Key idea:** always settle the closest unsettled node next (min-heap by distance). With positive weights, once a node is popped its distance is final. Note how B improves from 4 to 3 by going through C, and D from 8 to 4 through B:
+
+| pop (distance) | relax edges | dist after |
+|---|---|---|
+| A (0) | B: ∞ → 4; C: ∞ → 1 | {"A": 0, "B": 4, "C": 1} |
+| C (1) | B: 4 → 3; D: ∞ → 8 | {"A": 0, "B": 3, "C": 1, "D": 8} |
+| B (3) | D: 8 → 4 | {"A": 0, "B": 3, "C": 1, "D": 4} |
+| B (4) | stale entry: skip | {"A": 0, "B": 3, "C": 1, "D": 4} |
+| D (4) | no improvement | {"A": 0, "B": 3, "C": 1, "D": 4} |
+| D (8) | stale entry: skip | {"A": 0, "B": 3, "C": 1, "D": 4} |
+
+Answer `4` (the slowest node, D). Stale heap entries are skipped instead of deleted.
+
+**Same pattern, different costume** (say the pattern before reading further):
+- "Cheapest flight with at most k stops" → Bellman-Ford style rounds, or Dijkstra with a stops limit ([787](#lc-787)).
+- "Path with minimum effort (largest single step)" → Dijkstra where a path costs its max edge ([1631](#lc-1631)).
+- "Shortest route when every step costs 1" → plain BFS, no heap needed ([1091](#lc-1091)).
+
+**Template:**
+```js
+const dist = new Array(n + 1).fill(Infinity);
+const pq = new Heap((a, b) => a[0] - b[0]);     // [distance, node]
+dist[src] = 0;
+pq.push([0, src]);
+while (pq.size() > 0) {
+  const top = pq.pop();
+  const d = top[0];
+  const u = top[1];
+  if (d > dist[u]) continue;                    // stale entry: skip
+  for (const edge of adj[u]) {                  // edge = [neighbor, weight]
+    const v = edge[0];
+    const w = edge[1];
+    if (d + w < dist[v]) {
+      dist[v] = d + w;
+      pq.push([dist[v], v]);
+    }
+  }
+}
+```
+```python
+import heapq
+from math import inf
+dist = [inf] * (n + 1)
+dist[src] = 0
+pq = []
+heapq.heappush(pq, (0, src))                 # (distance, node)
+while len(pq) > 0:
+    top = heapq.heappop(pq)
+    d = top[0]
+    u = top[1]
+    if d > dist[u]:
+        continue                             # stale entry: skip
+    for edge in adj[u]:                      # edge = (neighbor, weight)
+        v = edge[0]
+        w = edge[1]
+        if d + w < dist[v]:
+            dist[v] = d + w
+            heapq.heappush(pq, (dist[v], v))
+```
+
+<!-- solved:begin -->
+### Solved problems for this pattern
+Try each one before opening it. Inside: the input, the key idea, a step-by-step trace from running the code, and the solution.
+
+<details id="lc-743">
+<summary><b>743. Network Delay Time</b> (Medium, Day 10)</summary>
+
+**[743. Network Delay Time](https://leetcode.com/problems/network-delay-time/)** (Medium, Day 10). This is the worked example at the top of this section, so the step-by-step trace is up there. Full solution:
+
+```js
+function networkDelayTime(times, n, k) {
+  const adj = [];
+  for (let node = 0; node <= n; node++) {        // nodes are 1..n, index 0 is unused
+    adj.push([]);
+  }
+  for (const t of times) {
+    const u = t[0];
+    const v = t[1];
+    const w = t[2];
+    adj[u].push([v, w]);
+  }
+  const dist = new Array(n + 1).fill(Infinity);
+  dist[k] = 0;
+  const pq = new Heap((a, b) => a[0] - b[0]);    // Heap: toolkit/ds.js   [time, node]
+  pq.push([0, k]);
+  while (pq.size() > 0) {
+    const top = pq.pop();
+    const d = top[0];
+    const u = top[1];
+    if (d > dist[u]) continue;                   // stale entry: a shorter time was already found
+    for (const edge of adj[u]) {
+      const v = edge[0];
+      const w = edge[1];
+      if (d + w < dist[v]) {
+        dist[v] = d + w;
+        pq.push([dist[v], v]);
+      }
+    }
+  }
+  let worst = 0;
+  for (let node = 1; node <= n; node++) {
+    worst = Math.max(worst, dist[node]);
+  }
+  if (worst === Infinity) {
+    return -1;                                   // someone unreachable -> -1
+  } else {
+    return worst;
+  }
+}
+```
+```python
+import heapq
+from math import inf
+
+
+def networkDelayTime(times, n, k):
+    adj = {}
+    for node in range(1, n + 1):                 # nodes are 1..n
+        adj[node] = []
+    for t in times:
+        u = t[0]
+        v = t[1]
+        w = t[2]
+        adj[u].append((v, w))
+    dist = {}
+    dist[k] = 0
+    pq = [(0, k)]                                # (time, node)
+    while pq:
+        top = heapq.heappop(pq)
+        d = top[0]
+        u = top[1]
+        if d > dist[u]:
+            continue                             # stale entry: a shorter time was already found
+        for edge in adj[u]:
+            v = edge[0]
+            w = edge[1]
+            if d + w < dist.get(v, inf):
+                dist[v] = d + w
+                heapq.heappush(pq, (d + w, v))
+    if len(dist) < n:
+        return -1                                # someone unreachable -> -1
+    worst = 0
+    for node in dist:
+        worst = max(worst, dist[node])
+    return worst
+```
+
+</details>
+
+<details id="lc-787">
+<summary><b>787. Cheapest Flights Within K Stops</b> (Medium, Day 10, stretch)</summary>
+
+**[787. Cheapest Flights Within K Stops](https://leetcode.com/problems/cheapest-flights-within-k-stops/)** (Medium, Day 10, stretch). `n = 4`, `flights = [[0, 1, 100], [1, 2, 100], [2, 0, 100], [1, 3, 600], [2, 3, 200]]`, `src = 0`, `dst = 3`, `k = 1`.
+
+Plain Dijkstra settles the cheapest route first, but that route may use too many stops. **Key idea (Bellman-Ford rounds):** `k` stops means at most `k + 1` flights. Run `k + 1` rounds; in each round, relax every flight using a COPY of the previous round's prices, so a round extends paths by exactly one flight.
+
+| round | flight | check (uses last round's prices) | prices after |
+|---|---|---|---|
+| 1 | 0 → 1 (100) | 0 + 100 = 100 beats ∞: update | `[0, 100, ∞, ∞]` |
+| 1 | 1 → 2 (100) | `prev[1]` is ∞: skip | `[0, 100, ∞, ∞]` |
+| 1 | 2 → 0 (100) | `prev[2]` is ∞: skip | `[0, 100, ∞, ∞]` |
+| 1 | 1 → 3 (600) | `prev[1]` is ∞: skip | `[0, 100, ∞, ∞]` |
+| 1 | 2 → 3 (200) | `prev[2]` is ∞: skip | `[0, 100, ∞, ∞]` |
+| 2 | 0 → 1 (100) | 0 + 100 = 100: no better | `[0, 100, ∞, ∞]` |
+| 2 | 1 → 2 (100) | 100 + 100 = 200 beats ∞: update | `[0, 100, 200, ∞]` |
+| 2 | 2 → 0 (100) | `prev[2]` is ∞: skip | `[0, 100, 200, ∞]` |
+| 2 | 1 → 3 (600) | 100 + 600 = 700 beats ∞: update | `[0, 100, 200, 700]` |
+| 2 | 2 → 3 (200) | `prev[2]` is ∞: skip | `[0, 100, 200, 700]` |
+
+Answer `700` (`0 → 1 → 3`). The cheaper `0 → 1 → 2 → 3` costs `400` but needs 3 flights. In round 1 the flight `1 → 2` is skipped because `prev[1]` was still ∞ at the start of the round: that copy is what limits round r to paths of at most r flights. O(k · E) time, O(n) space.
+
+**Solution:**
+
+```js
+function findCheapestPrice(n, flights, src, dst, k) {
+  let prices = new Array(n).fill(Infinity);
+  prices[src] = 0;
+  for (let round = 0; round <= k; round++) {     // k stops = at most k + 1 flights
+    const nxt = prices.slice();                  // read last round, write this round
+    for (const flight of flights) {
+      const u = flight[0];
+      const v = flight[1];
+      const w = flight[2];
+      if (prices[u] + w < nxt[v]) {
+        nxt[v] = prices[u] + w;
+      }
+    }
+    prices = nxt;
+  }
+  if (prices[dst] === Infinity) {
+    return -1;
+  } else {
+    return prices[dst];
+  }
+}
+```
+```python
+from math import inf
+
+
+def findCheapestPrice(n, flights, src, dst, k):
+    prices = [inf] * n
+    prices[src] = 0
+    for _ in range(k + 1):                       # k stops = at most k + 1 flights
+        nxt = prices.copy()                      # read last round, write this round
+        for flight in flights:
+            u = flight[0]
+            v = flight[1]
+            w = flight[2]
+            if prices[u] + w < nxt[v]:
+                nxt[v] = prices[u] + w
+        prices = nxt
+    if prices[dst] == inf:
+        return -1
+    else:
+        return prices[dst]
+```
+
+</details>
+
+<details id="lc-1631">
+<summary><b>1631. Path With Minimum Effort</b> (Medium, extra practice)</summary>
+
+**[1631. Path With Minimum Effort](https://leetcode.com/problems/path-with-minimum-effort/)** (Medium, extra practice). `heights`, go from top left to bottom right in 4 directions:
+```
+1 2 2
+3 8 2
+5 3 5
+```
+
+Trying every path is exponential, and plain BFS ignores how steep each step is. **Key idea:** Dijkstra where a path's cost is the LARGEST single step on it instead of the sum. Pop the cell with the smallest effort so far; moving to a neighbor costs `max(effort, |height difference|)`. The first time the target is popped, its effort is the answer.
+
+| pop (effort) | relax neighbors | heap after (effort, cell) |
+|---|---|---|
+| (0, 0) [0] | (1, 0): ∞ → 2; (0, 1): ∞ → 1 | `[(1, (0, 1)), (2, (1, 0))]` |
+| (0, 1) [1] | (1, 1): ∞ → 6; (0, 2): ∞ → 1 | `[(1, (0, 2)), (2, (1, 0)), (6, (1, 1))]` |
+| (0, 2) [1] | (1, 2): ∞ → 1 | `[(1, (1, 2)), (2, (1, 0)), (6, (1, 1))]` |
+| (1, 2) [1] | (2, 2): ∞ → 3 | `[(2, (1, 0)), (3, (2, 2)), (6, (1, 1))]` |
+| (1, 0) [2] | (2, 0): ∞ → 2; (1, 1): 6 → 5 | `[(2, (2, 0)), (3, (2, 2)), (5, (1, 1)), (6, (1, 1))]` |
+| (2, 0) [2] | (2, 1): ∞ → 2 | `[(2, (2, 1)), (3, (2, 2)), (5, (1, 1)), (6, (1, 1))]` |
+| (2, 1) [2] | (2, 2): 3 → 2 | `[(2, (2, 2)), (3, (2, 2)), (5, (1, 1)), (6, (1, 1))]` |
+| (2, 2) [2] | target popped: stop | - |
+
+Answer `2`. A path's cost is its largest single step, and `max` never decreases along a path, so Dijkstra's "first pop is final" rule still holds. The route `1 → 3 → 5 → 3 → 5` (down the left, across the bottom) never steps more than 2. O(R·C · log(R·C)) time, O(R·C) space.
+
+**Solution:**
+
+```js
+function minimumEffortPath(heights) {
+  const R = heights.length;
+  const C = heights[0].length;
+  const effort = [];
+  for (let r = 0; r < R; r++) {
+    effort.push(new Array(C).fill(Infinity));
+  }
+  effort[0][0] = 0;
+  const pq = new Heap((a, b) => a[0] - b[0]);    // Heap: toolkit/ds.js   [largest step so far, row, col]
+  pq.push([0, 0, 0]);
+  while (pq.size() > 0) {
+    const top = pq.pop();
+    const e = top[0];
+    const r = top[1];
+    const c = top[2];
+    if (r === R - 1 && c === C - 1) return e;    // first pop of the target is final
+    if (e > effort[r][c]) continue;              // stale entry
+    for (const nb of [[r + 1, c], [r - 1, c], [r, c + 1], [r, c - 1]]) {
+      const nr = nb[0];
+      const nc = nb[1];
+      if (nr >= 0 && nr < R && nc >= 0 && nc < C) {
+        const ne = Math.max(e, Math.abs(heights[nr][nc] - heights[r][c]));   // path cost = its biggest step
+        if (ne < effort[nr][nc]) {
+          effort[nr][nc] = ne;
+          pq.push([ne, nr, nc]);
+        }
+      }
+    }
+  }
+}
+```
+```python
+import heapq
+from math import inf
+
+
+def minimumEffortPath(heights):
+    R = len(heights)
+    C = len(heights[0])
+    effort = []
+    for _ in range(R):
+        effort.append([inf] * C)
+    effort[0][0] = 0
+    pq = [(0, 0, 0)]                             # (largest step so far, row, col)
+    while pq:
+        top = heapq.heappop(pq)
+        e = top[0]
+        r = top[1]
+        c = top[2]
+        if r == R - 1 and c == C - 1:
+            return e                             # first pop of the target is final
+        if e > effort[r][c]:
+            continue                             # stale entry
+        for nb in ((r + 1, c), (r - 1, c), (r, c + 1), (r, c - 1)):
+            nr = nb[0]
+            nc = nb[1]
+            if nr >= 0 and nr < R and nc >= 0 and nc < C:
+                ne = max(e, abs(heights[nr][nc] - heights[r][c]))   # path cost = its biggest step
+                if ne < effort[nr][nc]:
+                    effort[nr][nc] = ne
+                    heapq.heappush(pq, (ne, nr, nc))
+```
+
+</details>
+<!-- solved:end -->
+
+## 17. Design / OOP (build, then extend)
+**Triggers:** "Design a …", "implement a class with methods", multi-part problems where Part 2 adds a feature to Part 1. **Shopify, Stripe, Wealthsimple, Faire, DoorDash, Microsoft.**
+
+**Worked example: [146. LRU Cache](https://leetcode.com/problems/lru-cache/)**. Capacity 2.
+
+**Key idea:** you need O(1) lookup (hashmap) AND O(1) "which key is least recently used" (an order). A JS `Map` and a plain Python `dict` both keep insertion order, so: on every touch, move the key to the end; evict from the front.
+
+| call | result | keys, least → most recent |
+|---|---|---|
+| put(1, 1) | - | [1] |
+| put(2, 2) | - | [1, 2] |
+| get(1) | 1 (now most recent) | [2, 1] |
+| put(3, 3) | evict 2 | [1, 3] |
+| get(2) | -1 (missing) | [1, 3] |
+| put(4, 4) | evict 1 | [3, 4] |
+| get(1) | -1 (missing) | [3, 4] |
+| get(3) | 3 (now most recent) | [4, 3] |
+
+Notice `get(1)` at step 3 saved key 1 from eviction; key 2 went instead.
+
+**Same pattern, different costume** (say the pattern before reading further):
+- "Time-based key-value store: get the value at timestamp t" → map from key to a sorted list of (time, value), then binary search ([981](#lc-981)).
+- "Insert, delete, getRandom in O(1)" → array + map from value to index; delete by swapping with the last element ([380](#lc-380)).
+- "Design a hit counter for the last 5 minutes" → a queue of timestamps; drop old ones on every call ([362](https://leetcode.com/problems/design-hit-counter/) (Premium)).
+- Every CodeSignal multi-level task (P1-P3): build a small class, then extend it level by level.
+
+**Template:**
+Rules that score points in these rounds:
+1. **Pick the data structures out loud first**: "get by key in O(1) → Map; ordered by time → array + binary search; recency → Map's insertion order".
+2. **Small methods with clear names.** The interviewer reads your code as you go. Part 2 is easier if Part 1 was clean.
+3. **Validate inputs and handle the unhappy path** (missing key, duplicate, expired). Say what you'd do in production.
+4. **Write a quick test per method** as you finish it. Stripe and Shopify graders look at this.
+```js
+// LRU with Map: Map keeps insertion order; delete + set moves a key to "most recent"
+class LRUCache {
+  constructor(capacity) {
+    this.cap = capacity;
+    this.m = new Map();
+  }
+  get(key) {
+    if (!this.m.has(key)) return -1;
+    const v = this.m.get(key);
+    this.m.delete(key);                // re-insert: now the most recent
+    this.m.set(key, v);
+    return v;
+  }
+  put(key, value) {
+    if (this.m.has(key)) {
+      this.m.delete(key);
+    }
+    this.m.set(key, value);
+    if (this.m.size > this.cap) {
+      let oldest = null;
+      for (const k of this.m.keys()) { // the first key is the oldest
+        oldest = k;
+        break;
+      }
+      this.m.delete(oldest);
+    }
+  }
+}
+```
+```python
+# a plain dict also keeps insertion order (Python 3.7+)
+class LRUCache:
+    def __init__(self, capacity):
+        self.cap = capacity
+        self.m = {}
+
+    def get(self, key):
+        if key not in self.m:
+            return -1
+        v = self.m[key]
+        del self.m[key]                          # re-insert: now the most recent
+        self.m[key] = v
+        return v
+
+    def put(self, key, value):
+        if key in self.m:
+            del self.m[key]
+        self.m[key] = value
+        if len(self.m) > self.cap:
+            oldest = None
+            for k in self.m:                     # the first key is the oldest
+                oldest = k
+                break
+            del self.m[oldest]
+```
+Be ready to say: *"In an interview without Map ordering, I'd use a hashmap of key → node plus a doubly linked list with head/tail sentinels."*
+
+<!-- solved:begin -->
+### Solved problems for this pattern
+Try each one before opening it. Inside: the input, the key idea, a step-by-step trace from running the code, and the solution.
+
+<details id="lc-146">
+<summary><b>146. LRU Cache</b> (Medium, Day 11)</summary>
+
+**[146. LRU Cache](https://leetcode.com/problems/lru-cache/)** (Medium, Day 11). This is the worked example at the top of this section, so the step-by-step trace is up there. Full solution:
+
+```js
+class LRUCache {
+  constructor(capacity) {
+    this.cap = capacity;
+    this.m = new Map();                        // Map keeps insertion order
+  }
+  get(key) {
+    if (!this.m.has(key)) return -1;
+    const v = this.m.get(key);
+    this.m.delete(key);                        // re-insert: now most recent
+    this.m.set(key, v);
+    return v;
+  }
+  put(key, value) {
+    if (this.m.has(key)) {
+      this.m.delete(key);
+    }
+    this.m.set(key, value);
+    if (this.m.size > this.cap) {
+      let oldest;
+      for (const k of this.m.keys()) {         // first key = least recent (front)
+        oldest = k;
+        break;
+      }
+      this.m.delete(oldest);                   // evict the oldest
+    }
+  }
+}
+```
+```python
+class LRUCache:
+    def __init__(self, capacity):
+        self.cap = capacity
+        self.m = {}                            # dict keeps insertion order
+
+    def get(self, key):
+        if key not in self.m:
+            return -1
+        v = self.m[key]
+        del self.m[key]                        # re-insert: now most recent
+        self.m[key] = v
+        return v
+
+    def put(self, key, value):
+        if key in self.m:
+            del self.m[key]
+        self.m[key] = value
+        if len(self.m) > self.cap:
+            for k in self.m:                   # first key = least recent (front)
+                oldest = k
+                break
+            del self.m[oldest]                 # evict the least recent (front)
+```
+
+</details>
+
+<details id="lc-380">
+<summary><b>380. Insert Delete GetRandom O(1)</b> (Medium, Day 11)</summary>
+
+**[380. Insert Delete GetRandom O(1)](https://leetcode.com/problems/insert-delete-getrandom-o1/)** (Medium, Day 11). Calls: `insert(1)`, `insert(2)`, `insert(3)`, `remove(1)`, `insert(2)`, `getRandom()`, `remove(5)`.
+
+A set gives O(1) insert and remove but no O(1) random pick; an array gives the pick but O(n) removal. **Key idea:** use both. Keep values in an array and a map from value to its index. To remove, move the LAST value into the removed slot and pop the end, so the array stays gap-free.
+
+| call | returns | arr | pos (value → index) |
+|---|---|---|---|
+| insert(1) | `true` | `[1]` | `{1: 0}` |
+| insert(2) | `true` | `[1, 2]` | `{1: 0, 2: 1}` |
+| insert(3) | `true` | `[1, 2, 3]` | `{1: 0, 2: 1, 3: 2}` |
+| remove(1) | `true` | `[3, 2]` | `{2: 1, 3: 0}` |
+| insert(2) | `false` | `[3, 2]` | `{2: 1, 3: 0}` |
+| getRandom() | `3` (any of `[3, 2]`) | `[3, 2]` | `{2: 1, 3: 0}` |
+| remove(5) | `false` | `[3, 2]` | `{2: 1, 3: 0}` |
+
+Every call is O(1). `remove(1)` moved the last value `3` into the hole at index 0, so the array never has gaps and `getRandom` can pick a uniform index.
+
+**Solution:**
+
+```js
+class RandomizedSet {
+  constructor() {
+    this.arr = [];                             // values
+    this.pos = new Map();                      // value -> index in arr
+  }
+  insert(val) {
+    if (this.pos.has(val)) return false;
+    this.pos.set(val, this.arr.length);
+    this.arr.push(val);
+    return true;
+  }
+  remove(val) {
+    if (!this.pos.has(val)) return false;
+    const i = this.pos.get(val);
+    const last = this.arr[this.arr.length - 1];
+    this.arr[i] = last;                        // move the last value into the hole
+    this.pos.set(last, i);
+    this.arr.pop();
+    this.pos.delete(val);
+    return true;
+  }
+  getRandom() {
+    const i = Math.floor(Math.random() * this.arr.length);
+    return this.arr[i];
+  }
+}
+```
+```python
+import random
+
+
+class RandomizedSet:
+    def __init__(self):
+        self.arr = []                          # values
+        self.pos = {}                          # value -> index in arr
+
+    def insert(self, val):
+        if val in self.pos:
+            return False
+        self.pos[val] = len(self.arr)
+        self.arr.append(val)
+        return True
+
+    def remove(self, val):
+        if val not in self.pos:
+            return False
+        i = self.pos[val]
+        last = self.arr[-1]
+        self.arr[i] = last                     # move the last value into the hole
+        self.pos[last] = i
+        self.arr.pop()
+        del self.pos[val]
+        return True
+
+    def getRandom(self):
+        return random.choice(self.arr)
+```
+
+</details>
+
+<details id="lc-981">
+<summary><b>981. Time Based Key-Value Store</b> (Medium, Day 11)</summary>
+
+**[981. Time Based Key-Value Store](https://leetcode.com/problems/time-based-key-value-store/)** (Medium, Day 11). Calls: `set("foo", "bar", 1)`, `get("foo", 1)`, `get("foo", 3)`, `set("foo", "bar2", 4)`, `get("foo", 4)`, `get("foo", 5)`, `get("foo", 0)`.
+
+Scanning all of a key's history on every `get` is O(n). **Key idea:** timestamps for a key arrive in increasing order, so appending keeps each key's list sorted for free. A `get` is then a binary search for the last timestamp ≤ t.
+
+| call | timestamps for key | i = bisect_right | returns vals[i - 1] |
+|---|---|---|---|
+| set("foo", "bar", 1) | `[1]` | - | - |
+| get("foo", 1) | `[1]` | 1 | `"bar"` |
+| get("foo", 3) | `[1]` | 1 | `"bar"` |
+| set("foo", "bar2", 4) | `[1, 4]` | - | - |
+| get("foo", 4) | `[1, 4]` | 2 | `"bar2"` |
+| get("foo", 5) | `[1, 4]` | 2 | `"bar2"` |
+| get("foo", 0) | `[1, 4]` | 0 | `""` |
+
+`set` is O(1) and `get` is O(log n) per key. `bisect_right` finds the first timestamp AFTER t, so the one before it is the latest at or before t. `i == 0` means nothing that early: return `""`.
+
+**Solution:**
+
+```js
+class TimeMap {
+  constructor() {
+    this.times = new Map();                    // key -> timestamps (increasing)
+    this.vals = new Map();                     // key -> values, parallel to times
+  }
+  set(key, value, timestamp) {
+    if (!this.times.has(key)) {
+      this.times.set(key, []);
+      this.vals.set(key, []);
+    }
+    this.times.get(key).push(timestamp);
+    this.vals.get(key).push(value);
+  }
+  get(key, timestamp) {
+    if (!this.times.has(key)) return "";
+    const ts = this.times.get(key);
+    let lo = 0;                                // bisect_right: first time > timestamp
+    let hi = ts.length;
+    while (lo < hi) {
+      const mid = Math.floor((lo + hi) / 2);
+      if (ts[mid] <= timestamp) {
+        lo = mid + 1;
+      } else {
+        hi = mid;
+      }
+    }
+    if (lo === 0) return "";
+    return this.vals.get(key)[lo - 1];
+  }
+}
+```
+```python
+import bisect
+
+
+class TimeMap:
+    def __init__(self):
+        self.times = {}                        # key -> timestamps (increasing)
+        self.vals = {}                         # key -> values, parallel to times
+
+    def set(self, key, value, timestamp):
+        if key not in self.times:
+            self.times[key] = []
+            self.vals[key] = []
+        self.times[key].append(timestamp)
+        self.vals[key].append(value)
+
+    def get(self, key, timestamp):
+        if key not in self.times:
+            return ""
+        i = bisect.bisect_right(self.times[key], timestamp)   # first time > timestamp
+        if i == 0:
+            return ""
+        return self.vals[key][i - 1]
+```
+
+</details>
+<!-- solved:end -->
+
+## 18. Matrix simulation
+**Triggers:** "rotate", "spiral", "game of life", "gravity / falling blocks", "move pieces on a board". This is the classic CodeSignal **Q3**: not clever, just careful.
+
+**Worked example: [48. Rotate Image](https://leetcode.com/problems/rotate-image/)** (90° clockwise). Do it in two easy-to-check steps instead of one clever index formula:
+
+| start | 1. transpose (rows become columns) | 2. reverse each row |
+|---|---|---|
+| 1 2 3 | 1 4 7 | 7 4 1 |
+| 4 5 6 | 2 5 8 | 8 5 2 |
+| 7 8 9 | 3 6 9 | 9 6 3 |
+
+**Spiral order** (54) on the same start matrix: keep four walls `top, bottom, left, right`. Walk the top row, then move `top` down; walk the right column, then move `right` in; and so on: `1 2 3 → 6 9 → 8 7 → 4 → 5`. Check `top <= bottom` and `left <= right` before EACH of the four walks.
+
+**Same pattern, different costume:**
+- "Game of Life: update every cell at once" → compute from a copy, or encode old and new state in one cell ([289](#lc-289)).
+- "Is this 9×9 Sudoku board valid?" → one set per row, per column and per box (`(r // 3, c // 3)`) ([36](#lc-36)).
+- "Robot on a grid follows commands and avoids obstacles" → direction index + `DIRS` array + a set of obstacles ([874](#lc-874), Shopify's #1).
+
+**How:**
+- Write a helper `inBounds(r, c)`.
+- Use a **copy** when the update must use old values (Game of Life), or encode two states in one cell.
+- Rotate 90° clockwise = transpose, then reverse each row.
+- Walk through a 3×3 example by hand BEFORE coding. Off-by-one is the whole difficulty.
+
+<!-- solved:begin -->
+### Solved problems for this pattern
+Try each one before opening it. Inside: the input, the key idea, a step-by-step trace from running the code, and the solution.
+
+<details id="lc-54">
+<summary><b>54. Spiral Matrix</b> (Medium, Day 11)</summary>
+
+**[54. Spiral Matrix](https://leetcode.com/problems/spiral-matrix/)** (Medium, Day 11). `matrix = [[1, 2, 3, 4], [5, 6, 7, 8], [9, 10, 11, 12]]` (3 rows, 4 columns).
+
+There is no shortcut: every cell is visited once. The trap is off-by-one on non-square matrices. **Key idea:** keep four walls `top, bottom, left, right`. Walk along one wall, move that wall inward, and check the walls have not crossed before the next walk.
+
+| walk | cells taken | walls after the walk | check |
+|---|---|---|---|
+| top row → | `[1, 2, 3, 4]` | `top=1 bottom=2 left=0 right=3` | `top <= bottom` → continue |
+| right column ↓ | `[8, 12]` | `top=1 bottom=2 left=0 right=2` | `left <= right` → continue |
+| bottom row ← | `[11, 10, 9]` | `top=1 bottom=1 left=0 right=2` | `top <= bottom` → continue |
+| left column ↑ | `[5]` | `top=1 bottom=1 left=1 right=2` | `left <= right` → continue |
+| top row → | `[6, 7]` | `top=2 bottom=1 left=1 right=2` | `top <= bottom` → **stop** |
+
+Answer `[1, 2, 3, 4, 8, 12, 11, 10, 9, 5, 6, 7]`. O(m · n) time, O(1) extra space. The last check is the one that matters: without it the next bottom-row walk would add `7, 6` a second time.
+
+**Solution:**
+
+```js
+function spiralOrder(matrix) {
+  const res = [];
+  let top = 0;
+  let bottom = matrix.length - 1;
+  let left = 0;
+  let right = matrix[0].length - 1;
+  while (true) {
+    for (let c = left; c <= right; c++) {
+      res.push(matrix[top][c]);
+    }
+    top++;
+    if (top > bottom) break;
+    for (let r = top; r <= bottom; r++) {
+      res.push(matrix[r][right]);
+    }
+    right--;
+    if (left > right) break;
+    for (let c = right; c >= left; c--) {
+      res.push(matrix[bottom][c]);
+    }
+    bottom--;
+    if (top > bottom) break;
+    for (let r = bottom; r >= top; r--) {
+      res.push(matrix[r][left]);
+    }
+    left++;
+    if (left > right) break;
+  }
+  return res;
+}
+```
+```python
+def spiralOrder(matrix):
+    res = []
+    top = 0
+    bottom = len(matrix) - 1
+    left = 0
+    right = len(matrix[0]) - 1
+    while True:
+        for c in range(left, right + 1):
+            res.append(matrix[top][c])
+        top += 1
+        if top > bottom:
+            break
+        for r in range(top, bottom + 1):
+            res.append(matrix[r][right])
+        right -= 1
+        if left > right:
+            break
+        for c in range(right, left - 1, -1):
+            res.append(matrix[bottom][c])
+        bottom -= 1
+        if top > bottom:
+            break
+        for r in range(bottom, top - 1, -1):
+            res.append(matrix[r][left])
+        left += 1
+        if left > right:
+            break
+    return res
+```
+
+</details>
+
+<details id="lc-48">
+<summary><b>48. Rotate Image</b> (Medium, Day 11)</summary>
+
+**[48. Rotate Image](https://leetcode.com/problems/rotate-image/)** (Medium, Day 11). This is the worked example at the top of this section, so the step-by-step trace is up there. Full solution:
+
+```js
+function rotate(matrix) {
+  const n = matrix.length;
+  for (let r = 0; r < n; r++) {
+    for (let c = r + 1; c < n; c++) {          // transpose: swap across the main diagonal
+      const temp = matrix[r][c];
+      matrix[r][c] = matrix[c][r];
+      matrix[c][r] = temp;
+    }
+  }
+  for (const row of matrix) {
+    row.reverse();
+  }
+}
+```
+```python
+def rotate(matrix):
+    n = len(matrix)
+    for r in range(n):
+        for c in range(r + 1, n):              # transpose: swap across the main diagonal
+            temp = matrix[r][c]
+            matrix[r][c] = matrix[c][r]
+            matrix[c][r] = temp
+    for row in matrix:
+        row.reverse()
+```
+
+</details>
+
+<details id="lc-289">
+<summary><b>289. Game of Life</b> (Medium, Day 11, stretch)</summary>
+
+**[289. Game of Life](https://leetcode.com/problems/game-of-life/)** (Medium, Day 11, stretch). `board = [[0, 1, 0], [0, 0, 1], [1, 1, 1], [0, 0, 0]]` (4 rows, 3 columns), updated in place.
+
+Updating cells one by one is wrong: a cell already flipped would corrupt its neighbours' counts. A full copy fixes that with O(m · n) extra space. **Key idea:** store both states in one cell. Bit 0 is the old state (used for counting), bit 1 is the next state. After one pass, shift every cell right by 1.
+
+| cell | old | live neighbours (bit 0) | rule | cell after pass 1 |
+|---|---|---|---|---|
+| `(0, 0)` | 0 | 1 | stays dead | `0` (`00`) |
+| `(0, 1)` | 1 | 1 | live, under/overcrowded: dies | `1` (`01`) |
+| `(0, 2)` | 0 | 2 | stays dead | `0` (`00`) |
+| `(1, 0)` | 0 | 3 | dead, exactly 3: born | `2` (`10`) |
+| `(1, 1)` | 0 | 5 | stays dead | `0` (`00`) |
+| `(1, 2)` | 1 | 3 | live, 2 or 3 neighbours: survives | `3` (`11`) |
+| `(2, 0)` | 1 | 1 | live, under/overcrowded: dies | `1` (`01`) |
+| `(2, 1)` | 1 | 3 | live, 2 or 3 neighbours: survives | `3` (`11`) |
+| `(2, 2)` | 1 | 2 | live, 2 or 3 neighbours: survives | `3` (`11`) |
+| `(3, 0)` | 0 | 2 | stays dead | `0` (`00`) |
+| `(3, 1)` | 0 | 3 | dead, exactly 3: born | `2` (`10`) |
+| `(3, 2)` | 0 | 2 | stays dead | `0` (`00`) |
+
+After the shift pass the board is `[[0, 0, 0], [1, 0, 1], [0, 1, 1], [0, 1, 0]]`. O(m · n) time, O(1) extra space: bit 0 keeps the old state for neighbours still to be counted, bit 1 stores the new state.
+
+**Solution:**
+
+```js
+function gameOfLife(board) {
+  const R = board.length;
+  const C = board[0].length;
+  for (let r = 0; r < R; r++) {
+    for (let c = 0; c < C; c++) {
+      let live = 0;
+      for (let dr = -1; dr <= 1; dr++) {
+        for (let dc = -1; dc <= 1; dc++) {
+          if (dr === 0 && dc === 0) continue;                 // skip the cell itself
+          const nr = r + dr;
+          const nc = c + dc;
+          if (nr >= 0 && nr < R && nc >= 0 && nc < C) {
+            live += board[nr][nc] & 1;                        // & 1 reads the OLD state only
+          }
+        }
+      }
+      if (live === 3 || (live === 2 && (board[r][c] & 1) === 1)) {
+        board[r][c] |= 2;                                     // bit 1 = alive next round
+      }
+    }
+  }
+  for (let r = 0; r < R; r++) {
+    for (let c = 0; c < C; c++) {
+      board[r][c] >>= 1;
+    }
+  }
+}
+```
+```python
+def gameOfLife(board):
+    R = len(board)
+    C = len(board[0])
+    for r in range(R):
+        for c in range(C):
+            live = 0
+            for dr in range(-1, 2):
+                for dc in range(-1, 2):
+                    if dr == 0 and dc == 0:
+                        continue                               # skip the cell itself
+                    nr = r + dr
+                    nc = c + dc
+                    if nr >= 0 and nr < R and nc >= 0 and nc < C:
+                        live += board[nr][nc] & 1              # & 1 reads the OLD state only
+            if live == 3 or (live == 2 and (board[r][c] & 1) == 1):
+                board[r][c] |= 2                               # bit 1 = alive next round
+    for r in range(R):
+        for c in range(C):
+            board[r][c] >>= 1
+```
+
+</details>
+
+<details id="lc-68">
+<summary><b>68. Text Justification</b> (Hard, Day 11, stretch)</summary>
+
+**[68. Text Justification](https://leetcode.com/problems/text-justification/)** (Hard, Day 11, stretch). `words = ["Text", "is", "a", "justification", "test", "case"]`, `maxWidth = 14`.
+
+Nothing to optimise: the difficulty is getting every rule right. **Key idea:** pack words greedily while `letters + (words - 1)` fits. Then split the free spaces: `spaces // gaps` each, and give the remainder to the leftmost gaps. The last line, and any line with one word, is left-justified instead.
+
+| words packed | letters | spacing | line |
+|---|---|---|---|
+| `["Text", "is", "a"]` | 7 | 7 spaces over 2 gaps: 3 each, 1 extra on the left | `"Text    is   a"` |
+| `["justification"]` | 13 | one word: left-justify, pad right | `"justification "` |
+| `["test", "case"]` | 8 | last line: left-justify, pad right | `"test case     "` |
+
+Answer `["Text    is   a", "justification ", "test case     "]`. O(total characters) time. Pack greedily, then the only real work is splitting the spaces: `spaces // gaps` each, and the first `spaces % gaps` gaps get one extra.
+
+**Solution:**
+
+```js
+function fullJustify(words, maxWidth) {
+  const res = [];
+  let i = 0;
+  while (i < words.length) {
+    let j = i;
+    let width = 0;
+    while (j < words.length && width + words[j].length + (j - i) <= maxWidth) {  // (j - i) = one space per gap
+      width += words[j].length;
+      j++;
+    }
+    const gaps = j - i - 1;
+    let line;
+    if (j === words.length || gaps === 0) {       // last line or a single word: left-justify
+      line = words.slice(i, j).join(' ');
+      while (line.length < maxWidth) {
+        line += ' ';
+      }
+    } else {
+      const spaces = maxWidth - width;
+      const each = Math.floor(spaces / gaps);
+      const extra = spaces % gaps;
+      line = '';
+      for (let k = i; k < j - 1; k++) {
+        line += words[k];
+        let count = each;
+        if (k - i < extra) {                      // leftmost gaps take the extra spaces
+          count += 1;
+        }
+        for (let s = 0; s < count; s++) {
+          line += ' ';
+        }
+      }
+      line += words[j - 1];
+    }
+    res.push(line);
+    i = j;
+  }
+  return res;
+}
+```
+```python
+def fullJustify(words, maxWidth):
+    res = []
+    i = 0
+    while i < len(words):
+        j = i
+        width = 0
+        while j < len(words) and width + len(words[j]) + (j - i) <= maxWidth:  # (j - i) = one space per gap
+            width += len(words[j])
+            j += 1
+        gaps = j - i - 1
+        if j == len(words) or gaps == 0:                # last line or a single word: left-justify
+            line = " ".join(words[i:j])
+            while len(line) < maxWidth:
+                line += " "
+        else:
+            spaces = maxWidth - width
+            each = spaces // gaps
+            extra = spaces % gaps
+            line = ""
+            for k in range(i, j - 1):
+                line += words[k]
+                count = each
+                if k - i < extra:                       # leftmost gaps take the extra spaces
+                    count += 1
+                for _ in range(count):
+                    line += " "
+            line += words[j - 1]
+        res.append(line)
+        i = j
+    return res
+```
+
+</details>
+
+<details id="lc-874">
+<summary><b>874. Walking Robot Simulation</b> (Medium, extra practice)</summary>
+
+**[874. Walking Robot Simulation](https://leetcode.com/problems/walking-robot-simulation/)** (Medium, extra practice). `commands = [4, -1, 4, -2, 4]`, `obstacles = [[2, 4]]`. The robot starts at `(0, 0)` facing north; `-1` turns right, `-2` turns left, `k` walks `k` steps.
+
+Checking every obstacle on each step is O(steps · obstacles). **Key idea:** put obstacles in a set of `(x, y)` pairs for O(1) lookups, keep a direction index into `DIRS = [N, E, S, W]` (right turn is `+1`, left turn is `+3`, both mod 4), and walk one cell at a time so you stop right before an obstacle.
+
+| command | action | position | max x² + y² |
+|---|---|---|---|
+| 4 | move north 4 of 4 | `(0, 4)` | 16 |
+| -1 | turn right, now facing east | `(0, 4)` | 16 |
+| 4 | move east 1 of 4 (obstacle at `(2, 4)`) | `(1, 4)` | 17 |
+| -2 | turn left, now facing north | `(1, 4)` | 17 |
+| 4 | move north 4 of 4 | `(1, 8)` | 65 |
+
+Answer `65`. O(total steps) time, O(#obstacles) space for the obstacle set. The obstacle stops the robot one cell early; it does not end the command list.
+
+**Solution:**
+
+```js
+function robotSim(commands, obstacles) {
+  const blocked = new Set();
+  for (const ob of obstacles) {
+    blocked.add(`${ob[0]},${ob[1]}`);
+  }
+  const dirs = [[0, 1], [1, 0], [0, -1], [-1, 0]];    // N, E, S, W: clockwise order
+  let x = 0;
+  let y = 0;
+  let d = 0;
+  let best = 0;
+  for (const cmd of commands) {
+    if (cmd === -1) {
+      d = (d + 1) % 4;                                // turn right
+    } else if (cmd === -2) {
+      d = (d + 3) % 4;                                // turn left
+    } else {
+      const dx = dirs[d][0];
+      const dy = dirs[d][1];
+      for (let s = 0; s < cmd; s++) {
+        if (blocked.has(`${x + dx},${y + dy}`)) break;
+        x += dx;
+        y += dy;
+      }
+      best = Math.max(best, x * x + y * y);
+    }
+  }
+  return best;
+}
+```
+```python
+def robotSim(commands, obstacles):
+    blocked = set()
+    for ob in obstacles:
+        blocked.add((ob[0], ob[1]))
+    dirs = [[0, 1], [1, 0], [0, -1], [-1, 0]]          # N, E, S, W: clockwise order
+    x = 0
+    y = 0
+    d = 0
+    best = 0
+    for cmd in commands:
+        if cmd == -1:
+            d = (d + 1) % 4                             # turn right
+        elif cmd == -2:
+            d = (d + 3) % 4                             # turn left
+        else:
+            dx = dirs[d][0]
+            dy = dirs[d][1]
+            for _ in range(cmd):
+                if (x + dx, y + dy) in blocked:
+                    break
+                x += dx
+                y += dy
+            best = max(best, x * x + y * y)
+    return best
+```
+
+</details>
+<!-- solved:end -->
+
+## 19. Dynamic programming (1-D first)
+**Triggers:** "number of ways", "minimum/maximum cost to reach", "can you reach/form", choices at each step where greedy fails.
+
+**Worked example: [322. Coin Change](https://leetcode.com/problems/coin-change/)**. `coins = [1, 3, 4]`, `amount = 6`.
+
+**Why not greedy?** Greedy grabs the biggest coin first: 4 + 1 + 1 = **3 coins**. The real answer is 3 + 3 = **2 coins**. When greedy can be fooled, reach for DP. **State:** `dp[a]` = fewest coins that make amount `a`. **Transition:** try each coin as the LAST coin: `dp[a] = min(dp[a - c] + 1)`. **Base:** `dp[0] = 0`.
+
+| a | options (last coin c → dp[a-c] + 1) | dp[a] | best choice |
+|---|---|---|---|
+| 0 | - | 0 | base case |
+| 1 | coin 1: dp[0]+1 = 1 | 1 | last coin 1 |
+| 2 | coin 1: dp[1]+1 = 2 | 2 | last coin 1 |
+| 3 | coin 1: dp[2]+1 = 3; coin 3: dp[0]+1 = 1 | 1 | last coin 3 |
+| 4 | coin 1: dp[3]+1 = 2; coin 3: dp[1]+1 = 2; coin 4: dp[0]+1 = 1 | 1 | last coin 4 |
+| 5 | coin 1: dp[4]+1 = 2; coin 3: dp[2]+1 = 3; coin 4: dp[1]+1 = 2 | 2 | last coin 1 |
+| 6 | coin 1: dp[5]+1 = 3; coin 3: dp[3]+1 = 2; coin 4: dp[2]+1 = 3 | 2 | last coin 3 |
+
+Answer `2`. Each cell only looks at smaller cells, so filling left to right works.
+
+**Same pattern, different costume** (say the pattern before reading further):
+- "Ways to climb n stairs taking 1 or 2 steps" → `dp[i] = dp[i-1] + dp[i-2]` ([70](#lc-70)).
+- "Rob houses, never two neighbours" → `dp[i] = max(dp[i-1], dp[i-2] + nums[i])` ([198](#lc-198)).
+- "Can the string be split into dictionary words?" → `dp[i]` = some word ends at i and `dp[start]` is true ([139](#lc-139)).
+- "Largest-sum subarray" → Kadane: `cur = max(x, cur + x)` is a 1-D DP with one variable ([53](#lc-53)).
+
+**Template:**
+**The recipe (say it out loud in interviews):**
+1. **State:** `dp[i]` = the answer for the first i items / ending at i.
+2. **Transition:** how `dp[i]` comes from smaller states (`dp[i] = dp[i-1] + dp[i-2]`).
+3. **Base case(s).**
+4. **Order:** fill from small to large. Answer at `dp[n]`.
+```js
+// Coin change: fewest coins to make amount
+const dp = new Array(amount + 1).fill(Infinity);   // dp[a] = fewest coins for amount a
+dp[0] = 0;                                         // base case: 0 coins make 0
+for (let a = 1; a <= amount; a++) {
+  for (const c of coins) {
+    if (c <= a) {
+      dp[a] = Math.min(dp[a], dp[a - c] + 1);      // use coin c last
+    }
+  }
+}
+if (dp[amount] === Infinity) {
+  return -1;
+}
+return dp[amount];
+```
+```python
+dp = [inf] * (amount + 1)                    # dp[a] = fewest coins for amount a
+dp[0] = 0                                    # base case: 0 coins make 0
+for a in range(1, amount + 1):
+    for c in coins:
+        if c <= a:
+            dp[a] = min(dp[a], dp[a - c] + 1)   # use coin c last
+if dp[amount] == inf:
+    return -1
+return dp[amount]
+
+# Memoized recursion (top-down) is also a valid DP in interviews:
+memo = {}
+def best(i):
+    if i in memo:
+        return memo[i]
+    result = ...                             # compute from smaller calls: best(i - 1), best(i - 2)...
+    memo[i] = result
+    return result
+```
+If you can't see the table: write the brute-force recursion, then add a `memo` Map. That is a valid DP and fully acceptable in interviews.
+
+<!-- solved:begin -->
+### Solved problems for this pattern
+Try each one before opening it. Inside: the input, the key idea, a step-by-step trace from running the code, and the solution.
+
+<details id="lc-70">
+<summary><b>70. Climbing Stairs</b> (Easy, Day 12)</summary>
+
+**[70. Climbing Stairs](https://leetcode.com/problems/climbing-stairs/)** (Easy, Day 12). `n = 5` (each move climbs 1 or 2 steps).
+
+Listing every sequence of moves is exponential. **Key idea:** the last move onto step `i` was either a 1-step (from `i - 1`) or a 2-step (from `i - 2`), so `ways(i) = ways(i - 1) + ways(i - 2)` with `ways(0) = ways(1) = 1`.
+
+| step i | ways(i-1): last move 1 | ways(i-2): last move 2 | ways(i) |
+|---|---|---|---|
+| 0 | - | - | 1 (base: already there) |
+| 1 | - | - | 1 (base: one 1-step) |
+| 2 | 1 | 1 | 1 + 1 = 2 |
+| 3 | 2 | 1 | 2 + 1 = 3 |
+| 4 | 3 | 2 | 3 + 2 = 5 |
+| 5 | 5 | 3 | 5 + 3 = 8 |
+
+Answer `8`. O(n) time, O(1) space: only the last two values are ever needed, so two variables replace the table. It is the Fibonacci sequence.
+
+**Solution:**
+
+```js
+function climbStairs(n) {
+  let a = 1;                       // ways to reach step i - 2 and step i - 1, starting at steps 0 and 1
+  let b = 1;
+  for (let i = 0; i < n - 1; i++) {
+    const temp = a + b;
+    a = b;
+    b = temp;
+  }
+  return b;
+}
+```
+```python
+def climbStairs(n):
+    a = 1                          # ways to reach step i - 2 and step i - 1, starting at steps 0 and 1
+    b = 1
+    for _ in range(n - 1):
+        temp = a + b
+        a = b
+        b = temp
+    return b
+```
+
+</details>
+
+<details id="lc-198">
+<summary><b>198. House Robber</b> (Medium, Day 12)</summary>
+
+**[198. House Robber](https://leetcode.com/problems/house-robber/)** (Medium, Day 12). `nums = [2, 7, 9, 3, 1]`.
+
+Trying every set of non-adjacent houses is O(2ⁿ). Greedy (take the biggest house) fails because it blocks its neighbours. **Key idea:** at house `i` either skip it (`dp[i-1]`) or rob it and add the best up to two houses back (`dp[i-2] + nums[i]`). Keep the larger.
+
+| i | nums[i] | skip: dp[i-1] | rob: dp[i-2] + nums[i] | dp[i] | best choice |
+|---|---|---|---|---|---|
+| 0 | 2 | 0 | 0 + 2 = 2 | 2 | rob |
+| 1 | 7 | 2 | 0 + 7 = 7 | 7 | rob |
+| 2 | 9 | 7 | 2 + 9 = 11 | 11 | rob |
+| 3 | 3 | 11 | 7 + 3 = 10 | 11 | skip |
+| 4 | 1 | 11 | 11 + 1 = 12 | 12 | rob |
+
+Answer `12` (rob houses 0, 2 and 4: `2 + 9 + 1`). O(n) time, O(1) space: two variables hold `dp[i-2]` and `dp[i-1]`.
+
+**Solution:**
+
+```js
+function rob(nums) {
+  let prev2 = 0;                     // best total up to house i - 2 and i - 1
+  let prev1 = 0;
+  for (const x of nums) {
+    const best = Math.max(prev1, prev2 + x);   // skip x, or rob x
+    prev2 = prev1;
+    prev1 = best;
+  }
+  return prev1;
+}
+```
+```python
+def rob(nums):
+    prev2 = 0                          # best total up to house i - 2 and i - 1
+    prev1 = 0
+    for x in nums:
+        best = max(prev1, prev2 + x)   # skip x, or rob x
+        prev2 = prev1
+        prev1 = best
+    return prev1
+```
+
+</details>
+
+<details id="lc-322">
+<summary><b>322. Coin Change</b> (Medium, Day 12)</summary>
+
+**[322. Coin Change](https://leetcode.com/problems/coin-change/)** (Medium, Day 12). This is the worked example at the top of this section, so the step-by-step trace is up there. Full solution:
+
+```js
+function coinChange(coins, amount) {
+  const dp = new Array(amount + 1).fill(Infinity);   // dp[a] = fewest coins that make amount a
+  dp[0] = 0;
+  for (let a = 1; a <= amount; a++) {
+    for (const c of coins) {
+      if (c <= a) {
+        dp[a] = Math.min(dp[a], dp[a - c] + 1);       // c is the last coin
+      }
+    }
+  }
+  if (dp[amount] === Infinity) return -1;
+  return dp[amount];
+}
+```
+```python
+def coinChange(coins, amount):
+    dp = [inf] * (amount + 1)          # dp[a] = fewest coins that make amount a
+    dp[0] = 0
+    for a in range(1, amount + 1):
+        for c in coins:
+            if c <= a:
+                dp[a] = min(dp[a], dp[a - c] + 1)   # c is the last coin
+    if dp[amount] == inf:
+        return -1
+    return dp[amount]
+```
+
+</details>
+
+<details id="lc-139">
+<summary><b>139. Word Break</b> (Medium, Day 12)</summary>
+
+**[139. Word Break](https://leetcode.com/problems/word-break/)** (Medium, Day 12). `s = "catsandog"`, `wordDict = ["cats", "dog", "sand", "and", "cat"]`.
+
+Trying every way to cut the string is O(2ⁿ). **Key idea:** `dp[i]` is true when the prefix `s[:i]` can be split into words. It is true if some earlier `dp[j]` is true and `s[j:i]` is a word. Only `j` within the longest word length of `i` can work.
+
+| i | prefix s[:i] | split found | dp[i] |
+|---|---|---|---|
+| 0 | `""` | base: empty prefix | `True` |
+| 1 | `"c"` | no word ends here with a reachable start | `False` |
+| 2 | `"ca"` | no word ends here with a reachable start | `False` |
+| 3 | `"cat"` | dp[0] is true and `"cat"` is a word | `True` |
+| 4 | `"cats"` | dp[0] is true and `"cats"` is a word | `True` |
+| 5 | `"catsa"` | no word ends here with a reachable start | `False` |
+| 6 | `"catsan"` | no word ends here with a reachable start | `False` |
+| 7 | `"catsand"` | dp[3] is true and `"sand"` is a word | `True` |
+| 8 | `"catsando"` | no word ends here with a reachable start | `False` |
+| 9 | `"catsandog"` | no word ends here with a reachable start | `False` |
+
+Answer `False`. Both `cat|sand` and `cats|and` reach `i = 7`, but `og` is not a word, so nothing reaches the end. O(n · L²) time for words up to length L (L slice checks per position), O(n) space.
+
+**Solution:**
+
+```js
+function wordBreak(s, wordDict) {
+  const words = new Set(wordDict);
+  let longest = 0;
+  for (const w of wordDict) {
+    longest = Math.max(longest, w.length);
+  }
+  const dp = new Array(s.length + 1).fill(false);   // dp[i]: s.slice(0, i) splits into words
+  dp[0] = true;
+  for (let i = 1; i <= s.length; i++) {
+    for (let j = Math.max(0, i - longest); j < i; j++) {
+      if (dp[j] && words.has(s.slice(j, i))) {     // a word ends at i and starts at a reachable j
+        dp[i] = true;
+        break;
+      }
+    }
+  }
+  return dp[s.length];
+}
+```
+```python
+def wordBreak(s, wordDict):
+    words = set(wordDict)
+    longest = 0
+    for w in wordDict:
+        longest = max(longest, len(w))
+    dp = [False] * (len(s) + 1)        # dp[i]: s[:i] splits into words
+    dp[0] = True
+    for i in range(1, len(s) + 1):
+        for j in range(max(0, i - longest), i):
+            if dp[j] and s[j:i] in words:   # a word ends at i and starts at a reachable j
+                dp[i] = True
+                break
+    return dp[len(s)]
+```
+
+</details>
+
+<details id="lc-53">
+<summary><b>53. Maximum Subarray</b> (Medium, Day 12)</summary>
+
+**[53. Maximum Subarray](https://leetcode.com/problems/maximum-subarray/)** (Medium, Day 12). `nums = [-2, 1, -3, 4, -1, 2, 1, -5, 4]`.
+
+Summing every subarray is O(n²). **Key idea (Kadane):** `cur` is the best sum of a subarray that ends at the current element. Either extend the previous run (`cur + x`) or start fresh at `x`, whichever is bigger. The answer is the largest `cur` seen.
+
+| i | x | extend: cur + x | choice | cur (best ending here) | best |
+|---|---|---|---|---|---|
+| 0 | -2 | - | start | -2 | -2 |
+| 1 | 1 | -2 + 1 = -1 | start fresh | 1 | 1 |
+| 2 | -3 | 1 + (-3) = -2 | extend | -2 | 1 |
+| 3 | 4 | -2 + 4 = 2 | start fresh | 4 | 4 |
+| 4 | -1 | 4 + (-1) = 3 | extend | 3 | 4 |
+| 5 | 2 | 3 + 2 = 5 | extend | 5 | 5 |
+| 6 | 1 | 5 + 1 = 6 | extend | 6 | 6 |
+| 7 | -5 | 6 + (-5) = 1 | extend | 1 | 6 |
+| 8 | 4 | 1 + 4 = 5 | extend | 5 | 6 |
+
+Answer `6` (subarray `[4, -1, 2, 1]`). O(n) time, O(1) space. A negative running sum only hurts what comes next, so drop it and start fresh.
+
+**Solution:**
+
+```js
+function maxSubArray(nums) {
+  let best = nums[0];
+  let cur = nums[0];
+  for (let i = 1; i < nums.length; i++) {
+    const x = nums[i];
+    cur = Math.max(x, cur + x);      // start fresh at x, or extend the run ending before x
+    best = Math.max(best, cur);
+  }
+  return best;
+}
+```
+```python
+def maxSubArray(nums):
+    best = nums[0]
+    cur = nums[0]
+    for i in range(1, len(nums)):
+        x = nums[i]
+        cur = max(x, cur + x)          # start fresh at x, or extend the run ending before x
+        best = max(best, cur)
+    return best
+```
+
+</details>
+
+<details id="lc-300">
+<summary><b>300. Longest Increasing Subsequence</b> (Medium, Day 12, stretch)</summary>
+
+**[300. Longest Increasing Subsequence](https://leetcode.com/problems/longest-increasing-subsequence/)** (Medium, Day 12, stretch). `nums = [10, 9, 2, 5, 3, 7, 101, 18]`.
+
+Checking every subsequence is O(2ⁿ). **Key idea:** `dp[i]` = length of the longest increasing subsequence that ENDS at `i`. It is `1 + max(dp[j])` over earlier `j` with `nums[j] < nums[i]`. The answer is `max(dp)`, not `dp[-1]`.
+
+| i | nums[i] | smaller earlier value → dp[j] + 1 | dp[i] |
+|---|---|---|---|
+| 0 | 10 | none: starts alone | 1 |
+| 1 | 9 | none: starts alone | 1 |
+| 2 | 2 | none: starts alone | 1 |
+| 3 | 5 | `2`→2 | 2 |
+| 4 | 3 | `2`→2 | 2 |
+| 5 | 7 | `2`→2, `5`→3, `3`→3 | 3 |
+| 6 | 101 | `10`→2, `9`→2, `2`→2, `5`→3, `3`→3, `7`→4 | 4 |
+| 7 | 18 | `10`→2, `9`→2, `2`→2, `5`→3, `3`→3, `7`→4 | 4 |
+
+Answer `4` (for example `2, 3, 7, 18`). O(n²) time, O(n) space. Faster: keep `tails[k]` = smallest tail of any increasing run of length `k + 1` and place each number with binary search, O(n log n).
+
+**Solution:**
+
+```js
+function lengthOfLIS(nums) {
+  const dp = new Array(nums.length).fill(1);   // dp[i] = longest increasing subsequence ending at i
+  for (let i = 0; i < nums.length; i++) {
+    for (let j = 0; j < i; j++) {
+      if (nums[j] < nums[i]) {                 // nums[i] can extend the run ending at j
+        dp[i] = Math.max(dp[i], dp[j] + 1);
+      }
+    }
+  }
+  let best = 0;
+  for (const length of dp) {                   // the answer can end anywhere, not just at the last index
+    best = Math.max(best, length);
+  }
+  return best;
+}
+```
+```python
+def lengthOfLIS(nums):
+    dp = [1] * len(nums)               # dp[i] = longest increasing subsequence ending at i
+    for i in range(len(nums)):
+        for j in range(i):
+            if nums[j] < nums[i]:      # nums[i] can extend the run ending at j
+                dp[i] = max(dp[i], dp[j] + 1)
+    best = 0
+    for length in dp:                  # the answer can end anywhere, not just at the last index
+        best = max(best, length)
+    return best
+```
+
+</details>
+
+<details id="lc-62">
+<summary><b>62. Unique Paths</b> (Medium, Day 12, stretch)</summary>
+
+**[62. Unique Paths](https://leetcode.com/problems/unique-paths/)** (Medium, Day 12, stretch). `m = 3`, `n = 4`: a 3-row, 4-column grid, moving only right or down from the top-left to the bottom-right corner.
+
+Enumerating every path is exponential. **Key idea:** a cell is entered from above or from the left, so `paths(r, c) = paths(r - 1, c) + paths(r, c - 1)`. The first row and column have exactly one path. One row of the table is enough.
+
+| cell | from above (old dp[c]) | from left (dp[c-1]) | paths | dp row |
+|---|---|---|---|---|
+| row 0 | - | - | 1 each (only moves right) | `[1, 1, 1, 1]` |
+| `(1, 1)` | 1 | 1 | 2 | `[1, 2, 1, 1]` |
+| `(1, 2)` | 1 | 2 | 3 | `[1, 2, 3, 1]` |
+| `(1, 3)` | 1 | 3 | 4 | `[1, 2, 3, 4]` |
+| `(2, 1)` | 2 | 1 | 3 | `[1, 3, 3, 4]` |
+| `(2, 2)` | 3 | 3 | 6 | `[1, 3, 6, 4]` |
+| `(2, 3)` | 4 | 6 | 10 | `[1, 3, 6, 10]` |
+
+Answer `10`. O(m · n) time, O(n) space: one row is enough, because `dp[c]` still holds the value from the row above until it is overwritten. Column 0 is always `1`.
+
+**Solution:**
+
+```js
+function uniquePaths(m, n) {
+  const dp = new Array(n).fill(1);   // row 0: one path to each cell (only moves right)
+  for (let r = 1; r < m; r++) {
+    for (let c = 1; c < n; c++) {
+      dp[c] += dp[c - 1];            // old dp[c] = from above, dp[c - 1] = from the left
+    }
+  }
+  return dp[n - 1];
+}
+```
+```python
+def uniquePaths(m, n):
+    dp = [1] * n                       # row 0: one path to each cell (only moves right)
+    for _ in range(1, m):
+        for c in range(1, n):
+            dp[c] += dp[c - 1]         # old dp[c] = from above, dp[c - 1] = from the left
+    return dp[n - 1]
+```
+
+</details>
+<!-- solved:end -->
+
+## 20. Backtracking
+**Triggers:** "all combinations / subsets / permutations", "generate all", n ≤ ~20.
+
+**Worked example: [78. Subsets](https://leetcode.com/problems/subsets/)**. `nums = [1, 2, 3]`.
+
+**Key idea:** build answers one choice at a time: choose, explore, un-choose. Every node of the recursion is a subset. `start` stops you reusing earlier numbers, so `[2, 1]` is never produced as a duplicate of `[1, 2]`. Here is the order subsets are recorded, with the recursion tree:
+
+```
+[]
+├─ [1]
+│  ├─ [1, 2]
+│  │  └─ [1, 2, 3]
+│  └─ [1, 3]
+├─ [2]
+│  └─ [2, 3]
+└─ [3]
+```
+
+
+Answer (in that order): `[[], [1], [1, 2], [1, 2, 3], [1, 3], [2], [2, 3], [3]]`. 2ⁿ subsets, so this is only fine for n ≤ ~20 (check the constraints).
+
+**Same pattern, different costume** (say the pattern before reading further):
+- "All permutations" → no `start`; use a `used[]` array instead ([46](#lc-46)).
+- "Combinations of candidates that sum to target, reuse allowed" → recurse with `i` instead of `i + 1` ([39](#lc-39)).
+- "Letter combinations of a phone number" → one level of recursion per digit ([17](#lc-17)).
+- "Does the word exist in the grid?" → DFS with backtracking: mark the cell, recurse, unmark ([79](#lc-79)).
+
+**Template:**
+```js
+const res = [];
+const path = [];
+function bt(start) {
+  res.push(path.slice());               // COPY the path (classic bug: pushing the same array)
+  for (let i = start; i < nums.length; i++) {
+    path.push(nums[i]);                 // choose
+    bt(i + 1);                          // explore
+    path.pop();                         // un-choose
+  }
+}
+bt(0);
+```
+```python
+res = []
+path = []
+def bt(start):
+    res.append(path.copy())                  # COPY the path (classic bug: appending the same list)
+    for i in range(start, len(nums)):
+        path.append(nums[i])                 # choose
+        bt(i + 1)                            # explore
+        path.pop()                           # un-choose
+bt(0)
+```
+
+<!-- solved:begin -->
+### Solved problems for this pattern
+Try each one before opening it. Inside: the input, the key idea, a step-by-step trace from running the code, and the solution.
+
+<details id="lc-79">
+<summary><b>79. Word Search</b> (Medium, Day 9, stretch)</summary>
+
+**[79. Word Search](https://leetcode.com/problems/word-search/)** (Medium, Day 9, stretch). `word = "ABCB"` on this board (directions tried in the order down, up, right, left):
+```
+A B C E
+S F C S
+A D E E
+```
+
+Each start cell could branch four ways per letter, and a cell may not be used twice in one path. **Key idea:** DFS from every cell with backtracking: if the cell matches `word[i]`, mark it `#` so the path cannot reuse it, try the four neighbours for `word[i + 1]`, then restore the letter.
+
+| cell | need | cell holds | then |
+|---|---|---|---|
+| `(0, 0)` | `A` (i=0) | match, mark `#` | try 4 neighbours |
+| `(1, 0)` | `B` (i=1) | `S` mismatch | back up |
+| `(0, 1)` | `B` (i=1) | match, mark `#` | try 4 neighbours |
+| `(1, 1)` | `C` (i=2) | `F` mismatch | back up |
+| `(0, 2)` | `C` (i=2) | match, mark `#` | try 4 neighbours |
+| `(1, 2)` | `B` (i=3) | `C` mismatch | back up |
+| `(0, 3)` | `B` (i=3) | `E` mismatch | back up |
+| `(0, 1)` | `B` (i=3) | already in path | back up |
+| `(0, 2)` | `C` (i=2) | no neighbour continues | restore `C`, back up |
+| `(0, 0)` | `C` (i=2) | already in path | back up |
+| `(0, 1)` | `B` (i=1) | no neighbour continues | restore `B`, back up |
+| `(0, 0)` | `A` (i=0) | no neighbour continues | restore `A`, back up |
+| `(2, 0)` | `A` (i=0) | match, mark `#` | try 4 neighbours |
+| `(1, 0)` | `B` (i=1) | `S` mismatch | back up |
+| `(2, 1)` | `B` (i=1) | `D` mismatch | back up |
+| `(2, 0)` | `A` (i=0) | no neighbour continues | restore `A`, back up |
+
+Answer `False`. Without the `#` mark, `(0, 2)` would step back onto the `B` it came from and wrongly return `True`. O(R · C · 3^L) time for a word of length L (each step has at most 3 new directions), O(L) recursion depth.
+
+**Solution:**
+
+```js
+function exist(board, word) {
+  const R = board.length;
+  const C = board[0].length;
+  const dirs = [[1, 0], [-1, 0], [0, 1], [0, -1]];   // down, up, right, left
+  function dfs(r, c, i) {
+    if (i === word.length) return true;
+    if (r < 0 || c < 0 || r >= R || c >= C) return false;   // off the board
+    if (board[r][c] !== word[i]) return false;             // wrong letter, or already in the path ("#")
+    board[r][c] = '#';                   // mark: in the current path
+    let found = false;
+    for (const d of dirs) {
+      if (dfs(r + d[0], c + d[1], i + 1)) {
+        found = true;
+        break;
+      }
+    }
+    board[r][c] = word[i];               // un-mark
+    return found;
+  }
+  for (let r = 0; r < R; r++) {
+    for (let c = 0; c < C; c++) {
+      if (dfs(r, c, 0)) return true;
+    }
+  }
+  return false;
+}
+```
+```python
+def exist(board, word):
+    R = len(board)
+    C = len(board[0])
+    dirs = [[1, 0], [-1, 0], [0, 1], [0, -1]]   # down, up, right, left
+
+    def dfs(r, c, i):
+        if i == len(word):
+            return True
+        if r < 0 or c < 0 or r >= R or c >= C:
+            return False                   # off the board
+        if board[r][c] != word[i]:
+            return False                   # wrong letter, or already in the path ("#")
+        board[r][c] = "#"                  # mark: in the current path
+        found = False
+        for d in dirs:
+            if dfs(r + d[0], c + d[1], i + 1):
+                found = True
+                break
+        board[r][c] = word[i]              # un-mark
+        return found
+
+    for r in range(R):
+        for c in range(C):
+            if dfs(r, c, 0):
+                return True
+    return False
+```
+
+</details>
+
+<details id="lc-78">
+<summary><b>78. Subsets</b> (Medium, Day 12)</summary>
+
+**[78. Subsets](https://leetcode.com/problems/subsets/)** (Medium, Day 12). This is the worked example at the top of this section, so the step-by-step trace is up there. Full solution:
+
+```js
+function subsets(nums) {
+  const res = [];
+  const path = [];
+  function bt(start) {
+    res.push(path.slice());              // every node of the recursion is a subset: COPY it
+    for (let i = start; i < nums.length; i++) {
+      path.push(nums[i]);                // choose
+      bt(i + 1);                         // explore (only later numbers, so no duplicates)
+      path.pop();                        // un-choose
+    }
+  }
+  bt(0);
+  return res;
+}
+```
+```python
+def subsets(nums):
+    res = []
+    path = []
+
+    def bt(start):
+        res.append(path[:])                # every node of the recursion is a subset: COPY it
+        for i in range(start, len(nums)):
+            path.append(nums[i])           # choose
+            bt(i + 1)                      # explore (only later numbers, so no duplicates)
+            path.pop()                     # un-choose
+
+    bt(0)
+    return res
+```
+
+</details>
+
+<details id="lc-17">
+<summary><b>17. Letter Combinations of a Phone Number</b> (Medium, Day 12)</summary>
+
+**[17. Letter Combinations of a Phone Number](https://leetcode.com/problems/letter-combinations-of-a-phone-number/)** (Medium, Day 12). `digits = "23"` (`2` → `"abc"`, `3` → `"def"`).
+
+The number of loops depends on the input length, so plain nested loops do not work. **Key idea:** one recursion level per digit. At level `i`, try each letter of `digits[i]`, recurse, then remove it. When the path has one letter per digit, record it. Empty input returns `[]`, not `[""]`.
+
+| digit (letters) | choose | path | then |
+|---|---|---|---|
+| `2` (`"abc"`) | `"a"` | `"a"` | go to next digit |
+| `3` (`"def"`) | `"d"` | `"ad"` | record `"ad"` |
+| `3` (`"def"`) | `"e"` | `"ae"` | record `"ae"` |
+| `3` (`"def"`) | `"f"` | `"af"` | record `"af"` |
+| `2` (`"abc"`) | `"b"` | `"b"` | go to next digit |
+| `3` (`"def"`) | `"d"` | `"bd"` | record `"bd"` |
+| `3` (`"def"`) | `"e"` | `"be"` | record `"be"` |
+| `3` (`"def"`) | `"f"` | `"bf"` | record `"bf"` |
+| `2` (`"abc"`) | `"c"` | `"c"` | go to next digit |
+| `3` (`"def"`) | `"d"` | `"cd"` | record `"cd"` |
+| `3` (`"def"`) | `"e"` | `"ce"` | record `"ce"` |
+| `3` (`"def"`) | `"f"` | `"cf"` | record `"cf"` |
+
+Answer `["ad", "ae", "af", "bd", "be", "bf", "cd", "ce", "cf"]`. O(4ⁿ · n) time for n digits (at most 4 letters per digit, n to build each string), O(n) recursion depth. One recursion level per digit.
+
+**Solution:**
+
+```js
+function letterCombinations(digits) {
+  if (digits.length === 0) return [];
+  const phone = { '2': 'abc', '3': 'def', '4': 'ghi', '5': 'jkl',
+                  '6': 'mno', '7': 'pqrs', '8': 'tuv', '9': 'wxyz' };
+  const res = [];
+  const path = [];
+  function bt(i) {
+    if (i === digits.length) {
+      res.push(path.join(''));
+      return;
+    }
+    for (const ch of phone[digits[i]]) {
+      path.push(ch);                     // choose
+      bt(i + 1);                         // explore the next digit
+      path.pop();                        // un-choose
+    }
+  }
+  bt(0);
+  return res;
+}
+```
+```python
+def letterCombinations(digits):
+    if len(digits) == 0:
+        return []
+    phone = {"2": "abc", "3": "def", "4": "ghi", "5": "jkl",
+             "6": "mno", "7": "pqrs", "8": "tuv", "9": "wxyz"}
+    res = []
+    path = []
+
+    def bt(i):
+        if i == len(digits):
+            res.append("".join(path))
+            return
+        for ch in phone[digits[i]]:
+            path.append(ch)                # choose
+            bt(i + 1)                      # explore the next digit
+            path.pop()                     # un-choose
+
+    bt(0)
+    return res
+```
+
+</details>
+
+<details id="lc-46">
+<summary><b>46. Permutations</b> (Medium, Day 12, stretch)</summary>
+
+**[46. Permutations](https://leetcode.com/problems/permutations/)** (Medium, Day 12, stretch). `nums = [1, 2, 3]`.
+
+All n! orderings must be produced, so the goal is just to generate each exactly once. **Key idea:** unlike subsets, order matters, so every position may take any unused number. Keep a `used[]` array instead of a `start` index; record when the path holds all n numbers.
+
+| depth | choose | path | recorded |
+|---|---|---|---|
+| 1 | 1 | `[1]` | - |
+| 2 | 2 | `[1, 2]` | - |
+| 3 | 3 | `[1, 2, 3]` | record `[1, 2, 3]` |
+| 2 | 3 | `[1, 3]` | - |
+| 3 | 2 | `[1, 3, 2]` | record `[1, 3, 2]` |
+| 1 | 2 | `[2]` | - |
+| 2 | 1 | `[2, 1]` | - |
+| 3 | 3 | `[2, 1, 3]` | record `[2, 1, 3]` |
+| 2 | 3 | `[2, 3]` | - |
+| 3 | 1 | `[2, 3, 1]` | record `[2, 3, 1]` |
+| 1 | 3 | `[3]` | - |
+| 2 | 1 | `[3, 1]` | - |
+| 3 | 2 | `[3, 1, 2]` | record `[3, 1, 2]` |
+| 2 | 2 | `[3, 2]` | - |
+| 3 | 1 | `[3, 2, 1]` | record `[3, 2, 1]` |
+
+Answer `[[1, 2, 3], [1, 3, 2], [2, 1, 3], [2, 3, 1], [3, 1, 2], [3, 2, 1]]`. n! permutations, each copied in O(n), so O(n · n!) time. `used[i]` skips numbers already in the path; there is no `start` index because order matters.
+
+**Solution:**
+
+```js
+function permute(nums) {
+  const res = [];
+  const path = [];
+  const used = new Array(nums.length).fill(false);
+  function bt() {
+    if (path.length === nums.length) {
+      res.push(path.slice());                  // COPY the full path
+      return;
+    }
+    for (let i = 0; i < nums.length; i++) {
+      if (used[i]) continue;
+      used[i] = true;                          // choose
+      path.push(nums[i]);
+      bt();                                    // explore
+      path.pop();                              // un-choose
+      used[i] = false;
+    }
+  }
+  bt();
+  return res;
+}
+```
+```python
+def permute(nums):
+    res = []
+    path = []
+    used = [False] * len(nums)
+
+    def bt():
+        if len(path) == len(nums):
+            res.append(path[:])            # COPY the full path
+            return
+        for i in range(len(nums)):
+            if used[i]:
+                continue
+            used[i] = True                     # choose
+            path.append(nums[i])
+            bt()                               # explore
+            path.pop()                         # un-choose
+            used[i] = False
+
+    bt()
+    return res
+```
+
+</details>
+
+<details id="lc-39">
+<summary><b>39. Combination Sum</b> (Medium, extra practice)</summary>
+
+**[39. Combination Sum](https://leetcode.com/problems/combination-sum/)** (Medium, extra practice). `candidates = [2, 3, 6, 7]`, `target = 7` (each candidate may be used any number of times).
+
+Trying all multisets blindly never ends without a bound. **Key idea:** backtrack on the remaining amount. Recurse with the same index `i` (reuse allowed) so combinations come out in non-decreasing order with no duplicates. Sort first: once a candidate is bigger than what remains, every later one is too, so `break`.
+
+| path | remaining | try | result |
+|---|---|---|---|
+| `[]` | 7 | 2 | choose, remaining `5` |
+| `[2]` | 5 | 2 | choose, remaining `3` |
+| `[2, 2]` | 3 | 2 | choose, remaining `1` |
+| `[2, 2, 2]` | 1 | 2 | `2 > 1`: stop, later ones are bigger |
+| `[2, 2]` | 3 | 3 | choose, remaining `0`: record `[2, 2, 3]` |
+| `[2, 2]` | 3 | 6 | `6 > 3`: stop, later ones are bigger |
+| `[2]` | 5 | 3 | choose, remaining `2` |
+| `[2, 3]` | 2 | 3 | `3 > 2`: stop, later ones are bigger |
+| `[2]` | 5 | 6 | `6 > 5`: stop, later ones are bigger |
+| `[]` | 7 | 3 | choose, remaining `4` |
+| `[3]` | 4 | 3 | choose, remaining `1` |
+| `[3, 3]` | 1 | 3 | `3 > 1`: stop, later ones are bigger |
+| `[3]` | 4 | 6 | `6 > 4`: stop, later ones are bigger |
+| `[]` | 7 | 6 | choose, remaining `1` |
+| `[6]` | 1 | 6 | `6 > 1`: stop, later ones are bigger |
+| `[]` | 7 | 7 | choose, remaining `0`: record `[7]` |
+
+Answer `[[2, 2, 3], [7]]`. Exponential in `target / min(candidates)`. Recursing with `i` (not `i + 1`) allows reuse; sorting first lets one `break` prune the rest of the loop.
+
+**Solution:**
+
+```js
+function combinationSum(candidates, target) {
+  const nums = candidates.slice().sort((a, b) => a - b);
+  const res = [];
+  const path = [];
+  function bt(start, remain) {
+    if (remain === 0) {
+      res.push(path.slice());
+      return;
+    }
+    for (let i = start; i < nums.length; i++) {
+      if (nums[i] > remain) break;       // sorted: every later candidate is too big as well
+      path.push(nums[i]);
+      bt(i, remain - nums[i]);           // i, not i + 1: the same number may be reused
+      path.pop();
+    }
+  }
+  bt(0, target);
+  return res;
+}
+```
+```python
+def combinationSum(candidates, target):
+    nums = sorted(candidates)
+    res = []
+    path = []
+
+    def bt(start, remain):
+        if remain == 0:
+            res.append(path[:])
+            return
+        for i in range(start, len(nums)):
+            if nums[i] > remain:           # sorted: every later candidate is too big as well
+                break
+            path.append(nums[i])
+            bt(i, remain - nums[i])        # i, not i + 1: the same number may be reused
+            path.pop()
+
+    bt(0, target)
+    return res
+```
+
+</details>
+<!-- solved:end -->
+
+## 21. Trie (prefix tree)
+**Triggers:** "prefix", "starts with", autocomplete / search suggestions (Amazon 1268), word dictionary, many string lookups sharing prefixes.
+
+**Worked example: [208. Implement Trie](https://leetcode.com/problems/implement-trie-prefix-tree/)**. Insert `["car", "cat", "cart", "dog"]`.
+
+**Key idea:** words that share a prefix share a path, so a prefix check costs O(length of the prefix), no matter how many words are stored. Mark where a word ENDS, because `car` being stored doesn't mean `ca` is a word:
+
+```
+(root)
+├─ c
+│  └─ a
+│     ├─ r  (end of word)
+│     │  └─ t  (end of word)
+│     └─ t  (end of word)
+└─ d
+   └─ o
+      └─ g  (end of word)
+```
+
+| call | result |
+|---|---|
+| search("car") | true |
+| search("ca") | false |
+| search("cart") | true |
+| search("do") | false |
+| startsWith("ca") | true |
+| startsWith("do") | true |
+| startsWith("x") | false |
+
+`search` needs the end marker; `startsWith` only needs the path to exist.
+
+**Same pattern, different costume** (say the pattern before reading further):
+- "Autocomplete: suggest up to 3 products for each typed prefix" → trie, or sort + binary search ([1268](#lc-1268)).
+- "Find all dictionary words on a letter board" → trie + grid backtracking ([212](#lc-212)).
+- "Add words, then search with `.` wildcards" → trie + DFS at each `.` ([211](#lc-211)).
+
+**Template:**
+```js
+class Trie {
+  constructor() {
+    this.root = {};                     // each node: { char: childNode, end: true }
+  }
+  insert(word) {
+    let node = this.root;
+    for (const ch of word) {
+      if (node[ch] === undefined) {
+        node[ch] = {};                  // create the missing child
+      }
+      node = node[ch];
+    }
+    node.end = true;
+  }
+  _walk(s) {                            // the node at the end of s, or null
+    let node = this.root;
+    for (const ch of s) {
+      if (node[ch] === undefined) return null;
+      node = node[ch];
+    }
+    return node;
+  }
+  search(word) {
+    const node = this._walk(word);
+    if (node === null) return false;
+    return node.end === true;           // the path exists AND a word ends here
+  }
+  startsWith(prefix) {
+    return this._walk(prefix) !== null;
+  }
+}
+```
+```python
+class Trie:
+    def __init__(self):
+        self.root = {}                       # each node: { char: childNode, "$": True }
+
+    def insert(self, word):
+        node = self.root
+        for ch in word:
+            if ch not in node:
+                node[ch] = {}                # create the missing child
+            node = node[ch]
+        node["$"] = True                     # end marker ("$" is never a letter)
+
+    def _walk(self, s):                      # the node at the end of s, or None
+        node = self.root
+        for ch in s:
+            if ch not in node:
+                return None
+            node = node[ch]
+        return node
+
+    def search(self, word):
+        node = self._walk(word)
+        if node is None:
+            return False
+        return "$" in node                   # the path exists AND a word ends here
+
+    def startsWith(self, prefix):
+        return self._walk(prefix) is not None
+```
+**Traps:** a word key like `"end"` collides with the `end` flag if you use plain objects and the alphabet isn't just
+single letters. Use `Map` children or a `Symbol` for the flag if keys can be words. Single characters are safe.
+
+<!-- solved:begin -->
+### Solved problems for this pattern
+Try each one before opening it. Inside: the input, the key idea, a step-by-step trace from running the code, and the solution.
+
+<details id="lc-208">
+<summary><b>208. Implement Trie (Prefix Tree)</b> (Medium, Day 10)</summary>
+
+**[208. Implement Trie (Prefix Tree)](https://leetcode.com/problems/implement-trie-prefix-tree/)** (Medium, Day 10). This is the worked example at the top of this section, so the step-by-step trace is up there. Full solution:
+
+```js
+class Trie {
+  constructor() {
+    this.root = {};                            // each node: { char: child, end: true }
+  }
+  insert(word) {
+    let node = this.root;
+    for (const ch of word) {
+      if (!(ch in node)) {
+        node[ch] = {};
+      }
+      node = node[ch];
+    }
+    node.end = true;
+  }
+  _walk(s) {
+    let node = this.root;
+    for (const ch of s) {
+      if (!(ch in node)) return null;
+      node = node[ch];
+    }
+    return node;
+  }
+  search(word) {
+    const node = this._walk(word);
+    return node !== null && node.end === true;
+  }
+  startsWith(prefix) {
+    return this._walk(prefix) !== null;
+  }
+}
+```
+```python
+class Trie:
+    def __init__(self):
+        self.root = {}                         # each node: {char: child, "$": True at a word end}
+
+    def insert(self, word):
+        node = self.root
+        for ch in word:
+            if ch not in node:
+                node[ch] = {}
+            node = node[ch]
+        node["$"] = True                       # end marker ("$" is never a letter)
+
+    def _walk(self, s):
+        node = self.root
+        for ch in s:
+            if ch not in node:
+                return None
+            node = node[ch]
+        return node
+
+    def search(self, word):
+        node = self._walk(word)
+        return node is not None and "$" in node
+
+    def startsWith(self, prefix):
+        return self._walk(prefix) is not None
+```
+
+</details>
+
+<details id="lc-211">
+<summary><b>211. Design Add and Search Words Data Structure</b> (Medium, extra practice)</summary>
+
+**[211. Design Add and Search Words Data Structure](https://leetcode.com/problems/design-add-and-search-words-data-structure/)** (Medium, extra practice). Calls: `addWord("bad")`, `addWord("dad")`, `addWord("mad")`, then `search` for `"pad"`, `"bad"`, `".ad"`, `"b.."` and `".."`.
+
+Checking every stored word against the pattern is O(total letters) per search. **Key idea:** store the words in a trie. A normal letter follows one child; a `.` tries every child (DFS), and only the end marker at the last position counts as a match.
+
+| call | returns | dfs calls | letters under root |
+|---|---|---|---|
+| addWord("bad") | - | - | `["b"]` |
+| addWord("dad") | - | - | `["b", "d"]` |
+| addWord("mad") | - | - | `["b", "d", "m"]` |
+| search("pad") | `false` | 1 | `["b", "d", "m"]` |
+| search("bad") | `true` | 4 | `["b", "d", "m"]` |
+| search(".ad") | `true` | 4 | `["b", "d", "m"]` |
+| search("b..") | `true` | 4 | `["b", "d", "m"]` |
+| search("..") | `false` | 7 | `["b", "d", "m"]` |
+
+`addWord` is O(L). A search without dots is O(L); each `.` branches into every child, so the worst case is O(26^dots · L). `search("..")` reaches depth 2 but no word ends there.
+
+**Solution:**
+
+```js
+class WordDictionary {
+  constructor() {
+    this.root = {};
+  }
+  addWord(word) {
+    let node = this.root;
+    for (const ch of word) {
+      if (!(ch in node)) {
+        node[ch] = {};
+      }
+      node = node[ch];
+    }
+    node.end = true;                           // end of a word
+  }
+  search(word) {
+    function dfs(i, node) {
+      if (i === word.length) return node.end === true;
+      const ch = word[i];
+      if (ch === '.') {                        // wildcard: try every child
+        for (const key in node) {
+          if (key !== 'end' && dfs(i + 1, node[key])) return true;
+        }
+        return false;
+      }
+      if (!(ch in node)) return false;
+      return dfs(i + 1, node[ch]);
+    }
+    return dfs(0, this.root);
+  }
+}
+```
+```python
+class WordDictionary:
+    def __init__(self):
+        self.root = {}
+
+    def addWord(self, word):
+        node = self.root
+        for ch in word:
+            if ch not in node:
+                node[ch] = {}
+            node = node[ch]
+        node["$"] = True                       # end of a word
+
+    def search(self, word):
+        def dfs(i, node):
+            if i == len(word):
+                return "$" in node
+            ch = word[i]
+            if ch == ".":                      # wildcard: try every child
+                for key in node:
+                    if key != "$" and dfs(i + 1, node[key]):
+                        return True
+                return False
+            if ch not in node:
+                return False
+            return dfs(i + 1, node[ch])
+        return dfs(0, self.root)
+```
+
+</details>
+
+<details id="lc-212">
+<summary><b>212. Word Search II</b> (Hard, extra practice)</summary>
+
+**[212. Word Search II](https://leetcode.com/problems/word-search-ii/)** (Hard, extra practice). `words = ["oath", "pea", "eat", "rain"]` on this board:
+
+```
+o a a n
+e t a e
+i h k r
+i f l v
+```
+
+Running Word Search (79) once per word repeats the same grid walks for every word. **Key idea:** put all the words in a trie and do ONE backtracking walk per cell, stepping only onto letters that continue some word. Remove a word from the trie once found, and prune branches that become empty.
+
+| start cell | letter | cells visited | words found | first letters left in trie |
+|---|---|---|---|---|
+| (0, 0) | `"o"` | 4 | `["oath"]` | `["e", "p", "r"]` |
+| (1, 0) | `"e"` | 1 | - | `["e", "p", "r"]` |
+| (1, 3) | `"e"` | 3 | `["eat"]` | `["p", "r"]` |
+| (2, 3) | `"r"` | 1 | - | `["p", "r"]` |
+
+Answer `["oath", "eat"]` (any order). Only 4 of 16 cells start a search, because the walk only steps onto letters that continue some word. Found words are removed and empty branches pruned, so `o` and `e` drop out of the trie.
+
+**Solution:**
+
+```js
+function findWords(board, words) {
+  const root = new Map();
+  for (const w of words) {
+    let node = root;
+    for (const ch of w) {
+      if (!node.has(ch)) {
+        node.set(ch, new Map());
+      }
+      node = node.get(ch);
+    }
+    node.set('$', w);                          // store the whole word at its end node
+  }
+  const R = board.length;
+  const C = board[0].length;
+  const found = [];
+  const dirs = [[1, 0], [-1, 0], [0, 1], [0, -1]];
+
+  function dfs(r, c, parent) {
+    const ch = board[r][c];
+    const node = parent.get(ch);
+    if (node.has('$')) {                       // report each word once
+      found.push(node.get('$'));
+      node.delete('$');
+    }
+    board[r][c] = '#';                         // mark visited
+    for (const d of dirs) {
+      const nr = r + d[0];
+      const nc = c + d[1];
+      if (nr >= 0 && nr < R && nc >= 0 && nc < C && node.has(board[nr][nc])) {
+        dfs(nr, nc, node);
+      }
+    }
+    board[r][c] = ch;                          // un-mark
+    if (node.size === 0) {
+      parent.delete(ch);                       // prune a branch with no words left
+    }
+  }
+
+  for (let r = 0; r < R; r++) {
+    for (let c = 0; c < C; c++) {
+      if (root.has(board[r][c])) {
+        dfs(r, c, root);
+      }
+    }
+  }
+  return found;
+}
+```
+```python
+def findWords(board, words):
+    root = {}
+    for w in words:
+        node = root
+        for ch in w:
+            if ch not in node:
+                node[ch] = {}
+            node = node[ch]
+        node["$"] = w                          # store the whole word at its end node
+    R = len(board)
+    C = len(board[0])
+    found = []
+    dirs = [[1, 0], [-1, 0], [0, 1], [0, -1]]
+
+    def dfs(r, c, parent):
+        ch = board[r][c]
+        node = parent[ch]
+        if "$" in node:
+            found.append(node.pop("$"))        # pop: report each word once
+        board[r][c] = "#"                      # mark visited
+        for d in dirs:
+            nr = r + d[0]
+            nc = c + d[1]
+            if nr >= 0 and nr < R and nc >= 0 and nc < C and board[nr][nc] in node:
+                dfs(nr, nc, node)
+        board[r][c] = ch                       # un-mark
+        if len(node) == 0:
+            parent.pop(ch)                     # prune a branch with no words left
+
+    for r in range(R):
+        for c in range(C):
+            if board[r][c] in root:
+                dfs(r, c, root)
+    return found
+```
+
+</details>
+
+<details id="lc-1268">
+<summary><b>1268. Search Suggestions System</b> (Medium, extra practice)</summary>
+
+**[1268. Search Suggestions System](https://leetcode.com/problems/search-suggestions-system/)** (Medium, extra practice). `products = ["bags", "baggage", "banner", "box", "cloths"]`, `searchWord = "bags"`.
+
+Filtering every product for every typed letter is O(n · L) string checks per letter. **Key idea:** sort the products once. Everything starting with a prefix then sits in one block, and `bisect_left(prefix)` lands on the block's first word, so the next 3 words (if they still match) are the answer. A trie storing the best 3 words per node also works.
+
+| prefix | i = bisect_left | products[i : i + 3] | suggestions (keep the ones that match) |
+|---|---|---|---|
+| `"b"` | 0 | `["baggage", "bags", "banner"]` | `["baggage", "bags", "banner"]` |
+| `"ba"` | 0 | `["baggage", "bags", "banner"]` | `["baggage", "bags", "banner"]` |
+| `"bag"` | 0 | `["baggage", "bags", "banner"]` | `["baggage", "bags"]` |
+| `"bags"` | 1 | `["bags", "banner", "box"]` | `["bags"]` |
+
+Sorted products: `["baggage", "bags", "banner", "box", "cloths"]`. O(n log n) to sort, then O(log n) per typed letter (plus the string compares). At `"bag"` the third word `banner` no longer matches, so it is filtered out.
+
+**Solution:**
+
+```js
+function suggestedProducts(products, searchWord) {
+  products.sort();                             // default sort compares strings
+  const res = [];
+  let prefix = '';
+  for (const ch of searchWord) {
+    prefix += ch;
+    let lo = 0;                                // bisect_left: first product >= prefix
+    let hi = products.length;
+    while (lo < hi) {
+      const mid = Math.floor((lo + hi) / 2);
+      if (products[mid] < prefix) {
+        lo = mid + 1;
+      } else {
+        hi = mid;
+      }
+    }
+    const suggestions = [];
+    for (const p of products.slice(lo, lo + 3)) {
+      if (p.startsWith(prefix)) {
+        suggestions.push(p);
+      }
+    }
+    res.push(suggestions);
+  }
+  return res;
+}
+```
+```python
+import bisect
+
+
+def suggestedProducts(products, searchWord):
+    products.sort()
+    res = []
+    prefix = ""
+    for ch in searchWord:
+        prefix += ch
+        i = bisect.bisect_left(products, prefix)          # first product >= prefix
+        suggestions = []
+        for p in products[i:i + 3]:
+            if p.startswith(prefix):
+                suggestions.append(p)
+        res.append(suggestions)
+    return res
+```
+
+</details>
+<!-- solved:end -->
+
+## 22. Greedy (sort, then take the best option each step)
+**Triggers:** "minimum number of …", "maximum you can …", scheduling, "rearrange so no two adjacent…". This is the shape
+
+**Worked example: [767. Reorganize String](https://leetcode.com/problems/reorganize-string/)**. `s = "aaabbc"`.
+
+**Key idea:** at every step, place the most frequent character that isn't the one you just placed. A max-heap gives the most frequent; the character you just used sits out (`held`) for exactly one turn.
+
+| place | output | released back to heap | held (sits out one turn) | heap after |
+|---|---|---|---|---|
+| a | a | - | a ×2 | b×2, c×1 |
+| b | ab | a | b ×1 | a×2, c×1 |
+| a | aba | b | a ×1 | b×1, c×1 |
+| b | abab | a | - | a×1, c×1 |
+| a | ababa | - | - | c×1 |
+| c | ababac | - | - |  |
+
+Answer `"ababac"`. If something is still held when the heap is empty (`"aaab"`), it's impossible: return `""`.
+
+**Same pattern, different costume** (say the pattern before reading further):
+- "Max profit buying and selling a stock once" → track the lowest price so far ([121](#lc-121)).
+- "Can you reach the last index?" → track the furthest reachable index ([55](#lc-55)).
+- "Fewest intervals to remove so none overlap" → sort by end, keep the earliest-ending ([435](#lc-435)).
+- Amazon 2026 story problems: "assign servers / trucks / tasks to minimise cost" → sort + greedy, often with a heap ([3413](https://leetcode.com/problems/maximum-coins-from-k-consecutive-bags/)-style).
+
+**Template:**
+of the **2026 Amazon OA story problems** (sort + greedy + heap, tie-break rules hidden in the text).
+**The recipe:**
+1. Find the order that makes a local choice safe: sort by end time, by value, by deadline, or take the largest from a heap.
+2. Make the choice; never revisit it.
+3. **Check with a tiny counter-example** before coding: if greedy fails on a 3-element case, it's DP, not greedy.
+```js
+// Reorganize String (767): always place the most frequent char that isn't the last one placed
+const cnt = new Map();
+for (const c of s) {
+  if (cnt.has(c)) {
+    cnt.set(c, cnt.get(c) + 1);
+  } else {
+    cnt.set(c, 1);
+  }
+}
+const h = new Heap((a, b) => b[0] - a[0]);          // max-heap of [count, char]
+for (const c of cnt.keys()) {
+  h.push([cnt.get(c), c]);
+}
+let out = '';
+let held = null;                                    // held = char we just used, waiting one turn
+while (h.size() > 0) {
+  const top = h.pop();
+  const n = top[0];
+  const c = top[1];
+  out += c;
+  if (held !== null) {
+    h.push(held);                                   // its turn is over: back in the heap
+  }
+  if (n - 1 > 0) {
+    held = [n - 1, c];
+  } else {
+    held = null;
+  }
+}
+if (held !== null) {
+  return '';                                        // something left over -> impossible
+}
+return out;
+```
+```python
+cnt = {}
+for c in s:
+    cnt[c] = cnt.get(c, 0) + 1
+h = []                                       # max-heap via negative counts: (-count, char)
+for c in cnt:
+    heapq.heappush(h, (-cnt[c], c))
+out = []
+held = None                                  # held = char we just used, waiting one turn
+while len(h) > 0:
+    top = heapq.heappop(h)
+    n = -top[0]                              # flip back to a positive count
+    c = top[1]
+    out.append(c)
+    if held is not None:
+        heapq.heappush(h, held)              # its turn is over: back in the heap
+    if n - 1 > 0:
+        held = (-(n - 1), c)
+    else:
+        held = None
+if held is not None:
+    return ""                                # something left over -> impossible
+return "".join(out)
+# tie-breaks go in the sort key: items.sort(key=lambda x: (-x.score, x.id))
+```
+**Traps:** story problems hide tie-breaks ("if equal, pick the smaller id"). Write each rule as a comment before coding,
+and put every tie-break into the comparator:
+```js
+items.sort((a, b) => {
+  if (a.score !== b.score) {
+    return b.score - a.score;     // higher score first
+  }
+  return a.id - b.id;             // tie: smaller id first
+});
+```
+
+<!-- solved:begin -->
+### Solved problems for this pattern
+Try each one before opening it. Inside: the input, the key idea, a step-by-step trace from running the code, and the solution.
+
+<details id="lc-121">
+<summary><b>121. Best Time to Buy and Sell Stock</b> (Easy, Day 3)</summary>
+
+**[121. Best Time to Buy and Sell Stock](https://leetcode.com/problems/best-time-to-buy-and-sell-stock/)** (Easy, Day 3). `prices = [7, 1, 5, 3, 6, 4]`.
+
+Trying every buy day with every later sell day is O(n²). **Key idea:** the best sale today uses the lowest price seen so far as the buy. Track that minimum in one pass and keep the best `price - lowest`.
+
+| day | price | lowest so far | profit if sold today | best |
+|---|---|---|---|---|
+| 0 | 7 | 7 | 0 | 0 |
+| 1 | 1 | 1 | 0 | 0 |
+| 2 | 5 | 1 | 4 | 4 |
+| 3 | 3 | 1 | 2 | 4 |
+| 4 | 6 | 1 | 5 | 5 |
+| 5 | 4 | 1 | 3 | 5 |
+
+Answer `5` (buy at 1, sell at 6). O(n) time, O(1) space.
+
+**Solution:**
+
+```js
+function maxProfit(prices) {
+  let lo = Infinity;
+  let best = 0;
+  for (const p of prices) {
+    lo = Math.min(lo, p);                      // cheapest buy so far
+    best = Math.max(best, p - lo);             // sell today
+  }
+  return best;
+}
+```
+```python
+def maxProfit(prices):
+    lo = float("inf")
+    best = 0
+    for p in prices:
+        lo = min(lo, p)                        # cheapest buy so far
+        best = max(best, p - lo)               # sell today
+    return best
+```
+
+</details>
+
+<details id="lc-55">
+<summary><b>55. Jump Game</b> (Medium, extra practice)</summary>
+
+**[55. Jump Game](https://leetcode.com/problems/jump-game/)** (Medium, extra practice). `nums = [3, 2, 1, 0, 4]`.
+
+Trying every jump length from every index is exponential, or O(n²) with DP. **Key idea:** you never need the exact path, only the furthest index you can reach. Walk left to right extending it with `i + nums[i]`; if you ever stand on an index beyond it, you're stuck.
+
+| i | nums[i] | step | furthest reachable |
+|---|---|---|---|
+| 0 | 3 | reach = max(0, 0 + 3) | 3 |
+| 1 | 2 | reach = max(3, 1 + 2) | 3 |
+| 2 | 1 | reach = max(3, 2 + 1) | 3 |
+| 3 | 0 | reach = max(3, 3 + 0) | 3 |
+| 4 | 4 | 4 > reach 3: can't get here | 3 |
+
+Answer `false`. Every path runs into the `0` at index 3. O(n) time, O(1) space.
+
+**Solution:**
+
+```js
+function canJump(nums) {
+  let reach = 0;                               // furthest index reachable so far
+  for (let i = 0; i < nums.length; i++) {
+    if (i > reach) return false;               // can't even get to i
+    reach = Math.max(reach, i + nums[i]);
+  }
+  return true;
+}
+```
+```python
+def canJump(nums):
+    reach = 0                                  # furthest index reachable so far
+    for i in range(len(nums)):
+        if i > reach:                          # can't even get to i
+            return False
+        reach = max(reach, i + nums[i])
+    return True
+```
+
+</details>
+<!-- solved:end -->
+
+## 23. Line sweep / difference array
+**Triggers:** "how many at the same time", "minimum rooms / platforms / servers", "is capacity ever exceeded",
+"add v to every element in a range" many times. **Reported in 2026 OAs** (Amazon, Google, Meta, Uber: "meeting rooms" /
+"maximum concurrent processes"); Car Pooling is **Lyft's #8**.
+
+**Worked example: [253. Meeting Rooms II](https://leetcode.com/problems/meeting-rooms-ii/)**. `intervals = [[0, 30], [5, 10], [15, 20], [10, 15]]`. How many rooms are needed? (LC 253 is Premium; the free copy is [NeetCode's Meeting Schedule II](https://neetcode.io/problems/meeting-schedule-ii).)
+
+**Key idea:** turn every interval into two events: `+1` at its start and `-1` at its end. Sort the events by time and walk them with a running count. The largest count is the most meetings happening at once. **Tie rule:** at the same time, process ends before starts, so a meeting ending at 10 frees its room for one starting at 10.
+
+| time | event | rooms in use | max so far |
+|---|---|---|---|
+| 0 | start +1 | 1 | 1 |
+| 5 | start +1 | 2 | 2 |
+| 10 | end -1 | 1 | 2 |
+| 10 | start +1 | 2 | 2 |
+| 15 | end -1 | 1 | 2 |
+| 15 | start +1 | 2 | 2 |
+| 20 | end -1 | 1 | 2 |
+| 30 | end -1 | 0 | 2 |
+
+Answer `2`.
+
+**Same pattern, different costume** (say the pattern before reading further):
+- "Car pooling: can the car carry every trip with this capacity?" → `+passengers` at pickup, `-passengers` at drop-off; fail if the count ever exceeds capacity ([1094](#lc-1094), **Lyft #8**).
+- "Maximum number of processes running at the same time" → the exact same sweep (reported in 2026 Amazon / Google OAs).
+- "Add v to every element in ranges [l, r], then report the array" → difference array: `diff[l] += v; diff[r+1] -= v`, then a prefix sum ([1109](#lc-1109)).
+- "Busiest hour of the day from login/logout logs" → sweep over login/logout events.
+
+**Template** (events version, then the difference-array version for small integer coordinates):
+```js
+function maxOverlap(intervals) {
+  const events = [];
+  for (const iv of intervals) {
+    events.push([iv[0], 1]);                                // start: +1
+    events.push([iv[1], -1]);                               // end: -1
+  }
+  events.sort((a, b) => {
+    if (a[0] !== b[0]) {
+      return a[0] - b[0];                                   // earlier time first
+    }
+    return a[1] - b[1];                                     // same time: end (-1) before start (+1)
+  });
+  let cur = 0;
+  let best = 0;
+  for (const ev of events) {
+    cur += ev[1];
+    best = Math.max(best, cur);
+  }
+  return best;
+}
+
+function carPooling(trips, capacity) {
+  const diff = new Array(1002).fill(0);                     // size from the constraints (to <= 1000)
+  for (const trip of trips) {
+    const p = trip[0];
+    const from = trip[1];
+    const to = trip[2];
+    diff[from] += p;
+    diff[to] -= p;                                          // drop-off at `to`: seat free at `to`
+  }
+  let cur = 0;
+  for (const d of diff) {
+    cur += d;
+    if (cur > capacity) return false;
+  }
+  return true;
+}
+```
+```python
+def max_overlap(intervals):
+    events = []
+    for iv in intervals:
+        events.append((iv[0], 1))              # start: +1
+        events.append((iv[1], -1))             # end: -1
+    events.sort()                              # by time; same time: -1 sorts before +1
+    cur = 0
+    best = 0
+    for ev in events:
+        cur += ev[1]
+        best = max(best, cur)
+    return best
+
+
+def car_pooling(trips, capacity):
+    diff = [0] * 1002                          # size from the constraints (to <= 1000)
+    for trip in trips:
+        p = trip[0]
+        frm = trip[1]
+        to = trip[2]
+        diff[frm] += p
+        diff[to] -= p                          # seat is free again AT the drop-off point
+    cur = 0
+    for d in diff:
+        cur += d
+        if cur > capacity:
+            return False
+    return True
+```
+**Traps:** the tie rule. Decide whether an interval ending at t and one starting at t overlap (usually NOT: process
+ends first). Sorting pairs `[time, delta]` with `-1 < +1` does this for you. The heap version of Meeting Rooms II (sort by
+start, min-heap of end times) is also fine: say both, code the one you trust.
+
+<!-- solved:begin -->
+### Solved problems for this pattern
+Try each one before opening it. Inside: the input, the key idea, a step-by-step trace from running the code, and the solution.
+
+<details id="lc-1094">
+<summary><b>1094. Car Pooling</b> (Medium, Day 8, stretch)</summary>
+
+**[1094. Car Pooling](https://leetcode.com/problems/car-pooling/)** (Medium, Day 8, stretch). `trips = [[2, 1, 5], [3, 3, 7], [2, 5, 8]]` (passengers, from, to), `capacity = 5`.
+
+Adding every trip's passengers to every stop it covers is O(trips · stops). **Key idea:** a difference array. Record `+p` at the pickup and `-p` at the drop-off, then one running sum gives the load at every stop. The drop-off goes AT `to`, because those seats are free again there.
+
+| stop | diff[stop] (on - off) | passengers | check |
+|---|---|---|---|
+| 1 | +2 | 2 | ok |
+| 3 | +3 | 5 | ok |
+| 5 | 0 (2 off, 2 on) | 5 | ok |
+| 7 | -3 | 2 | ok |
+| 8 | -2 | 0 | ok |
+
+Answer `true`. At stop 5 the drop-off and the pickup cancel out in `diff`, so the load stays at 5. O(n + S) for S stops, O(S) space.
+
+**Solution:**
+
+```js
+function carPooling(trips, capacity) {
+  const diff = new Array(1001).fill(0);        // stops 0..1000 (from the constraints)
+  for (const trip of trips) {
+    const p = trip[0];
+    const from = trip[1];
+    const to = trip[2];
+    diff[from] += p;                           // pick up
+    diff[to] -= p;                             // seats are free again AT the drop-off
+  }
+  let cur = 0;
+  for (const d of diff) {
+    cur += d;
+    if (cur > capacity) return false;
+  }
+  return true;
+}
+```
+```python
+def carPooling(trips, capacity):
+    diff = [0] * 1001                          # stops 0..1000 (from the constraints)
+    for trip in trips:
+        p = trip[0]
+        frm = trip[1]
+        to = trip[2]
+        diff[frm] += p                         # pick up
+        diff[to] -= p                          # seats are free again AT the drop-off
+    cur = 0
+    for d in diff:
+        cur += d
+        if cur > capacity:
+            return False
+    return True
+```
+
+</details>
+
+<details id="lc-253">
+<summary><b>253. Meeting Rooms II</b> (Medium, Day 8, Premium on LeetCode)</summary>
+
+**[253. Meeting Rooms II](https://leetcode.com/problems/meeting-rooms-ii/)** (Medium, Day 8, Premium on LeetCode). This is the worked example at the top of this section, so the step-by-step trace is up there. Full solution:
+
+```js
+function minMeetingRooms(intervals) {
+  const events = [];
+  for (const iv of intervals) {
+    events.push([iv[0], 1]);
+    events.push([iv[1], -1]);
+  }
+  function compare(a, b) {
+    if (a[0] !== b[0]) return a[0] - b[0];
+    return a[1] - b[1];                        // same time: end (-1) before start (+1)
+  }
+  events.sort(compare);
+  let cur = 0;
+  let best = 0;
+  for (const ev of events) {
+    cur += ev[1];
+    best = Math.max(best, cur);
+  }
+  return best;
+}
+```
+```python
+def minMeetingRooms(intervals):
+    # +1 at each start, -1 at each end; on a time tie, -1 sorts first (a room frees before it is reused)
+    events = []
+    for iv in intervals:
+        events.append((iv[0], 1))
+        events.append((iv[1], -1))
+    events.sort()
+    cur = 0
+    best = 0
+    for ev in events:
+        cur += ev[1]
+        best = max(best, cur)
+    return best
+```
+
+</details>
+
+<details id="lc-1109">
+<summary><b>1109. Corporate Flight Bookings</b> (Medium, extra practice)</summary>
+
+**[1109. Corporate Flight Bookings](https://leetcode.com/problems/corporate-flight-bookings/)** (Medium, extra practice). `bookings = [[1, 2, 10], [2, 3, 20], [2, 5, 25]]` (first, last, seats), `n = 5`.
+
+Adding seats to every flight in every booking's range is O(n · b). **Key idea:** a difference array. Each booking touches only two cells: `+seats` where its range starts and `-seats` just after it ends. A prefix sum over `diff` then gives each flight's total.
+
+| step | action | diff | answer so far |
+|---|---|---|---|
+| book `[1, 2, 10]` | diff[0] += 10, diff[2] -= 10 | `[10, 0, -10, 0, 0, 0]` | - |
+| book `[2, 3, 20]` | diff[1] += 20, diff[3] -= 20 | `[10, 20, -10, -20, 0, 0]` | - |
+| book `[2, 5, 25]` | diff[1] += 25, diff[5] -= 25 | `[10, 45, -10, -20, 0, -25]` | - |
+| flight 1 | running sum += diff[0] (10) | `[10, 45, -10, -20, 0, -25]` | `[10]` |
+| flight 2 | running sum += diff[1] (45) | `[10, 45, -10, -20, 0, -25]` | `[10, 55]` |
+| flight 3 | running sum += diff[2] (-10) | `[10, 45, -10, -20, 0, -25]` | `[10, 55, 45]` |
+| flight 4 | running sum += diff[3] (-20) | `[10, 45, -10, -20, 0, -25]` | `[10, 55, 45, 25]` |
+| flight 5 | running sum += diff[4] (0) | `[10, 45, -10, -20, 0, -25]` | `[10, 55, 45, 25, 25]` |
+
+Answer `[10, 55, 45, 25, 25]`. O(n + b) for b bookings instead of O(n · b). Note the 1-indexed flights: flight `first` is index `first - 1`, and the range ends AFTER index `last - 1`, which is `diff[last]`.
+
+**Solution:**
+
+```js
+function corpFlightBookings(bookings, n) {
+  const diff = new Array(n + 1).fill(0);       // one spare cell for ranges ending at flight n
+  for (const booking of bookings) {
+    const first = booking[0];
+    const last = booking[1];
+    const seats = booking[2];
+    diff[first - 1] += seats;                  // flights are 1-indexed
+    diff[last] -= seats;                       // stop adding after flight `last`
+  }
+  const ans = [];
+  let run = 0;
+  for (let i = 0; i < n; i++) {
+    run += diff[i];
+    ans.push(run);
+  }
+  return ans;
+}
+```
+```python
+def corpFlightBookings(bookings, n):
+    diff = [0] * (n + 1)                       # one spare cell for ranges ending at flight n
+    for booking in bookings:
+        first = booking[0]
+        last = booking[1]
+        seats = booking[2]
+        diff[first - 1] += seats               # flights are 1-indexed
+        diff[last] -= seats                    # stop adding after flight `last`
+    ans = []
+    run = 0
+    for i in range(n):
+        run += diff[i]
+        ans.append(run)
+    return ans
+```
+
+</details>
+<!-- solved:end -->
+
+## 24. Bit tricks (XOR and n & (n - 1))
+**Triggers:** "every element appears twice except one", "missing number", "power of two", "count the 1 bits",
+"O(1) extra memory". Small topic: learn the four tricks below and stop. Meta's list has Single Number at #8.
+
+**Worked example: [136. Single Number](https://leetcode.com/problems/single-number/)**. `nums = [4, 1, 2, 1, 2]`: every number appears twice except one.
+
+**Key idea:** XOR cancels pairs (`a ^ a = 0`, `a ^ 0 = a`) and the order doesn't matter. XOR everything and the pairs vanish. O(n) time, O(1) memory, which a hashmap can't match.
+
+| x | x in binary | running XOR (binary) | running XOR |
+|---|---|---|---|
+| 4 | 100 | 100 | 4 |
+| 1 | 001 | 101 | 5 |
+| 2 | 010 | 111 | 7 |
+| 1 | 001 | 110 | 6 |
+| 2 | 010 | 100 | 4 |
+
+Answer `4`.
+
+**Same pattern, different costume** (say the pattern before reading further):
+- "Find the missing number in 0..n" → XOR all indexes and values, or `n(n+1)/2 - sum` ([268](#lc-268)).
+- "Count the 1 bits" → `n & (n - 1)` clears the lowest 1 bit; count how many times until 0 ([191](#lc-191)).
+- "Is n a power of two?" → `n > 0 and n & (n - 1) == 0` ([231](#lc-231)).
+- "Generate every subset of a small set" → loop `mask` from 0 to 2ⁿ - 1; bit i says whether item i is in ([78](#lc-78)).
+
+**Template:**
+```js
+function singleNumber(nums) {
+  let x = 0;
+  for (const v of nums) {
+    x ^= v;                              // pairs cancel out: a ^ a = 0
+  }
+  return x;
+}
+
+function countBits(n) {
+  let c = 0;
+  while (n !== 0) {
+    n &= n - 1;                          // clears the lowest 1 bit
+    c++;
+  }
+  return c;
+}
+
+function isPowerOfTwo(n) {
+  return n > 0 && (n & (n - 1)) === 0;   // exactly one 1 bit
+}
+```
+```python
+def single_number(nums):
+    x = 0
+    for v in nums:
+        x ^= v                                 # pairs cancel out: a ^ a = 0
+    return x
+
+
+def count_bits(n):
+    c = 0
+    while n != 0:
+        n &= n - 1                             # clears the lowest 1 bit
+        c += 1
+    return c
+
+
+def is_power_of_two(n):
+    return n > 0 and (n & (n - 1)) == 0      # exactly one 1 bit
+```
+**Traps:** JS bit operators work on **32-bit signed** integers: `(1 << 31)` is negative and `x & y` on numbers above
+2³¹ is wrong. Use them only on small ints (or `BigInt`). In JS, `&` binds looser than `===`, so write `(n & (n - 1)) === 0`
+with the parentheses. Python ints are unbounded; `~x` is `-x - 1`, not a 32-bit flip.
+
+<!-- solved:begin -->
+### Solved problems for this pattern
+Try each one before opening it. Inside: the input, the key idea, a step-by-step trace from running the code, and the solution.
+
+<details id="lc-136">
+<summary><b>136. Single Number</b> (Easy, Day 1, stretch)</summary>
+
+**[136. Single Number](https://leetcode.com/problems/single-number/)** (Easy, Day 1, stretch). This is the worked example at the top of this section, so the step-by-step trace is up there. Full solution:
+
+```js
+function singleNumber(nums) {
+  let x = 0;
+  for (const v of nums) {
+    x ^= v;                                    // pairs cancel: a ^ a = 0
+  }
+  return x;
+}
+```
+```python
+def singleNumber(nums):
+    x = 0
+    for v in nums:
+        x ^= v                                 # pairs cancel: a ^ a = 0
+    return x
+```
+
+</details>
+
+<details id="lc-268">
+<summary><b>268. Missing Number</b> (Easy, extra practice)</summary>
+
+**[268. Missing Number](https://leetcode.com/problems/missing-number/)** (Easy, extra practice). `nums = [4, 2, 0, 1]` (n = 4, so the values should be `0..4`).
+
+Sorting is O(n log n) and a set costs O(n) space. **Key idea:** XOR together every index `0..n` and every value. Each present value cancels against its matching index, so only the missing one is left. Start with `res = n` because the indexes only go up to `n - 1`.
+
+| i | nums[i] | step | res (binary) | res |
+|---|---|---|---|---|
+| start | - | res = n = 4 | `100` | 4 |
+| 0 | 4 | res ^= 0 ^ 4 | `000` | 0 |
+| 1 | 2 | res ^= 1 ^ 2 | `011` | 3 |
+| 2 | 0 | res ^= 2 ^ 0 | `001` | 1 |
+| 3 | 1 | res ^= 3 ^ 1 | `011` | 3 |
+
+Answer `3`. Every index `0..n` and every value meets its twin and cancels, except the missing value, which has only its index. O(n) time, O(1) space. (`n(n + 1) / 2 - sum` also works.)
+
+**Solution:**
+
+```js
+function missingNumber(nums) {
+  let res = nums.length;                       // index n has no slot, so start with it
+  for (let i = 0; i < nums.length; i++) {
+    res ^= i ^ nums[i];
+  }
+  return res;
+}
+```
+```python
+def missingNumber(nums):
+    res = len(nums)                            # index n has no slot, so start with it
+    for i in range(len(nums)):
+        res ^= i ^ nums[i]
+    return res
+```
+
+</details>
+
+<details id="lc-191">
+<summary><b>191. Number of 1 Bits</b> (Easy, extra practice)</summary>
+
+**[191. Number of 1 Bits](https://leetcode.com/problems/number-of-1-bits/)** (Easy, extra practice). `n = 44` (binary `101100`).
+
+Checking all 32 bits with `n & 1` and a shift works. **Key idea:** `n & (n - 1)` clears the lowest 1 bit, so count how many times you can do it before `n` is 0. The zeros are skipped for free.
+
+| n | n - 1 | n & (n - 1) | count |
+|---|---|---|---|
+| `101100` (44) | `101011` | `101000` (40) | 1 |
+| `101000` (40) | `100111` | `100000` (32) | 2 |
+| `100000` (32) | `011111` | `000000` (0) | 3 |
+
+Answer `3`. The loop runs once per 1 bit, not once per bit: O(number of 1 bits), O(1) space.
+
+**Solution:**
+
+```js
+function hammingWeight(n) {
+  let count = 0;
+  while (n !== 0) {
+    n &= n - 1;                                // clears the lowest 1 bit (32-bit, may go negative: still fine)
+    count++;
+  }
+  return count;
+}
+```
+```python
+def hammingWeight(n):
+    count = 0
+    while n != 0:
+        n &= n - 1                            # clears the lowest 1 bit
+        count += 1
+    return count
+```
+
+</details>
+
+<details id="lc-231">
+<summary><b>231. Power of Two</b> (Easy, extra practice)</summary>
+
+**[231. Power of Two](https://leetcode.com/problems/power-of-two/)** (Easy, extra practice). `n = 16`. The trace also runs `n = 12` and `n = 0` for contrast.
+
+Dividing by 2 until you reach 1 is O(log n). **Key idea:** a power of two has exactly one 1 bit, and `n & (n - 1)` clears the lowest 1 bit. So `n` is a power of two when `n > 0` and `n & (n - 1) == 0`. The `n > 0` check is the trap: `0 & (0 - 1)` is 0 too.
+
+| n | n - 1 | n & (n - 1) | n > 0? | result |
+|---|---|---|---|---|
+| 16 = `10000` | `01111` | `00000` | yes | `true` |
+| 12 = `01100` | `01011` | `01000` | yes | `false` |
+| 0 = `00000` | `-1` (all 1 bits) | `00000` | no | `false` |
+
+Answer `true` for `16`. A power of two has exactly one 1 bit, and `n & (n - 1)` clears it to 0. `12` keeps a bit, and `0` is rejected by the `n > 0` check. O(1) time and space.
+
+**Solution:**
+
+```js
+function isPowerOfTwo(n) {
+  return n > 0 && (n & (n - 1)) === 0;        // parentheses needed: === binds tighter than &
+}
+```
+```python
+def isPowerOfTwo(n):
+    return n > 0 and n & (n - 1) == 0         # exactly one 1 bit
+```
+
+</details>
+<!-- solved:end -->
+
+## Not on the list (on purpose)
+These come up in the frequency data but are a bad trade with 14 days. If one appears in an interview, say the brute force
+clearly, then reason toward the idea; partial credit is real.
+
+| Topic | Seen at | Why it's skipped |
+|---|---|---|
+| Median of Two Sorted Arrays (binary search on partitions) | Amazon, Google, Microsoft, Meta lists | Hard, and the high frequency is mostly popularity noise |
+| Basic Calculator I-III (expression parsing) | Microsoft | Stack-based; do 150 + 394 first. Basic Calculator II (227) is the one to try in maintenance |
+| Largest Rectangle in Histogram | Microsoft, DoorDash | Monotonic stack, Hard. Try it after Daily Temperatures feels easy |
+| Segment tree / Fenwick (BIT) | rare at intern level | Long to write, almost never required for co-op rounds |
+| KMP / rolling hash (string matching) | rare | Built-in `indexOf` / `in` is accepted in interviews |
+| Minimum spanning tree, Floyd-Warshall, A* | rare | Dijkstra + BFS + union-find cover the graph questions you'll actually see |
+| Bitmask DP, digit DP, interval DP | rare | Beyond 1-D DP and simple 2-D grids, return on time is low |
+| Cyclic sort / index marking (41 First Missing Positive) | some lists | It's the Day 1 stretch; learn it only if you finish the core |
