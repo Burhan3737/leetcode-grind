@@ -1,0 +1,33 @@
+// Log one attempt (a new problem OR a review re-solve) to tracker.csv.
+//
+// Usage:
+//   node tools/log.js <lc#> "<name>" <pattern> <E|M|H> <minutes> <G|Y|R> "<key insight>"
+//
+// Example:
+//   node tools/log.js 1 "Two Sum" hashing E 9 G "store value->index; look up target-x before inserting"
+//
+// Result codes (be honest, this drives your review schedule):
+//   G = green : solved alone, inside the time cap (Easy 15 min, Medium 25 min)
+//   Y = yellow: solved alone but over the cap, OR needed one small hint
+//   R = red   : needed the solution / could not finish
+//
+// Patterns (use these exact words so the stats group correctly):
+//   hashing two-pointers sliding-window prefix-sum stack binary-search linked-list
+//   tree-dfs tree-bfs bst heap intervals graph-grid graph-bfs topo-sort union-find
+//   dijkstra design simulation trie monotonic-deque line-sweep bits dp-1d dp-2d backtracking greedy string practical
+const { appendRow, today, dayNumber } = require('./csv');
+
+const [lc, name, pattern, diff, minutes, result, ...rest] = process.argv.slice(2);
+const insight = rest.join(' ');
+
+const fail = (msg) => { console.error('ERROR: ' + msg); console.error('Usage: node tools/log.js <lc#> "<name>" <pattern> <E|M|H> <minutes> <G|Y|R> "<insight>"'); process.exit(1); };
+if (!lc || !name || !pattern || !diff || !minutes || !result) fail('missing arguments');
+if (!/^[EMH]$/i.test(diff)) fail('diff must be E, M or H');
+if (!/^[GYR]$/i.test(result)) fail('result must be G, Y or R');
+if (!/^\d+$/.test(minutes)) fail('minutes must be a whole number');
+if (!insight) fail('write the key insight in one line. This is the part that makes you remember it.');
+
+const date = today();
+appendRow({ date, day: dayNumber(date), lc, name, pattern: pattern.toLowerCase(), diff: diff.toUpperCase(), minutes, result: result.toUpperCase(), insight });
+console.log(`logged: LC ${lc} ${name} [${result.toUpperCase()}] on day ${dayNumber(date)}`);
+console.log('run `node tools/review.js` to see what is due.');
