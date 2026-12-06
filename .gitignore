@@ -1,0 +1,25 @@
+# ---- Personal progress: everyone's own, never committed ----
+# Your attempt log (Log button / node tools/log.js)
+tracker.csv
+# Checked-off tasks in the app
+progress.json
+# Journal notes, one file per day
+notes/
+# Your start date and language (created on first run)
+tools/config.json
+# Your attempt files (node tools/new.js); the templates are shared
+solutions/*
+!solutions/_template.js
+!solutions/_template.py
+# Your practical solutions (created from starter.* the first time you run the tests)
+practicals/*/solution.js
+practicals/*/solution.py
+
+# ---- Local / generated ----
+.agentTempWork/
+.claude/
+node_modules/
+__pycache__/
+*.pyc
+.DS_Store
+Thumbs.db
