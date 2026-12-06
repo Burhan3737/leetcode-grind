@@ -1,0 +1,125 @@
+# LeetCode Grind: the 14-day system
+
+**Goal:** pass the OA and the coding rounds for co-ops and internships at companies like Amazon, Shopify, Google, Microsoft, Meta,
+Uber, Lyft, DoorDash, Stripe and the rest of the list, **in JavaScript (or Python: everything exists in both), starting from rusty, in 14 days.**
+
+**The bet:** these companies don't ask "all of LeetCode". Across every reported intern process for your targets,
+the same ~15 patterns cover nearly everything (see the heatmap in [COMPANY_INTEL.md](COMPANY_INTEL.md)). So we learn
+**patterns, not problems**: ~70 core problems, each solved, logged, and **re-solved from blank** on a spaced schedule
+until you own it. Volume without retention is how people grind 300 problems and still freeze.
+
+**Honest framing:** no plan can guarantee an offer. Interviews have variance, and some depend on team matching and
+headcount. What this system does guarantee, if you follow it, is that **coding skill won't be the reason you
+don't get one.** On Day 14 you'll be able to clear the OA format each company uses and handle a live medium out loud.
+
+---
+
+## The Grind board (web app)
+Double-click **`grind.bat`**, or run `node app/server.js` and open **http://localhost:4321**. No install needed.
+- **Today**: your review queue, today's core problems, tasks, stretch, and anything you've fallen behind on.
+  Each problem has **Start timer** (a stopwatch that warns you at the time caps) and **Log** (writes the same `tracker.csv` the terminal tools use).
+- **The 14-column strip** at the top is your whole two weeks: one square per problem, filled green / yellow / red as you log.
+- **Journal**: your learning notes, one page per day. **Start timer** opens a notes box under the problem, so you can
+  write down approaches, dead ends and what clicked *while* you work. Each day also has a "What I learned today" section
+  for techniques and patterns. Notes save as you type to `notes/YYYY-MM-DD.md`, plain markdown you can also open in VS Code.
+  The search covers all your days.
+- **14-day plan**, **Notebook** (every attempt + your insight lines, searchable), and every guide in this repo, rendered.
+- It reads `ROADMAP.md` and `tracker.csv` live: edit the markdown or log from the terminal, refresh, and it's there.
+
+**Your data stays on your machine.** The first run creates `tools/config.json`, which sets your start date: today is
+Day 0 (setup) and tomorrow is Day 1. Edit `"start"` in that file to pick another day. Your attempt log (`tracker.csv`),
+task checkmarks (`progress.json`), journal (`notes/`), solution files and `config.json` are all in `.gitignore`, so you
+can fork or pull this repo without ever committing your progress.
+
+## Start here (in order)
+1. This file (10 min)
+2. [ROADMAP.md](ROADMAP.md): the day-by-day plan with every problem linked. **Your daily driver.**
+3. [JS_SURVIVAL_KIT.md](JS_SURVIVAL_KIT.md): the 12 JS traps that silently fail OAs (10 min, re-read on Day 7).
+   Interviewing in Python instead? Read [PYTHON_SURVIVAL_KIT.md](PYTHON_SURVIVAL_KIT.md), set `"language": "py"` in
+   `tools/config.json`, and pick **Python** in the app's header so Patterns shows Python code. Decide by Day 2.
+4. [PATTERNS.md](PATTERNS.md): read **only the section for the day**. Don't read ahead.
+5. [INTERVIEW_PLAYBOOK.md](INTERVIEW_PLAYBOOK.md): the solving protocol (now), the OA and live-round scripts (Day 7+)
+6. [COMPANY_INTEL.md](COMPANY_INTEL.md): what each company asks + Day 13 company packs
+7. [RESEARCH.md](RESEARCH.md): the GitHub frequency data behind the problem choices, and what changed because of it
+
+| Folder | What it is |
+|---|---|
+| `toolkit/ds.js` | Heap, Queue, UnionFind + helpers. JS doesn't have them. **You'll type Heap from memory by Day 8.** |
+| `toolkit/ds.py` | Python equivalent: how to use `heapq` / `deque`, plus `UnionFind`, `freq`, `grid`, `lower_bound` (Python has the heap and queue built in) |
+| `solutions/` | One file per attempt (`node tools/new.js` creates `.js` or, with `--py` or the config setting, `.py`) |
+| `practicals/` | Three multi-level "build then extend" problems with tests: Dasher payout (DoorDash), in-memory DB and banking system (CodeSignal's multi-level format: Instacart, Intuit, Stripe-style) |
+| `tools/` | `log.js` (record an attempt), `review.js` (today's review queue + stats), `new.js` (scaffold a file) |
+| `tracker.csv` | Every attempt you make. Your stats and your personal cheat sheet (the `insight` column). |
+| `notes/` | Your journal: one markdown file per day (`2026-12-03.md`). Written by the app's Journal and timer notes box. Hand edits are fine; keep the `<!-- section: ... -->` lines. |
+| `app/` | The Grind board web app (`server.js` + `index.html`, zero dependencies). `progress.json` stores task checkmarks. |
+
+---
+
+## The rules (non-negotiable)
+1. **No AI while practising.** Turn off Copilot/autocomplete for this folder (VS Code: click the Copilot icon in the
+   status bar → disable for workspace; or `"github.copilot.enable": {"*": false}` in `.vscode/settings.json`).
+   You're rebuilding the muscle that years of AI-assisted work let go. OAs are proctored, and Scotiabank bans AI outright.
+2. **Timer on every problem.** Caps in [INTERVIEW_PLAYBOOK.md](INTERVIEW_PLAYBOOK.md#time-caps-practice). When you hit
+   the cap: read the approach (not the code), close it, write it yourself, log it **R**. No shame. That's the system working.
+3. **Log every attempt, honestly.** G/Y/R drives the review queue. Logging a Y as G only hurts you.
+4. **The review queue comes first every day.** Re-solving yesterday's reds from a blank file is worth more than new problems.
+5. **Write the one-line insight.** "Sorted + pair → two pointers from both ends." That line is what you'll remember in the interview.
+6. **Sleep ≥ 7 hours.** Memory consolidation happens in sleep. An all-nighter undoes the spaced repetition.
+
+## The daily loop
+
+**Full day (~6 h).** Do this on most days:
+| Block | Time | What |
+|---|---|---|
+| 1. Review | 30-60 min | `node tools/review.js` → re-solve everything due, from a **blank file** (`node tools/new.js` makes a fresh `.r2.js`). Log each. |
+| 2. Learn | 30 min | Read today's [PATTERNS.md](PATTERNS.md) section. **Type the template twice from memory** in a scratch file. |
+| 3. Core | 2.5-3 h | Today's core problems in [ROADMAP.md](ROADMAP.md), in order (they're sequenced easy → hard). Protocol + timer. |
+| — | 15 min | Break. Walk. Away from the screen. |
+| 4. Stretch / mock | 1 h | Stretch problems, or the mock if today has one. |
+| 5. Talk-aloud rep (Day 6+) | 20 min | One problem out loud, plain editor, phone recording (below). |
+| 6. Close | 10 min | `node tools/review.js` → check stats, check off ROADMAP boxes, write 3 lines in the Journal's "What I learned today", note tomorrow's first problem. |
+
+**Minimum day (~3 h)**, when life happens: Block 1 + Block 3 (core only) + Block 6. **Never zero.** One bad day is
+fine. Two zero days in a row breaks the spaced repetition.
+
+### The talk-aloud rep (from Day 6)
+Live rounds fail for people who can solve the problem but can't **think out loud while coding**. Once a day: pick a
+problem you solved yesterday, open a plain text editor (no autocomplete, don't run it), start a voice recorder,
+and do the full [45-minute script](INTERVIEW_PLAYBOOK.md#the-45-minute-live-round-script) as if an interviewer were
+there. Listen to 2 minutes of it back. You'll hear the silences. Fixing those silences is the skill.
+
+## Commands
+```bash
+node tools/new.js 49 group-anagrams          # creates solutions/0049-group-anagrams.js from the template, start timer
+node tools/new.js 49 group-anagrams --py     # same, as solutions/0049-group-anagrams.py (Python track)
+node solutions/0049-group-anagrams.js        # runs your tests
+node tools/log.js 49 "Group Anagrams" hashing M 22 G "key = sorted chars; Map key -> list"
+node tools/review.js                         # what's due today + weak patterns
+node toolkit/ds.test.js                      # sanity check for the toolkit (Python: python toolkit/test_ds.py)
+node practicals/p1-dasher-payout/test.js 2   # practical, levels 1-2 (Python: python practicals/p1-dasher-payout/test.py 2)
+```
+Patterns for `log.js`: `hashing two-pointers sliding-window prefix-sum stack binary-search linked-list tree-dfs
+tree-bfs bst heap intervals graph-grid graph-bfs topo-sort union-find dijkstra design simulation trie monotonic-deque line-sweep bits dp-1d dp-2d
+backtracking greedy string practical`
+
+**Using LeetCode directly?** Totally fine (and faster for submitting against hidden tests). Solve on LeetCode, then
+still run `node tools/log.js`. The tracker is the system, the editor isn't.
+
+## Checkpoints: are you on track?
+| When | Target | If you miss it |
+|---|---|---|
+| Day 3 | Easy problems mostly G; you can name the pattern within 2 min for Day 1-3 problems | Cut stretch, add a minimum-day review session |
+| Day 5 (mini-mock) | Both mini-mock problems solved in 45 min | Day 6 morning: redo Days 1-4 reds before trees |
+| Day 7 (Mock #1) | Q1 + Q2 solved in 70 min | Normal at this point. Q3/Q4 come with Phase 2. |
+| Day 10 (Mock #2) | Q1 + Q2 + partial Q3 | Day 11: swap 2 core problems for re-solving your weakest pattern |
+| Day 14 (Final) | Q1 + Q2 + Q3 (or Q4) in 70 min; ≥ 70% of patterns at ≥ 50% green in `review.js` | Maintenance mode targets your weakest 2 patterns first |
+
+## If you fall behind
+- **Never skip the review queue to catch up on new problems.** Drop stretch first, then the last core problem of the day.
+- If you're more than 1 day behind by Day 8: **drop Day 12 (DP/backtracking) to a half day.** It's the lowest-yield
+  day for your target list.
+- If an OA invite arrives: [INTERVIEW_PLAYBOOK.md → "An OA invite just landed"](INTERVIEW_PLAYBOOK.md#an-oa-invite-just-landed).
+
+## Optional spend
+**LeetCode Premium (one month)** is worth it *only once an invite arrives*: it unlocks company-tagged problem lists
+sorted by recent frequency. Not needed before then. The roadmap only uses free problems.
