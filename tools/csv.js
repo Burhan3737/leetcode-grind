@@ -78,9 +78,13 @@ function readConfig() {
   return JSON.parse(fs.readFileSync(CONFIG, 'utf8'));
 }
 
+function saveConfig(cfg) {
+  fs.writeFileSync(CONFIG, JSON.stringify(cfg, null, 2) + '\n');
+}
+
 function dayNumber(ymd) {
   const { start } = readConfig();
   return daysBetween(start, ymd) + 1;
 }
 
-module.exports = { ROOT, TRACKER, readRows, appendRow, today, addDays, daysBetween, dayNumber, readConfig };
+module.exports = { ROOT, TRACKER, readRows, appendRow, today, addDays, daysBetween, dayNumber, readConfig, saveConfig };

@@ -244,6 +244,11 @@ textarea.note { min-height: 160px; font-family: var(--mono); font-size: 14px; li
 /* dialog */
 dialog { border: 2px solid var(--ink); border-radius: 6px; padding: 0; width: min(560px, calc(100vw - 24px)); background: var(--paper); color: var(--ink); }
 dialog::backdrop { background: rgba(23, 32, 51, .45); }
+#startDlg .quick { display: flex; flex-wrap: wrap; gap: 8px; margin: 14px 0 16px; }
+#startDlg input[type="date"] { font: inherit; padding: 7px 10px; border: 1.5px solid var(--ink); border-radius: 4px; background: var(--white); }
+#startDlg .small-print { font-size: 13px; margin: 14px 0 0; }
+.linkbtn { background: none; border: 0; padding: 0; font: inherit; color: inherit; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; text-decoration-color: var(--rule); }
+.linkbtn:hover { color: var(--ink); text-decoration-color: var(--ink); }
 dialog form { padding: 24px 26px 22px; }
 dialog h2 { margin: 0 0 4px; font-size: 24px; font-variation-settings: "wdth" 115; }
 .field { margin: 14px 0 0; }
@@ -339,6 +344,25 @@ input.w100, select.w100 { width: 100%; }
       <button class="btn ghost" type="button" id="logCancel">Cancel</button>
       <button class="btn solid" type="submit">Log attempt</button>
     </div>
+  </form>
+</dialog>
+
+<dialog id="startDlg" aria-labelledby="startTitle">
+  <form method="dialog" id="startForm" novalidate>
+    <h2 id="startTitle">When does your 14 days start?</h2>
+    <p class="sub">Pick your Day 1. The day before it is Day 0, the setup day. The plan's dates and today's day number follow it.</p>
+    <div class="quick">
+      <button class="btn small" type="button" data-start-quick="1">Today is Day 1</button>
+      <button class="btn small" type="button" data-start-quick="0">Today is Day 0 (start tomorrow)</button>
+    </div>
+    <div class="field"><label for="f-start">Day 1 is</label><input id="f-start" name="start" type="date" required></div>
+    <p class="sub" id="startPreview"></p>
+    <ul class="errors" id="startErr" hidden></ul>
+    <div class="formacts">
+      <button class="btn ghost" type="button" id="startCancel">Cancel</button>
+      <button class="btn solid" type="submit">Save start date</button>
+    </div>
+    <p class="sub small-print">Problems you already logged keep their dates. Saved to tools/config.json, which stays out of git.</p>
   </form>
 </dialog>
 
@@ -528,6 +552,30 @@ function renderList(items) {
 }
 
 // ===================================================================== helpers
+// ---- dates come from YOUR start date (tools/config.json), not from the dates written in ROADMAP.md
+function ymdToDate(ymd) {
+  const parts = ymd.split('-');
+  return new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]));
+}
+function dateToYmd(d) {
+  const p = (n) => String(n).padStart(2, '0');
+  return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`;
+}
+function addDaysYmd(ymd, n) {
+  const d = ymdToDate(ymd);
+  d.setDate(d.getDate() + n);
+  return dateToYmd(d);
+}
+const WEEKDAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+function niceDate(ymd) {   // "2026-12-07" -> "Mon Dec 7" (same style as ROADMAP.md)
+  const d = ymdToDate(ymd);
+  return `${WEEKDAYS[d.getDay()]} ${MONTHS[d.getMonth()]} ${d.getDate()}`;
+}
+function dayDate(n) {      // calendar date of plan day n (Day 1 = start, Day 0 = the day before)
+  return niceDate(addDaysYmd(S.start, n - 1));
+}
+
 function clampDay(d) { return Math.max(0, Math.min(14, d)); }
 function dayOf(n) { return S.days.find((d) => d.day === n); }
 function statusOf(lc) { const p = S.byLc.get(String(lc)); return p ? p.last : ''; }
@@ -602,7 +650,7 @@ function renderHero(intro) {
   const d = clampDay(S.day);
   const day = dayOf(d);
   const word = S.day < 0 ? 'Starts soon' : S.day > 14 ? 'Maintenance' : `Day ${S.day}`;
-  const sub = S.day < 0 ? `Day 1 is ${S.start}` : S.day > 14 ? 'Past day 14: keep the review queue alive' : 'of 14';
+  const sub = S.day < 0 ? `Day 1 is ${niceDate(S.start)}` : S.day > 14 ? 'Past day 14: keep the review queue alive' : 'of 14';
   let k = 0;
   const cols = S.days.map((dd) => {
     const probs = dd.items.filter((x) => x.kind === 'problem');
@@ -629,6 +677,7 @@ function renderHero(intro) {
       <p class="dayof">${esc(sub)}</p>
       <p class="daytitle">${day ? esc(day.title) : ''}</p>
       <p class="daymeta">${esc(S.now)} · ${S.totals.unique} problems tried · ${S.due.length} due for review</p>
+      <p class="daymeta"><button class="linkbtn" type="button" id="startBtn" title="Change your start date">Day 1: ${esc(niceDate(S.start))} · change</button></p>
     </div>
     <div>
       <div class="strip ${intro ? 'intro' : ''}">${cols}</div>
@@ -651,7 +700,7 @@ function viewToday() {
   const behind = S.days.filter((x) => x.day < d).flatMap((x) => x.items.filter((i) => i.kind === 'problem' && i.section === 'core' && !statusOf(i.lc)).map((i) => ({ i, x })));
 
   let banner = '';
-  if (S.day < 0) banner = `<p class="banner">Your plan starts on ${esc(S.start)}. Showing Day 0 so you can set up early.</p>`;
+  if (S.day < 0) banner = `<p class="banner">Your plan starts on ${esc(niceDate(S.start))}. Showing Day 0 so you can set up early.</p>`;
   if (S.day > 14) banner = `<p class="banner">The 14 days are done. Maintenance mode: clear the review queue daily, do 2 problems from the company pack that matches your next interview, and one 70-minute mock every 3 days.</p>`;
 
   const main = `
@@ -710,7 +759,7 @@ function viewPlan() {
     const tasks = d.items.filter((x) => x.kind === 'task');
     const done = core.filter((x) => statusOf(x.lc)).length;
     html += `<section class="day ${d.day === S.day ? 'is-today' : ''}" id="day-${d.day}">
-      <div class="dayhead"><span class="dn">Day ${d.day}</span><h3>${esc(d.title)}</h3><span class="meta">${esc(d.date)}${core.length ? ` · ${done} of ${core.length} core tried` : ''}</span></div>
+      <div class="dayhead"><span class="dn">Day ${d.day}</span><h3>${esc(d.title)}</h3><span class="meta">${esc(dayDate(d.day))}${core.length ? ` · ${done} of ${core.length} core tried` : ''}</span></div>
       ${d.learn ? `<div class="prose"><p>Learn: ${inline(d.learn)}</p></div>` : ''}
       ${d.why ? `<div class="prose"><p>${inline(d.why)}</p></div>` : ''}
       ${core.length ? `<ul class="rows">${core.map((x) => problemRow(x, d)).join('')}</ul>` : ''}
@@ -1029,6 +1078,54 @@ function openLog(p = {}, minutes = '', viaTimer = false) {
   dlg.showModal();
   (p.lc ? (minutes ? $('#r-G') : $('#f-min')) : $('#f-lc')).focus();
 }
+// ---- start date dialog (the "Day 1: ... · change" button in the header area)
+const startDlg = $('#startDlg');
+function startPreview() {
+  const v = $('#f-start').value;
+  if (!v) {
+    $('#startPreview').textContent = '';
+    return;
+  }
+  const today = localDate();
+  const n = Math.round((ymdToDate(today) - ymdToDate(v)) / 86400000) + 1;   // today's day number with this start
+  let when = `Today would be Day ${n}.`;
+  if (n < 0) when = `Today is before Day 0: the plan begins on ${niceDate(addDaysYmd(v, -1))} (Day 0).`;
+  if (n > 14) when = `Today would be past Day 14.`;
+  $('#startPreview').textContent = `Day 1 is ${niceDate(v)}, Day 14 is ${niceDate(addDaysYmd(v, 13))}. ${when}`;
+}
+function openStart() {
+  $('#f-start').value = S.start;
+  $('#startErr').hidden = true;
+  startPreview();
+  startDlg.showModal();
+  $('#f-start').focus();
+}
+document.addEventListener('click', (e) => {
+  if (e.target.closest('#startBtn')) openStart();
+  const q = e.target.closest('[data-start-quick]');
+  if (q) {
+    // "Today is Day 1" -> start today; "Today is Day 0" -> start tomorrow
+    $('#f-start').value = addDaysYmd(localDate(), q.dataset.startQuick === '1' ? 0 : 1);
+    startPreview();
+  }
+});
+$('#f-start').addEventListener('input', startPreview);
+$('#startCancel').addEventListener('click', () => startDlg.close());
+$('#startForm').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const r = await fetch('/api/config', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ start: $('#f-start').value }) });
+  const j = await r.json();
+  if (!r.ok) {
+    $('#startErr').innerHTML = (j.errors || ['Could not save.']).map((x) => `<li>${esc(x)}</li>`).join('');
+    $('#startErr').hidden = false;
+    return;
+  }
+  startDlg.close();
+  await load();
+  await route();
+  toast(`Start date saved. Today is Day ${S.day}.`);
+});
+
 $('#logCancel').addEventListener('click', () => dlg.close());
 $('#logAny').addEventListener('click', () => openLog());
 form.addEventListener('submit', async (e) => {
