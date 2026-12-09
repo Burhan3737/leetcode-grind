@@ -5,6 +5,8 @@ tracker.csv
 progress.json
 # Journal notes, one file per day
 notes/
+# Agent chats (Understand and Grill), one markdown file per chat
+chats/
 # Your start date and language (created on first run)
 tools/config.json
 # Your attempt files (node tools/new.js); the templates are shared

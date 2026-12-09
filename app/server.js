@@ -1,4 +1,4 @@
-// Grind board: local web app for the 14-day system. Zero dependencies.
+// Grind board: local web app for the 14-day system. No dependencies, except the optional Agent (npm install).
 //
 //   node app/server.js            -> http://localhost:4321
 //   PORT=5000 node app/server.js  -> custom port
@@ -13,6 +13,7 @@ const { ROOT, readRows, appendRow, today, dayNumber, readConfig, saveConfig } = 
 const { analyze } = require('../tools/schedule');
 const { parseRoadmap, parseSolved } = require('./roadmap');
 const notes = require('../tools/notes');
+const agent = require('./agent');   // the Agent: Understand and Grill chats (Claude Agent SDK); optional: needs npm install
 
 const PORT = Number(process.env.PORT || 4321);
 const PROGRESS = path.join(ROOT, 'progress.json');
@@ -118,6 +119,25 @@ const server = http.createServer(async (req, res) => {
       return send(res, 200, state());
     }
 
+    if (req.method === 'GET' && url.pathname === '/api/agent/status') {
+      return send(res, 200, await agent.status(url.searchParams.has('fresh')));
+    }
+    if (req.method === 'POST' && url.pathname === '/api/agent/login') return send(res, 200, agent.openLoginTerminal());
+    if (req.method === 'GET' && url.pathname === '/api/agent/chats') {
+      const r = agent.list();
+      return send(res, r.status, r.body);
+    }
+    if (req.method === 'GET' && url.pathname === '/api/agent/chat') {
+      const r = agent.get(url.searchParams.get('id'));
+      return send(res, r.status, r.body);
+    }
+    if (req.method === 'POST' && url.pathname.startsWith('/api/agent/')) {
+      const action = url.pathname.slice('/api/agent/'.length);
+      const handlers = { start: agent.start, turn: agent.turn, delete: agent.remove, import: agent.importLegacy };
+      if (!handlers[action]) return send(res, 404, { error: 'Not found' });
+      const r = await handlers[action](await readBody(req));
+      return send(res, r.status, r.body);
+    }
     if (req.method === 'POST' && url.pathname === '/api/notes') {
       const b = await readBody(req);
       const date = String(b.date || today()), key = String(b.key || '');
