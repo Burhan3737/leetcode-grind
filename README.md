@@ -24,11 +24,27 @@ Double-click **`grind.bat`**, or run `node app/server.js` and open **http://loca
   for techniques and patterns. Notes save as you type to `notes/YYYY-MM-DD.md`, plain markdown you can also open in VS Code.
   The search covers all your days.
 - **14-day plan**, **Notebook** (every attempt + your insight lines, searchable), and every guide in this repo, rendered.
+- **Agent**: chats with Claude about your prep, listed in a sidebar like any chat app (search them, filter by mode,
+  reopen and continue them). Two modes:
+  - **Understand**: a tutor. Pick a problem (or click **Understand** on any problem row) or just ask anything: a
+    pattern, a data structure, "what should I work on today?". It teaches in small steps with traced examples, then
+    makes you explain it back, and ticks off the same checklist the Grill uses, but only when *you* show it.
+    It knows your log, your weak patterns and your plan.
+  - **Grill**: an interviewer questions you on one problem until you can explain all of it: restate, brute force, key
+    insight, optimal approach, complexity, edge cases, dry run, code. It never gives you the answer, it knows your log
+    history, and it is brutal when you miss the target (every checkpoint, inside the time cap, no hints). At the end,
+    **Log this attempt** fills in the result for you.
+
+  The loop that gets you through interviews: **Understand** a problem until every checkpoint is green, then
+  **Grill me on this** to prove it under the clock. A new chat also lists what's up next (reviews due, today's problems).
+  Runs on the Claude Agent SDK with your Claude account: `grind.bat` installs it on first run (or run `npm install`), then
+  the Agent tab has a **Sign in to Claude** button (or run `npm run login`, or set `ANTHROPIC_API_KEY`). Your login stays
+  in your user profile, not in this folder. Every chat is saved as a readable markdown file in `chats/`.
 - It reads `ROADMAP.md` and `tracker.csv` live: edit the markdown or log from the terminal, refresh, and it's there.
 
 **Your data stays on your machine.** The first run creates `tools/config.json`, which sets your start date: today is
 Day 0 (setup) and tomorrow is Day 1. To pick another day, click **"Day 1: ... · change"** under the big day number. Your attempt log (`tracker.csv`),
-task checkmarks (`progress.json`), journal (`notes/`), solution files and `config.json` are all in `.gitignore`, so you
+task checkmarks (`progress.json`), journal (`notes/`), Agent chats (`chats/`), solution files and `config.json` are all in `.gitignore`, so you
 can fork or pull this repo without ever committing your progress.
 
 ## Start here (in order)
