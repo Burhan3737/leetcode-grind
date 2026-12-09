@@ -27,7 +27,7 @@ Double-click **`grind.bat`**, or run `node app/server.js` and open **http://loca
 - It reads `ROADMAP.md` and `tracker.csv` live: edit the markdown or log from the terminal, refresh, and it's there.
 
 **Your data stays on your machine.** The first run creates `tools/config.json`, which sets your start date: today is
-Day 0 (setup) and tomorrow is Day 1. Edit `"start"` in that file to pick another day. Your attempt log (`tracker.csv`),
+Day 0 (setup) and tomorrow is Day 1. To pick another day, click **"Day 1: ... · change"** under the big day number. Your attempt log (`tracker.csv`),
 task checkmarks (`progress.json`), journal (`notes/`), solution files and `config.json` are all in `.gitignore`, so you
 can fork or pull this repo without ever committing your progress.
 

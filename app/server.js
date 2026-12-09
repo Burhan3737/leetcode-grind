@@ -9,7 +9,7 @@
 const http = require('http');
 const fs = require('fs');
 const path = require('path');
-const { ROOT, readRows, appendRow, today, dayNumber, readConfig } = require('../tools/csv');
+const { ROOT, readRows, appendRow, today, dayNumber, readConfig, saveConfig } = require('../tools/csv');
 const { analyze } = require('../tools/schedule');
 const { parseRoadmap, parseSolved } = require('./roadmap');
 const notes = require('../tools/notes');
@@ -97,6 +97,18 @@ const server = http.createServer(async (req, res) => {
       return send(res, 200, state());
     }
 
+    if (req.method === 'POST' && url.pathname === '/api/config') {
+      // set the start date (Day 1) from the app; the language setting is kept as it is
+      const b = await readBody(req);
+      const start = String(b.start || '');
+      const m = start.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+      const real = m && new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3])).getDate() === Number(m[3]);
+      if (!real) return send(res, 400, { errors: ['Pick a valid date.'] });
+      const cfg = readConfig();
+      cfg.start = start;
+      saveConfig(cfg);
+      return send(res, 200, state());
+    }
     if (req.method === 'POST' && url.pathname === '/api/progress') {
       const b = await readBody(req);
       if (!/^d\d+-[a-z0-9]+$/.test(String(b.id || ''))) return send(res, 400, { errors: ['Unknown task id.'] });
