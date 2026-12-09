@@ -118,6 +118,15 @@ function parseRoadmap(root) {
     // other bullets inside a day (talk-aloud reps etc.)
     day.notes.push(trimmed.replace(/^- /, ''));
   }
+  // a line that lists several problems carries no (E)/(M)/(H): take the difficulty from PATTERNS.md
+  let diffs = null;
+  for (const d of days) {
+    for (const it of d.items) {
+      if (it.kind !== 'problem' || it.diff) continue;
+      if (!diffs) diffs = difficultiesFromPatterns(root);
+      if (diffs[it.lc]) it.diff = diffs[it.lc];
+    }
+  }
   return { days, phases };
 }
 
@@ -135,6 +144,20 @@ function parseSolved(root) {
     if (d && !solved[d[1]]) solved[d[1]] = section;
   }
   return solved;
+}
+
+// lc -> 'E' | 'M' | 'H', from each worked solution's header: <summary><b>1. Two Sum</b> (Easy, Day 0)</summary>
+function difficultiesFromPatterns(root) {
+  let md = '';
+  try { md = fs.readFileSync(path.join(root, 'PATTERNS.md'), 'utf8'); } catch { return {}; }
+  const out = {};
+  const re = /<details id="lc-(\d+)">\s*<summary>.*?\((Easy|Medium|Hard)\b/g;
+  let m = re.exec(md);
+  while (m) {
+    if (!out[m[1]]) out[m[1]] = m[2][0];
+    m = re.exec(md);
+  }
+  return out;
 }
 
 module.exports = { parseRoadmap, extractProblems, parseSolved };
