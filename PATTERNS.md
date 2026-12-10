@@ -678,6 +678,75 @@ def firstMissingPositive(nums):
 ```
 
 </details>
+
+<details id="lc-706">
+<summary><b>706. Design HashMap</b> (Easy)</summary>
+
+**[706. Design HashMap](https://leetcode.com/problems/design-hashmap/)** (Easy).
+
+**Key idea:** Use a fixed array of prime-sized buckets (e.g., 1009) with separate chaining. Each bucket holds `[key, value]` pairs. Hash with `key % size`; update in place if found, else push.
+
+**Complexity:** Average O(1) time per operation, O(n + B) space.
+
+```js
+class MyHashMap {
+  constructor() {
+    this.size = 1009;
+    this.buckets = Array.from({ length: this.size }, () => []);
+  }
+  _hash(key) { return key % this.size; }
+  put(key, value) {
+    const b = this.buckets[this._hash(key)];
+    for (const pair of b) {
+      if (pair[0] === key) { pair[1] = value; return; }
+    }
+    b.push([key, value]);
+  }
+  get(key) {
+    for (const [k, v] of this.buckets[this._hash(key)]) {
+      if (k === key) return v;
+    }
+    return -1;
+  }
+  remove(key) {
+    const b = this.buckets[this._hash(key)];
+    const i = b.findIndex(([k]) => k === key);
+    if (i !== -1) b.splice(i, 1);
+  }
+}
+```
+```python
+class MyHashMap:
+    def __init__(self):
+        self.size = 1009
+        self.buckets = [[] for _ in range(self.size)]
+
+    def _hash(self, key: int) -> int:
+        return key % self.size
+
+    def put(self, key: int, value: int) -> None:
+        b = self.buckets[self._hash(key)]
+        for pair in b:
+            if pair[0] == key:
+                pair[1] = value
+                return
+        b.append([key, value])
+
+    def get(self, key: int) -> int:
+        for k, v in self.buckets[self._hash(key)]:
+            if k == key:
+                return v
+        return -1
+
+    def remove(self, key: int) -> None:
+        b = self.buckets[self._hash(key)]
+        for i, (k, _) in enumerate(b):
+            if k == key:
+                b.pop(i)
+                return
+```
+</details>
+
 <!-- solved:end -->
 
 ## 2. Two pointers
@@ -1206,6 +1275,184 @@ def longestPalindrome(s):
 ```
 
 </details>
+
+<details id="lc-977">
+<summary><b>977. Squares of a Sorted Array</b> (Easy)</summary>
+
+**[977. Squares of a Sorted Array](https://leetcode.com/problems/squares-of-a-sorted-array/)** (Easy).
+
+**Key idea:** Because negatives square to positives, the largest squares sit at the two outer ends. Compare `|nums[l]|` and `|nums[r]|` and fill the result array from right to left.
+
+**Complexity:** O(n) time, O(n) output space.
+
+```js
+function sortedSquares(nums) {
+  const res = new Array(nums.length);
+  let l = 0, r = nums.length - 1, pos = nums.length - 1;
+  while (l <= r) {
+    if (Math.abs(nums[l]) > Math.abs(nums[r])) {
+      res[pos--] = nums[l] * nums[l];
+      l++;
+    } else {
+      res[pos--] = nums[r] * nums[r];
+      r--;
+    }
+  }
+  return res;
+}
+```
+```python
+def sortedSquares(nums: list[int]) -> list[int]:
+    res = [0] * len(nums)
+    l, r, pos = 0, len(nums) - 1, len(nums) - 1
+    while l <= r:
+        if abs(nums[l]) > abs(nums[r]):
+            res[pos] = nums[l] * nums[l]
+            l += 1
+        else:
+            res[pos] = nums[r] * nums[r]
+            r -= 1
+        pos -= 1
+    return res
+```
+</details>
+
+<details id="lc-151">
+<summary><b>151. Reverse Words in a String</b> (Medium)</summary>
+
+**[151. Reverse Words in a String](https://leetcode.com/problems/reverse-words-in-a-string/)** (Medium).
+
+**Key idea:** Scan backwards (or split on whitespace, filter empty tokens, and reverse). Scanning with two pointers from the right avoids regex overhead and cleanly collapses multiple spaces.
+
+**Complexity:** O(n) time, O(n) space.
+
+```js
+function reverseWords(s) {
+  const words = [];
+  let i = s.length - 1;
+  while (i >= 0) {
+    while (i >= 0 && s[i] === ' ') i--;
+    if (i < 0) break;
+    let j = i;
+    while (j >= 0 && s[j] !== ' ') j--;
+    words.push(s.slice(j + 1, i + 1));
+    i = j - 1;
+  }
+  return words.join(' ');
+}
+```
+```python
+def reverseWords(s: str) -> str:
+    return " ".join(reversed(s.split()))
+```
+</details>
+
+
+<details id="lc-88">
+<summary><b>88. Merge Sorted Array</b> (Easy)</summary>
+
+**[88. Merge Sorted Array](https://leetcode.com/problems/merge-sorted-array/)** (Easy).
+
+**Key idea:** Fill `nums1` from the back (`k = m + n - 1`) using pointers `i = m - 1` and `j = n - 1` so we never overwrite unread elements of `nums1`.
+
+**Complexity:** O(m + n) time, O(1) extra space.
+
+```js
+function merge(nums1, m, nums2, n) {
+  let i = m - 1, j = n - 1, k = m + n - 1;
+  while (j >= 0) {
+    if (i >= 0 && nums1[i] > nums2[j]) nums1[k--] = nums1[i--];
+    else nums1[k--] = nums2[j--];
+  }
+}
+```
+```python
+def merge(nums1: list[int], m: int, nums2: list[int], n: int) -> None:
+    i, j, k = m - 1, n - 1, m + n - 1
+    while j >= 0:
+        if i >= 0 and nums1[i] > nums2[j]:
+            nums1[k] = nums1[i]
+            i -= 1
+        else:
+            nums1[k] = nums2[j]
+            j -= 1
+        k -= 1
+```
+</details>
+
+<details id="lc-31">
+<summary><b>31. Next Permutation</b> (Medium)</summary>
+
+**[31. Next Permutation](https://leetcode.com/problems/next-permutation/)** (Medium).
+
+**Key idea:** Scan right-to-left to find the first dip `nums[i] < nums[i + 1]`. If found, swap `nums[i]` with the rightmost element `nums[j] > nums[i]`. Finally, reverse the suffix `i + 1 .. n - 1`.
+
+**Complexity:** O(n) time, O(1) extra space.
+
+```js
+function nextPermutation(nums) {
+  let i = nums.length - 2;
+  while (i >= 0 && nums[i] >= nums[i + 1]) i--;
+  if (i >= 0) {
+    let j = nums.length - 1;
+    while (nums[j] <= nums[i]) j--;
+    [nums[i], nums[j]] = [nums[j], nums[i]];
+  }
+  for (let l = i + 1, r = nums.length - 1; l < r; l++, r--) {
+    [nums[l], nums[r]] = [nums[r], nums[l]];
+  }
+}
+```
+```python
+def nextPermutation(nums: list[int]) -> None:
+    i = len(nums) - 2
+    while i >= 0 and nums[i] >= nums[i + 1]:
+        i -= 1
+    if i >= 0:
+        j = len(nums) - 1
+        while nums[j] <= nums[i]:
+            j -= 1
+        nums[i], nums[j] = nums[j], nums[i]
+    nums[i + 1:] = reversed(nums[i + 1:])
+```
+</details>
+
+<details id="lc-75">
+<summary><b>75. Sort Colors</b> (Medium)</summary>
+
+**[75. Sort Colors](https://leetcode.com/problems/sort-colors/)** (Medium).
+
+**Key idea:** Dutch National Flag 3-way partition: maintain `low` (next 0 slot), `mid` (current), and `high` (next 2 slot). Swap 0s to `low++`, 2s to `high--` (do NOT advance `mid` on 2 because the swapped element is unchecked), and advance `mid++` on 1.
+
+**Complexity:** O(n) single-pass time, O(1) space.
+
+```js
+function sortColors(nums) {
+  let low = 0, mid = 0, high = nums.length - 1;
+  while (mid <= high) {
+    if (nums[mid] === 0) { [nums[low], nums[mid]] = [nums[mid], nums[low]]; low++; mid++; }
+    else if (nums[mid] === 2) { [nums[mid], nums[high]] = [nums[high], nums[mid]]; high--; }
+    else mid++;
+  }
+}
+```
+```python
+def sortColors(nums: list[int]) -> None:
+    low = mid = 0
+    high = len(nums) - 1
+    while mid <= high:
+        if nums[mid] == 0:
+            nums[low], nums[mid] = nums[mid], nums[low]
+            low += 1
+            mid += 1
+        elif nums[mid] == 2:
+            nums[mid], nums[high] = nums[high], nums[mid]
+            high -= 1
+        else:
+            mid += 1
+```
+</details>
+
 <!-- solved:end -->
 
 ## 3. Sliding window
@@ -1683,6 +1930,80 @@ def minWindow(s, t):
 ```
 
 </details>
+
+<details id="lc-3413">
+<summary><b>3413. Maximum Coins From K Consecutive Bags</b> (Medium)</summary>
+
+**[3413. Maximum Coins From K Consecutive Bags](https://leetcode.com/problems/maximum-coins-from-k-consecutive-bags/)** (Medium).
+
+**Key idea:** Sort intervals by start. The optimal k-length window either starts at some interval's left edge `l` (left-aligned) OR ends at some interval's right edge `r` (right-aligned). Run a sliding window over sorted intervals for both cases.
+
+**Complexity:** O(n log n) time for sorting + O(n) two-pointer sweep, O(1) extra space.
+
+```js
+function maximumCoins(coins, k) {
+  coins.sort((a, b) => a[0] - b[0]);
+  const n = coins.length;
+  let ans = 0, cur = 0, j = 0;
+  // Case 1: window starts at coins[i][0]
+  for (let i = 0; i < n; i++) {
+    const end = coins[i][0] + k - 1;
+    while (j < n && coins[j][1] <= end) {
+      cur += (coins[j][1] - coins[j][0] + 1) * coins[j][2];
+      j++;
+    }
+    let partial = 0;
+    if (j < n && coins[j][0] <= end) {
+      partial = (end - coins[j][0] + 1) * coins[j][2];
+    }
+    ans = Math.max(ans, cur + partial);
+    if (j > i) cur -= (coins[i][1] - coins[i][0] + 1) * coins[i][2];
+    else j = i + 1;
+  }
+  // Case 2: window ends at coins[i][1]
+  cur = 0; j = 0;
+  for (let i = 0; i < n; i++) {
+    cur += (coins[i][1] - coins[i][0] + 1) * coins[i][2];
+    const start = coins[i][1] - k + 1;
+    while (coins[j][1] < start) {
+      cur -= (coins[j][1] - coins[j][0] + 1) * coins[j][2];
+      j++;
+    }
+    const excess = Math.max(0, start - coins[j][0]) * coins[j][2];
+    ans = Math.max(ans, cur - excess);
+  }
+  return ans;
+}
+```
+```python
+def maximumCoins(coins: list[list[int]], k: int) -> int:
+    coins.sort()
+    n = len(coins)
+    ans = cur = j = 0
+    for i in range(n):
+        end = coins[i][0] + k - 1
+        while j < n and coins[j][1] <= end:
+            cur += (coins[j][1] - coins[j][0] + 1) * coins[j][2]
+            j += 1
+        partial = (end - coins[j][0] + 1) * coins[j][2] if j < n and coins[j][0] <= end else 0
+        ans = max(ans, cur + partial)
+        if j > i:
+            cur -= (coins[i][1] - coins[i][0] + 1) * coins[i][2]
+        else:
+            j = i + 1
+    cur = j = 0
+    for i in range(n):
+        cur += (coins[i][1] - coins[i][0] + 1) * coins[i][2]
+        start = coins[i][1] - k + 1
+        while coins[j][1] < start:
+            cur -= (coins[j][1] - coins[j][0] + 1) * coins[j][2]
+            j += 1
+        excess = max(0, start - coins[j][0]) * coins[j][2]
+        ans = max(ans, cur - excess)
+    return ans
+```
+</details>
+
 <!-- solved:end -->
 
 ## 4. Prefix sum + hashmap
@@ -2055,6 +2376,54 @@ def findMaxLength(nums):
 ```
 
 </details>
+
+<details id="lc-528">
+<summary><b>528. Random Pick with Weight</b> (Medium)</summary>
+
+**[528. Random Pick with Weight](https://leetcode.com/problems/random-pick-with-weight/)** (Medium).
+
+**Key idea:** Build a prefix-sum array `pref` where each index owns a sub-range of width `w[i]`. Pick a uniform random target in `[1, total]` and binary-search for the first `pref[mid] >= target`.
+
+**Complexity:** O(n) constructor, O(log n) `pickIndex`, O(n) space.
+
+```js
+class Solution {
+  constructor(w) {
+    this.pref = [];
+    let sum = 0;
+    for (const x of w) { sum += x; this.pref.push(sum); }
+    this.total = sum;
+  }
+  pickIndex() {
+    const target = Math.floor(Math.random() * this.total) + 1;
+    let l = 0, r = this.pref.length - 1;
+    while (l < r) {
+      const m = (l + r) >> 1;
+      if (this.pref[m] < target) l = m + 1;
+      else r = m;
+    }
+    return l;
+  }
+}
+```
+```python
+import random, bisect
+
+class Solution:
+    def __init__(self, w: list[int]):
+        self.pref = []
+        total = 0
+        for x in w:
+            total += x
+            self.pref.append(total)
+        self.total = total
+
+    def pickIndex(self) -> int:
+        target = random.randint(1, self.total)
+        return bisect.bisect_left(self.pref, target)
+```
+</details>
+
 <!-- solved:end -->
 
 ## 5. Stack / monotonic stack
@@ -2599,6 +2968,190 @@ def nextGreaterElement(nums1, nums2):
 ```
 
 </details>
+
+<details id="lc-1249">
+<summary><b>1249. Minimum Remove to Make Valid Parentheses</b> (Medium)</summary>
+
+**[1249. Minimum Remove to Make Valid Parentheses](https://leetcode.com/problems/minimum-remove-to-make-valid-parentheses/)** (Medium).
+
+**Key idea:** Push indices of `(` onto a stack. When seeing `)`, pop if stack is non-empty, otherwise mark this `)` for removal. After the pass, every index still in the stack is an unmatched `(` — mark those for removal too.
+
+**Complexity:** O(n) time, O(n) space.
+
+```js
+function minRemoveToMakeValid(s) {
+  const chars = [...s];
+  const stack = [];
+  for (let i = 0; i < chars.length; i++) {
+    if (chars[i] === '(') stack.push(i);
+    else if (chars[i] === ')') {
+      if (stack.length) stack.pop();
+      else chars[i] = '';
+    }
+  }
+  for (const idx of stack) chars[idx] = '';
+  return chars.join('');
+}
+```
+```python
+def minRemoveToMakeValid(s: str) -> str:
+    chars = list(s)
+    stack = []
+    for i, ch in enumerate(chars):
+        if ch == '(':
+            stack.append(i)
+        elif ch == ')':
+            if stack:
+                stack.pop()
+            else:
+                chars[i] = ''
+    for idx in stack:
+        chars[idx] = ''
+    return ''.join(chars)
+```
+</details>
+
+<details id="lc-1438">
+<summary><b>1438. Longest Continuous Subarray With Absolute Diff Less Than or Equal to Limit</b> (Medium)</summary>
+
+**[1438. Longest Continuous Subarray With Absolute Diff Less Than or Equal to Limit](https://leetcode.com/problems/longest-continuous-subarray-with-absolute-diff-less-than-or-equal-to-limit/)** (Medium).
+
+**Key idea:** Maintain two monotonic deques over the sliding window: `maxD` (decreasing, front = window max) and `minD` (increasing, front = window min). Whenever `maxD[0] - minD[0] > limit`, shrink `l` and pop expired fronts.
+
+**Complexity:** O(n) time (each index enters/leaves each deque once), O(n) space.
+
+```js
+function longestSubarray(nums, limit) {
+  const maxD = [], minD = [];
+  let maxH = 0, minH = 0, l = 0, best = 0;
+  for (let r = 0; r < nums.length; r++) {
+    while (maxD.length > maxH && nums[maxD[maxD.length - 1]] <= nums[r]) maxD.pop();
+    maxD.push(r);
+    while (minD.length > minH && nums[minD[minD.length - 1]] >= nums[r]) minD.pop();
+    minD.push(r);
+    while (nums[maxD[maxH]] - nums[minD[minH]] > limit) {
+      l++;
+      if (maxD[maxH] < l) maxH++;
+      if (minD[minH] < l) minH++;
+    }
+    best = Math.max(best, r - l + 1);
+  }
+  return best;
+}
+```
+```python
+from collections import deque
+
+def longestSubarray(nums: list[int], limit: int) -> int:
+    max_d, min_d = deque(), deque()
+    l = best = 0
+    for r, x in enumerate(nums):
+        while max_d and nums[max_d[-1]] <= x:
+            max_d.pop()
+        max_d.append(r)
+        while min_d and nums[min_d[-1]] >= x:
+            min_d.pop()
+        min_d.append(r)
+        while nums[max_d[0]] - nums[min_d[0]] > limit:
+            l += 1
+            if max_d[0] < l:
+                max_d.popleft()
+            if min_d[0] < l:
+                min_d.popleft()
+        best = max(best, r - l + 1)
+    return best
+```
+</details>
+
+
+<details id="lc-227">
+<summary><b>227. Basic Calculator II</b> (Medium)</summary>
+
+**[227. Basic Calculator II](https://leetcode.com/problems/basic-calculator-ii/)** (Medium).
+
+**Key idea:** Track the previous operator `op` and current number `num`. On each new operator (or end of string): push `+num` or `-num` to the stack; for `*` and `/`, immediately pop and combine with `num` (truncating division toward zero). Sum the stack at the end.
+
+**Complexity:** O(n) time, O(n) space (or O(1) space with `lastNum` variable).
+
+```js
+function calculate(s) {
+  const stack = [];
+  let num = 0, op = '+';
+  for (let i = 0; i < s.length; i++) {
+    const ch = s[i];
+    if (ch >= '0' && ch <= '9') num = num * 10 + (ch.charCodeAt(0) - 48);
+    if ((ch !== ' ' && (ch < '0' || ch > '9')) || i === s.length - 1) {
+      if (op === '+') stack.push(num);
+      else if (op === '-') stack.push(-num);
+      else if (op === '*') stack.push(stack.pop() * num);
+      else if (op === '/') stack.push(Math.trunc(stack.pop() / num));
+      op = ch;
+      num = 0;
+    }
+  }
+  return stack.reduce((a, b) => a + b, 0);
+}
+```
+```python
+def calculate(s: str) -> int:
+    stack, num, op = [], 0, '+'
+    for i, ch in enumerate(s):
+        if ch.isdigit():
+            num = num * 10 + int(ch)
+        if (not ch.isdigit() and ch != ' ') or i == len(s) - 1:
+            if op == '+':
+                stack.append(num)
+            elif op == '-':
+                stack.append(-num)
+            elif op == '*':
+                stack.append(stack.pop() * num)
+            elif op == '/':
+                stack.append(int(stack.pop() / num))
+            op = ch
+            num = 0
+    return sum(stack)
+```
+</details>
+
+<details id="lc-84">
+<summary><b>84. Largest Rectangle in Histogram</b> (Hard)</summary>
+
+**[84. Largest Rectangle in Histogram](https://leetcode.com/problems/largest-rectangle-in-histogram/)** (Hard).
+
+**Key idea:** Maintain a monotonic increasing stack of bar indices. When a shorter bar arrives at index `i` (append sentinel height `0` at the end), pop taller bars: each popped bar `h` extends from the new stack top + 1 to `i - 1`.
+
+**Complexity:** O(n) time, O(n) space.
+
+```js
+function largestRectangleArea(heights) {
+  const stack = [];
+  let best = 0;
+  for (let i = 0; i <= heights.length; i++) {
+    const h = i === heights.length ? 0 : heights[i];
+    while (stack.length && heights[stack[stack.length - 1]] > h) {
+      const height = heights[stack.pop()];
+      const width = stack.length ? i - stack[stack.length - 1] - 1 : i;
+      best = Math.max(best, height * width);
+    }
+    stack.push(i);
+  }
+  return best;
+}
+```
+```python
+def largestRectangleArea(heights: list[int]) -> int:
+    stack, best = [], 0
+    for i in range(len(heights) + 1):
+        h = 0 if i == len(heights) else heights[i]
+        while stack and heights[stack[-1]] > h:
+            height = heights[stack.pop()]
+            width = i - stack[-1] - 1 if stack else i
+            best = max(best, height * width)
+        stack.append(i)
+    return best
+```
+</details>
+
 <!-- solved:end -->
 
 ## 6. Binary search
@@ -2902,6 +3455,160 @@ def shipWithinDays(weights, days):
 ```
 
 </details>
+
+<details id="lc-162">
+<summary><b>162. Find Peak Element</b> (Medium)</summary>
+
+**[162. Find Peak Element](https://leetcode.com/problems/find-peak-element/)** (Medium).
+
+**Key idea:** Because `nums[-1] = nums[n] = -Infinity` and neighbors differ, if `nums[m] < nums[m + 1]`, the slope is rising so a peak MUST exist to the right (`l = m + 1`); otherwise a peak exists at or left of `m` (`r = m`).
+
+**Complexity:** O(log n) time, O(1) space.
+
+```js
+function findPeakElement(nums) {
+  let l = 0, r = nums.length - 1;
+  while (l < r) {
+    const m = (l + r) >> 1;
+    if (nums[m] < nums[m + 1]) l = m + 1;
+    else r = m;
+  }
+  return l;
+}
+```
+```python
+def findPeakElement(nums: list[int]) -> int:
+    l, r = 0, len(nums) - 1
+    while l < r:
+        m = (l + r) // 2
+        if nums[m] < nums[m + 1]:
+            l = m + 1
+        else:
+            r = m
+    return l
+```
+</details>
+
+<details id="lc-153">
+<summary><b>153. Find Minimum in Rotated Sorted Array</b> (Medium)</summary>
+
+**[153. Find Minimum in Rotated Sorted Array](https://leetcode.com/problems/find-minimum-in-rotated-sorted-array/)** (Medium).
+
+**Key idea:** Compare `nums[m]` against `nums[r]`. If `nums[m] > nums[r]`, the rotation pivot (minimum) is strictly to the right (`l = m + 1`); otherwise the minimum is at `m` or to the left (`r = m`).
+
+**Complexity:** O(log n) time, O(1) space.
+
+```js
+function findMin(nums) {
+  let l = 0, r = nums.length - 1;
+  while (l < r) {
+    const m = (l + r) >> 1;
+    if (nums[m] > nums[r]) l = m + 1;
+    else r = m;
+  }
+  return nums[l];
+}
+```
+```python
+def findMin(nums: list[int]) -> int:
+    l, r = 0, len(nums) - 1
+    while l < r:
+        m = (l + r) // 2
+        if nums[m] > nums[r]:
+            l = m + 1
+        else:
+            r = m
+    return nums[l]
+```
+</details>
+
+
+<details id="lc-34">
+<summary><b>34. Find First and Last Position of Element in Sorted Array</b> (Medium)</summary>
+
+**[34. Find First and Last Position of Element in Sorted Array](https://leetcode.com/problems/find-first-and-last-position-of-element-in-sorted-array/)** (Medium).
+
+**Key idea:** Write one `lowerBound(target)` helper returning the first index `>= target`. Then `first = lowerBound(target)` and `last = lowerBound(target + 1) - 1` (checking `nums[first] === target`).
+
+**Complexity:** O(log n) time, O(1) space.
+
+```js
+function searchRange(nums, target) {
+  const lower = (t) => {
+    let l = 0, r = nums.length;
+    while (l < r) {
+      const m = (l + r) >> 1;
+      if (nums[m] < t) l = m + 1;
+      else r = m;
+    }
+    return l;
+  };
+  const first = lower(target);
+  if (first === nums.length || nums[first] !== target) return [-1, -1];
+  return [first, lower(target + 1) - 1];
+}
+```
+```python
+import bisect
+
+def searchRange(nums: list[int], target: int) -> list[int]:
+    first = bisect.bisect_left(nums, target)
+    if first == len(nums) or nums[first] != target:
+        return [-1, -1]
+    return [first, bisect.bisect_right(nums, target) - 1]
+```
+</details>
+
+<details id="lc-410">
+<summary><b>410. Split Array Largest Sum</b> (Hard)</summary>
+
+**[410. Split Array Largest Sum](https://leetcode.com/problems/split-array-largest-sum/)** (Hard).
+
+**Key idea:** Binary search on the answer `cap` in `[max(nums), sum(nums)]`. Greedily pack elements into subarrays without exceeding `cap`; if it takes `<= k` subarrays, try a smaller `cap`, else raise `cap`.
+
+**Complexity:** O(n log(sum(nums))) time, O(1) space.
+
+```js
+function splitArray(nums, k) {
+  let l = Math.max(...nums), r = nums.reduce((a, b) => a + b, 0);
+  const canSplit = (cap) => {
+    let parts = 1, cur = 0;
+    for (const x of nums) {
+      if (cur + x > cap) { parts++; cur = x; }
+      else cur += x;
+    }
+    return parts <= k;
+  };
+  while (l < r) {
+    const m = Math.floor((l + r) / 2);
+    if (canSplit(m)) r = m;
+    else l = m + 1;
+  }
+  return l;
+}
+```
+```python
+def splitArray(nums: list[int], k: int) -> int:
+    l, r = max(nums), sum(nums)
+    def can_split(cap: int) -> bool:
+        parts, cur = 1, 0
+        for x in nums:
+            if cur + x > cap:
+                parts += 1
+                cur = x
+            else:
+                cur += x
+        return parts <= k
+    while l < r:
+        m = (l + r) // 2
+        if can_split(m):
+            r = m
+        else:
+            l = m + 1
+    return l
+```
+</details>
+
 <!-- solved:end -->
 
 ## 7. Linked list
@@ -3447,6 +4154,62 @@ def copyRandomList(head):
 ```
 
 </details>
+
+<details id="lc-25">
+<summary><b>25. Reverse Nodes in k-Group</b> (Hard)</summary>
+
+**[25. Reverse Nodes in k-Group](https://leetcode.com/problems/reverse-nodes-in-k-group/)** (Hard).
+
+**Key idea:** Use a dummy node and pointer `groupPrev`. Check if `k` nodes remain (find `kth`). Reverse the `k` nodes in-place pointing the first node to `kth.next`, reconnect `groupPrev.next = kth`, and advance `groupPrev` to the group tail.
+
+**Complexity:** O(n) time, O(1) extra space.
+
+```js
+function reverseKGroup(head, k) {
+  const dummy = new ListNode(0, head);
+  let groupPrev = dummy;
+  while (true) {
+    let kth = groupPrev;
+    for (let i = 0; i < k && kth; i++) kth = kth.next;
+    if (!kth) break;
+    const groupNext = kth.next;
+    let prev = groupNext, cur = groupPrev.next;
+    while (cur !== groupNext) {
+      const tmp = cur.next;
+      cur.next = prev;
+      prev = cur;
+      cur = tmp;
+    }
+    const tail = groupPrev.next;
+    groupPrev.next = kth;
+    groupPrev = tail;
+  }
+  return dummy.next;
+}
+```
+```python
+def reverseKGroup(head, k: int):
+    dummy = ListNode(0, head)
+    group_prev = dummy
+    while True:
+        kth = group_prev
+        for _ in range(k):
+            kth = kth.next
+            if not kth:
+                return dummy.next
+        group_next = kth.next
+        prev, cur = group_next, group_prev.next
+        while cur != group_next:
+            nxt = cur.next
+            cur.next = prev
+            prev = cur
+            cur = nxt
+        tail = group_prev.next
+        group_prev.next = kth
+        group_prev = tail
+```
+</details>
+
 <!-- solved:end -->
 
 ## 8. Tree DFS (recursion)
@@ -3894,6 +4657,143 @@ def isSubtree(root, subRoot):
 ```
 
 </details>
+
+<details id="lc-124">
+<summary><b>124. Binary Tree Maximum Path Sum</b> (Hard)</summary>
+
+**[124. Binary Tree Maximum Path Sum](https://leetcode.com/problems/binary-tree-maximum-path-sum/)** (Hard).
+
+**Key idea:** Post-order DFS: at each node, compute the best single-branch gain from left and right, clamping negatives to 0 (`Math.max(0, dfs(child))`). Update global `best` with `node.val + left + right`, and return `node.val + Math.max(left, right)` to the parent.
+
+**Complexity:** O(n) time, O(h) recursion stack.
+
+```js
+function maxPathSum(root) {
+  let best = -Infinity;
+  function dfs(node) {
+    if (!node) return 0;
+    const left = Math.max(0, dfs(node.left));
+    const right = Math.max(0, dfs(node.right));
+    best = Math.max(best, node.val + left + right);
+    return node.val + Math.max(left, right);
+  }
+  dfs(root);
+  return best;
+}
+```
+```python
+def maxPathSum(root) -> int:
+    best = float('-inf')
+    def dfs(node):
+        nonlocal best
+        if not node:
+            return 0
+        left = max(0, dfs(node.left))
+        right = max(0, dfs(node.right))
+        best = max(best, node.val + left + right)
+        return node.val + max(left, right)
+    dfs(root)
+    return best
+```
+</details>
+
+<details id="lc-105">
+<summary><b>105. Construct Binary Tree from Preorder and Inorder Traversal</b> (Medium)</summary>
+
+**[105. Construct Binary Tree from Preorder and Inorder Traversal](https://leetcode.com/problems/construct-binary-tree-from-preorder-and-inorder-traversal/)** (Medium).
+
+**Key idea:** The next element in `preorder` is always the current subtree root. Look up its index in `inorder` via a prebuilt hashmap to split left and right subtree ranges in O(1).
+
+**Complexity:** O(n) time, O(n) space.
+
+```js
+function buildTree(preorder, inorder) {
+  const idx = new Map(inorder.map((v, i) => [v, i]));
+  let pre = 0;
+  function build(l, r) {
+    if (l > r) return null;
+    const val = preorder[pre++];
+    const mid = idx.get(val);
+    return new TreeNode(val, build(l, mid - 1), build(mid + 1, r));
+  }
+  return build(0, inorder.length - 1);
+}
+```
+```python
+def buildTree(preorder: list[int], inorder: list[int]):
+    idx = {v: i for i, v in enumerate(inorder)}
+    pre = 0
+    def build(l: int, r: int):
+        nonlocal pre
+        if l > r:
+            return None
+        val = preorder[pre]
+        pre += 1
+        mid = idx[val]
+        return TreeNode(val, build(l, mid - 1), build(mid + 1, r))
+    return build(0, len(inorder) - 1)
+```
+</details>
+
+<details id="lc-297">
+<summary><b>297. Serialize and Deserialize Binary Tree</b> (Hard)</summary>
+
+**[297. Serialize and Deserialize Binary Tree](https://leetcode.com/problems/serialize-and-deserialize-binary-tree/)** (Hard).
+
+**Key idea:** Preorder traversal with a null sentinel `"#"` uniquely encodes any binary tree. Deserialize consumes tokens from a shared cursor in the exact same preorder sequence.
+
+**Complexity:** O(n) time, O(n) space.
+
+```js
+function serialize(root) {
+  const out = [];
+  function dfs(n) {
+    if (!n) { out.push('#'); return; }
+    out.push(String(n.val));
+    dfs(n.left);
+    dfs(n.right);
+  }
+  dfs(root);
+  return out.join(',');
+}
+function deserialize(data) {
+  const tokens = data.split(',');
+  let i = 0;
+  function dfs() {
+    if (tokens[i] === '#') { i++; return null; }
+    const node = new TreeNode(Number(tokens[i++]));
+    node.left = dfs();
+    node.right = dfs();
+    return node;
+  }
+  return dfs();
+}
+```
+```python
+class Codec:
+    def serialize(self, root) -> str:
+        out = []
+        def dfs(n):
+            if not n:
+                out.append('#')
+                return
+            out.append(str(n.val))
+            dfs(n.left)
+            dfs(n.right)
+        dfs(root)
+        return ','.join(out)
+
+    def deserialize(self, data: str):
+        it = iter(data.split(','))
+        def dfs():
+            val = next(it)
+            if val == '#':
+                return None
+            return TreeNode(int(val), dfs(), dfs())
+        return dfs()
+```
+</details>
+
 <!-- solved:end -->
 
 ## 9. Tree BFS (level order)
@@ -4179,6 +5079,64 @@ def averageOfLevels(root):
 ```
 
 </details>
+
+<details id="lc-863">
+<summary><b>863. All Nodes Distance K in Binary Tree</b> (Medium)</summary>
+
+**[863. All Nodes Distance K in Binary Tree](https://leetcode.com/problems/all-nodes-distance-k-in-binary-tree/)** (Medium).
+
+**Key idea:** A tree becomes an undirected graph once every node knows its parent. Run DFS once to map `parent.set(node, p)`, then run level-order BFS outward from `target` for exactly `k` levels.
+
+**Complexity:** O(n) time, O(n) space.
+
+```js
+function distanceK(root, target, k) {
+  const parent = new Map();
+  function mark(node, p) {
+    if (!node) return;
+    parent.set(node, p);
+    mark(node.left, node);
+    mark(node.right, node);
+  }
+  mark(root, null);
+  let q = [target];
+  const seen = new Set([target]);
+  for (let dist = 0; dist < k && q.length; dist++) {
+    const next = [];
+    for (const u of q) {
+      for (const v of [u.left, u.right, parent.get(u)]) {
+        if (v && !seen.has(v)) { seen.add(v); next.push(v); }
+      }
+    }
+    q = next;
+  }
+  return q.map((n) => n.val);
+}
+```
+```python
+from collections import deque
+
+def distanceK(root, target, k: int) -> list[int]:
+    parent = {}
+    def mark(node, p):
+        if not node:
+            return
+        parent[node] = p
+        mark(node.left, node)
+        mark(node.right, node)
+    mark(root, None)
+    q, seen = deque([target]), {target}
+    for _ in range(k):
+        for _ in range(len(q)):
+            u = q.popleft()
+            for v in (u.left, u.right, parent[u]):
+                if v and v not in seen:
+                    seen.add(v)
+                    q.append(v)
+    return [n.val for n in q]
+```
+</details>
+
 <!-- solved:end -->
 
 ## 10. BST
@@ -4382,6 +5340,36 @@ def sortedArrayToBST(nums):
 ```
 
 </details>
+
+<details id="lc-938">
+<summary><b>938. Range Sum of BST</b> (Easy)</summary>
+
+**[938. Range Sum of BST](https://leetcode.com/problems/range-sum-of-bst/)** (Easy).
+
+**Key idea:** Use BST ordering to prune whole subtrees: if `node.val < low`, skip left; if `node.val > high`, skip right.
+
+**Complexity:** O(n) worst-case, O(k + h) average time, O(h) space.
+
+```js
+function rangeSumBST(root, low, high) {
+  if (!root) return 0;
+  if (root.val < low) return rangeSumBST(root.right, low, high);
+  if (root.val > high) return rangeSumBST(root.left, low, high);
+  return root.val + rangeSumBST(root.left, low, high) + rangeSumBST(root.right, low, high);
+}
+```
+```python
+def rangeSumBST(root, low: int, high: int) -> int:
+    if not root:
+        return 0
+    if root.val < low:
+        return rangeSumBST(root.right, low, high)
+    if root.val > high:
+        return rangeSumBST(root.left, low, high)
+    return root.val + rangeSumBST(root.left, low, high) + rangeSumBST(root.right, low, high)
+```
+</details>
+
 <!-- solved:end -->
 
 ## 11. Heap / Top-K
@@ -4912,6 +5900,54 @@ def mergeKLists(lists):
 ```
 
 </details>
+
+<details id="lc-1834">
+<summary><b>1834. Single-Threaded CPU</b> (Medium)</summary>
+
+**[1834. Single-Threaded CPU](https://leetcode.com/problems/single-threaded-cpu/)** (Medium).
+
+**Key idea:** Tag each task with its original index and sort by `enqueueTime`. Maintain a min-heap ordered by `(processingTime, index)`. Advance `time` to the next task if the heap is empty, push all tasks with `enqueueTime <= time`, and pop the shortest available task.
+
+**Complexity:** O(n log n) time, O(n) space.
+
+```js
+function getOrder(tasks) {
+  const arr = tasks.map(([enq, proc], i) => [enq, proc, i]).sort((a, b) => a[0] - b[0]);
+  const pq = new MinPriorityQueue((x) => x[0] * 1e6 + x[1]); // or custom Heap comparing [proc, idx]
+  const res = [];
+  let time = 0, i = 0;
+  while (i < arr.length || !pq.isEmpty()) {
+    if (pq.isEmpty() && time < arr[i][0]) time = arr[i][0];
+    while (i < arr.length && arr[i][0] <= time) {
+      pq.enqueue([arr[i][1], arr[i][2]]);
+      i++;
+    }
+    const [proc, idx] = pq.dequeue();
+    time += proc;
+    res.push(idx);
+  }
+  return res;
+}
+```
+```python
+import heapq
+
+def getOrder(tasks: list[list[int]]) -> list[int]:
+    arr = sorted((enq, proc, i) for i, (enq, proc) in enumerate(tasks))
+    pq, res, time, i = [], [], 0, 0
+    while i < len(arr) or pq:
+        if not pq and time < arr[i][0]:
+            time = arr[i][0]
+        while i < len(arr) and arr[i][0] <= time:
+            heapq.heappush(pq, (arr[i][1], arr[i][2]))
+            i += 1
+        proc, idx = heapq.heappop(pq)
+        time += proc
+        res.append(idx)
+    return res
+```
+</details>
+
 <!-- solved:end -->
 
 ## 12. Intervals
@@ -5108,6 +6144,46 @@ def eraseOverlapIntervals(intervals):
 ```
 
 </details>
+
+<details id="lc-986">
+<summary><b>986. Interval List Intersections</b> (Medium)</summary>
+
+**[986. Interval List Intersections](https://leetcode.com/problems/interval-list-intersections/)** (Medium).
+
+**Key idea:** Two pointers `i, j` over both sorted disjoint lists. Overlap exists iff `lo = max(a[0], b[0]) <= hi = min(a[1], b[1])`. Advance whichever interval ends first.
+
+**Complexity:** O(m + n) time, O(1) extra space.
+
+```js
+function intervalIntersection(firstList, secondList) {
+  const res = [];
+  let i = 0, j = 0;
+  while (i < firstList.length && j < secondList.length) {
+    const lo = Math.max(firstList[i][0], secondList[j][0]);
+    const hi = Math.min(firstList[i][1], secondList[j][1]);
+    if (lo <= hi) res.push([lo, hi]);
+    if (firstList[i][1] < secondList[j][1]) i++;
+    else j++;
+  }
+  return res;
+}
+```
+```python
+def intervalIntersection(firstList: list[list[int]], secondList: list[list[int]]) -> list[list[int]]:
+    res, i, j = [], 0, 0
+    while i < len(firstList) and j < len(secondList):
+        lo = max(firstList[i][0], secondList[j][0])
+        hi = min(firstList[i][1], secondList[j][1])
+        if lo <= hi:
+            res.append([lo, hi])
+        if firstList[i][1] < secondList[j][1]:
+            i += 1
+        else:
+            j += 1
+    return res
+```
+</details>
+
 <!-- solved:end -->
 
 ## 13. Graphs: BFS / DFS (grids and adjacency lists)
@@ -6089,6 +7165,68 @@ def ladderLength(beginWord, endWord, wordList):
 ```
 
 </details>
+
+<details id="lc-399">
+<summary><b>399. Evaluate Division</b> (Medium)</summary>
+
+**[399. Evaluate Division](https://leetcode.com/problems/evaluate-division/)** (Medium).
+
+**Key idea:** Model each equation `a / b = val` as two directed weighted edges: `a -> b (val)` and `b -> a (1 / val)`. Answer each query `(src, dst)` by BFS/DFS multiplying edge weights along the path.
+
+**Complexity:** O(Q * (V + E)) time, O(V + E) space.
+
+```js
+function calcEquation(equations, values, queries) {
+  const g = new Map();
+  for (let i = 0; i < equations.length; i++) {
+    const [a, b] = equations[i], v = values[i];
+    if (!g.has(a)) g.set(a, []);
+    if (!g.has(b)) g.set(b, []);
+    g.get(a).push([b, v]);
+    g.get(b).push([a, 1 / v]);
+  }
+  function bfs(src, dst) {
+    if (!g.has(src) || !g.has(dst)) return -1.0;
+    const q = [[src, 1.0]], seen = new Set([src]);
+    for (let h = 0; h < q.length; h++) {
+      const [u, prod] = q[h];
+      if (u === dst) return prod;
+      for (const [v, w] of g.get(u)) {
+        if (!seen.has(v)) { seen.add(v); q.push([v, prod * w]); }
+      }
+    }
+    return -1.0;
+  }
+  return queries.map(([a, b]) => bfs(a, b));
+}
+```
+```python
+from collections import defaultdict, deque
+
+def calcEquation(equations: list[list[str]], values: list[float], queries: list[list[str]]) -> list[float]:
+    g = defaultdict(list)
+    for (a, b), v in zip(equations, values):
+        g[a].append((b, v))
+        g[b].append((a, 1.0 / v))
+
+    def bfs(src: str, dst: str) -> float:
+        if src not in g or dst not in g:
+            return -1.0
+        q, seen = deque([(src, 1.0)]), {src}
+        while q:
+            u, prod = q.popleft()
+            if u == dst:
+                return prod
+            for v, w in g[u]:
+                if v not in seen:
+                    seen.add(v)
+                    q.append((v, prod * w))
+        return -1.0
+
+    return [bfs(a, b) for a, b in queries]
+```
+</details>
+
 <!-- solved:end -->
 
 ## 14. Topological sort
@@ -7179,6 +8317,292 @@ class TimeMap:
 ```
 
 </details>
+
+<details id="lc-1396">
+<summary><b>1396. Design Underground System</b> (Medium)</summary>
+
+**[1396. Design Underground System](https://leetcode.com/problems/design-underground-system/)** (Medium).
+
+**Key idea:** Keep two hashmaps: `active` (`id -> [station, t]`) and `stats` (`"start->end" -> [totalTime, count]`). On check-out, delete from `active` and update `stats` in O(1).
+
+**Complexity:** O(1) time per operation, O(P + S²) space.
+
+```js
+class UndergroundSystem {
+  constructor() {
+    this.active = new Map();
+    this.stats = new Map();
+  }
+  checkIn(id, stationName, t) {
+    this.active.set(id, [stationName, t]);
+  }
+  checkOut(id, stationName, t) {
+    const [start, t0] = this.active.get(id);
+    this.active.delete(id);
+    const key = start + '->' + stationName;
+    const [sum, cnt] = this.stats.get(key) || [0, 0];
+    this.stats.set(key, [sum + (t - t0), cnt + 1]);
+  }
+  getAverageTime(startStation, endStation) {
+    const [sum, cnt] = this.stats.get(startStation + '->' + endStation);
+    return sum / cnt;
+  }
+}
+```
+```python
+class UndergroundSystem:
+    def __init__(self):
+        self.active = {}
+        self.stats = {}
+
+    def checkIn(self, id: int, stationName: str, t: int) -> None:
+        self.active[id] = (stationName, t)
+
+    def checkOut(self, id: int, stationName: str, t: int) -> None:
+        start, t0 = self.active.pop(id)
+        total, cnt = self.stats.get((start, stationName), (0, 0))
+        self.stats[(start, stationName)] = (total + t - t0, cnt + 1)
+
+    def getAverageTime(self, startStation: str, endStation: str) -> float:
+        total, cnt = self.stats[(startStation, endStation)]
+        return total / cnt
+```
+</details>
+
+<details id="lc-1146">
+<summary><b>1146. Snapshot Array</b> (Medium)</summary>
+
+**[1146. Snapshot Array](https://leetcode.com/problems/snapshot-array/)** (Medium).
+
+**Key idea:** Instead of copying the full array on every `snap()`, store a list of `[snapId, val]` change records per index. On `get(index, snapId)`, binary-search for the rightmost entry with `id <= snapId`.
+
+**Complexity:** O(1) `set` and `snap`, O(log S) `get`, O(total sets) space.
+
+```js
+class SnapshotArray {
+  constructor(length) {
+    this.snapId = 0;
+    this.hist = Array.from({ length }, () => [[0, 0]]);
+  }
+  set(index, val) {
+    const h = this.hist[index];
+    if (h[h.length - 1][0] === this.snapId) h[h.length - 1][1] = val;
+    else h.push([this.snapId, val]);
+  }
+  snap() { return this.snapId++; }
+  get(index, snapId) {
+    const h = this.hist[index];
+    let l = 0, r = h.length - 1;
+    while (l < r) {
+      const m = (l + r + 1) >> 1;
+      if (h[m][0] <= snapId) l = m;
+      else r = m - 1;
+    }
+    return h[l][1];
+  }
+}
+```
+```python
+import bisect
+
+class SnapshotArray:
+    def __init__(self, length: int):
+        self.snap_id = 0
+        self.hist = [[[0, 0]] for _ in range(length)]
+
+    def set(self, index: int, val: int) -> None:
+        h = self.hist[index]
+        if h[-1][0] == self.snap_id:
+            h[-1][1] = val
+        else:
+            h.append([self.snap_id, val])
+
+    def snap(self) -> int:
+        self.snap_id += 1
+        return self.snap_id - 1
+
+    def get(self, index: int, snap_id: int) -> int:
+        h = self.hist[index]
+        i = bisect.bisect_right(h, [snap_id, float('inf')]) - 1
+        return h[i][1]
+```
+</details>
+
+<details id="lc-933">
+<summary><b>933. Number of Recent Calls</b> (Easy)</summary>
+
+**[933. Number of Recent Calls](https://leetcode.com/problems/number-of-recent-calls/)** (Easy).
+
+**Key idea:** Timestamps arrive in strictly increasing order. Push `t` to a queue and advance the head pointer past all timestamps `< t - 3000`.
+
+**Complexity:** Amortized O(1) per `ping`, O(W) space.
+
+```js
+class RecentCounter {
+  constructor() { this.q = []; this.head = 0; }
+  ping(t) {
+    this.q.push(t);
+    while (this.q[this.head] < t - 3000) this.head++;
+    return this.q.length - this.head;
+  }
+}
+```
+```python
+from collections import deque
+
+class RecentCounter:
+    def __init__(self):
+        self.q = deque()
+
+    def ping(self, t: int) -> int:
+        self.q.append(t)
+        while self.q[0] < t - 3000:
+            self.q.popleft()
+        return len(self.q)
+```
+</details>
+
+<details id="lc-2043">
+<summary><b>2043. Simple Bank System</b> (Medium)</summary>
+
+**[2043. Simple Bank System](https://leetcode.com/problems/simple-bank-system/)** (Medium).
+
+**Key idea:** Validate 1-indexed account bounds with a helper `_valid(acc)` and check sufficient balance before mutating state. Clean warm-up for multi-level practical banking assessments (P3).
+
+**Complexity:** O(1) time per operation, O(n) space.
+
+```js
+class Bank {
+  constructor(balance) { this.bal = balance; }
+  _ok(a) { return a >= 1 && a <= this.bal.length; }
+  transfer(a1, a2, money) {
+    if (!this._ok(a1) || !this._ok(a2) || this.bal[a1 - 1] < money) return false;
+    this.bal[a1 - 1] -= money;
+    this.bal[a2 - 1] += money;
+    return true;
+  }
+  deposit(a, money) {
+    if (!this._ok(a)) return false;
+    this.bal[a - 1] += money;
+    return true;
+  }
+  withdraw(a, money) {
+    if (!this._ok(a) || this.bal[a - 1] < money) return false;
+    this.bal[a - 1] -= money;
+    return true;
+  }
+}
+```
+```python
+class Bank:
+    def __init__(self, balance: list[int]):
+        self.bal = balance
+
+    def _ok(self, a: int) -> bool:
+        return 1 <= a <= len(self.bal)
+
+    def transfer(self, a1: int, a2: int, money: int) -> bool:
+        if not (self._ok(a1) and self._ok(a2)) or self.bal[a1 - 1] < money:
+            return False
+        self.bal[a1 - 1] -= money
+        self.bal[a2 - 1] += money
+        return True
+
+    def deposit(self, a: int, money: int) -> bool:
+        if not self._ok(a):
+            return False
+        self.bal[a - 1] += money
+        return True
+
+    def withdraw(self, a: int, money: int) -> bool:
+        if not self._ok(a) or self.bal[a - 1] < money:
+            return False
+        self.bal[a - 1] -= money
+        return True
+```
+</details>
+
+<details id="lc-355">
+<summary><b>355. Design Twitter</b> (Medium)</summary>
+
+**[355. Design Twitter](https://leetcode.com/problems/design-twitter/)** (Medium).
+
+**Key idea:** Store each user's tweets with a global monotonic timestamp and a set of followees. `getNewsFeed` performs a k-way merge (or max-heap over the latest tweet of each followee + self) to extract the top 10.
+
+**Complexity:** O(1) post/follow/unfollow, O(F log F) `getNewsFeed` where F = followee count.
+
+```js
+class Twitter {
+  constructor() {
+    this.time = 0;
+    this.tweets = new Map();
+    this.follows = new Map();
+  }
+  postTweet(userId, tweetId) {
+    if (!this.tweets.has(userId)) this.tweets.set(userId, []);
+    this.tweets.get(userId).push([++this.time, tweetId]);
+  }
+  getNewsFeed(userId) {
+    const users = new Set(this.follows.get(userId) || []);
+    users.add(userId);
+    const recent = [];
+    for (const u of users) {
+      const list = this.tweets.get(u) || [];
+      for (let i = Math.max(0, list.length - 10); i < list.length; i++) recent.push(list[i]);
+    }
+    recent.sort((a, b) => b[0] - a[0]);
+    return recent.slice(0, 10).map((x) => x[1]);
+  }
+  follow(followerId, followeeId) {
+    if (followerId === followeeId) return;
+    if (!this.follows.has(followerId)) this.follows.set(followerId, new Set());
+    this.follows.get(followerId).add(followeeId);
+  }
+  unfollow(followerId, followeeId) {
+    this.follows.get(followerId)?.delete(followeeId);
+  }
+}
+```
+```python
+import heapq
+from collections import defaultdict
+
+class Twitter:
+    def __init__(self):
+        self.time = 0
+        self.tweets = defaultdict(list)
+        self.follows = defaultdict(set)
+
+    def postTweet(self, userId: int, tweetId: int) -> None:
+        self.time += 1
+        self.tweets[userId].append((self.time, tweetId))
+
+    def getNewsFeed(self, userId: int) -> list[int]:
+        users = self.follows[userId] | {userId}
+        pq = []
+        for u in users:
+            if self.tweets[u]:
+                idx = len(self.tweets[u]) - 1
+                t, tid = self.tweets[u][idx]
+                heapq.heappush(pq, (-t, tid, u, idx))
+        res = []
+        while pq and len(res) < 10:
+            _, tid, u, idx = heapq.heappop(pq)
+            res.append(tid)
+            if idx > 0:
+                t, prev_tid = self.tweets[u][idx - 1]
+                heapq.heappush(pq, (-t, prev_tid, u, idx - 1))
+        return res
+
+    def follow(self, followerId: int, followeeId: int) -> None:
+        if followerId != followeeId:
+            self.follows[followerId].add(followeeId)
+
+    def unfollow(self, followerId: int, followeeId: int) -> None:
+        self.follows[followerId].discard(followeeId)
+```
+</details>
+
 <!-- solved:end -->
 
 ## 18. Matrix simulation
@@ -8007,6 +9431,120 @@ def uniquePaths(m, n):
 ```
 
 </details>
+
+<details id="lc-152">
+<summary><b>152. Maximum Product Subarray</b> (Medium)</summary>
+
+**[152. Maximum Product Subarray](https://leetcode.com/problems/maximum-product-subarray/)** (Medium).
+
+**Key idea:** A negative number turns the smallest (most negative) product into the largest. Track BOTH `curMax` and `curMin` ending at index `i`, updating `best = max(best, curMax)`.
+
+**Complexity:** O(n) time, O(1) space.
+
+```js
+function maxProduct(nums) {
+  let curMax = nums[0], curMin = nums[0], best = nums[0];
+  for (let i = 1; i < nums.length; i++) {
+    const x = nums[i];
+    const nextMax = Math.max(x, curMax * x, curMin * x);
+    curMin = Math.min(x, curMax * x, curMin * x);
+    curMax = nextMax;
+    best = Math.max(best, curMax);
+  }
+  return best;
+}
+```
+```python
+def maxProduct(nums: list[int]) -> int:
+    cur_max = cur_min = best = nums[0]
+    for x in nums[1:]:
+        cur_max, cur_min = max(x, cur_max * x, cur_min * x), min(x, cur_max * x, cur_min * x)
+        best = max(best, cur_max)
+    return best
+```
+</details>
+
+
+<details id="lc-416">
+<summary><b>416. Partition Equal Subset Sum</b> (Medium)</summary>
+
+**[416. Partition Equal Subset Sum](https://leetcode.com/problems/partition-equal-subset-sum/)** (Medium).
+
+**Key idea:** If total sum is odd, return `false`. Otherwise run 0/1 knapsack reachability for `target = sum / 2`: iterate `s` backwards from `target` down to `x` so each number is used at most once.
+
+**Complexity:** O(n * target) time, O(target) space.
+
+```js
+function canPartition(nums) {
+  const total = nums.reduce((a, b) => a + b, 0);
+  if (total % 2 !== 0) return false;
+  const target = total / 2;
+  const dp = new Array(target + 1).fill(false);
+  dp[0] = true;
+  for (const x of nums) {
+    for (let s = target; s >= x; s--) {
+      if (dp[s - x]) dp[s] = true;
+    }
+  }
+  return dp[target];
+}
+```
+```python
+def canPartition(nums: list[int]) -> bool:
+    total = sum(nums)
+    if total % 2:
+        return False
+    target = total // 2
+    dp = [False] * (target + 1)
+    dp[0] = True
+    for x in nums:
+        for s in range(target, x - 1, -1):
+            if dp[s - x]:
+                dp[s] = True
+    return dp[target]
+```
+</details>
+
+<details id="lc-91">
+<summary><b>91. Decode Ways</b> (Medium)</summary>
+
+**[91. Decode Ways](https://leetcode.com/problems/decode-ways/)** (Medium).
+
+**Key idea:** Let `dp[i]` be ways to decode `s[0..i-1]`. Add `dp[i-1]` if `s[i-1] !== "0"`, and add `dp[i-2]` if the 2-digit number `s[i-2..i-1]` is in `10..26`.
+
+**Complexity:** O(n) time, O(1) space.
+
+```js
+function numDecodings(s) {
+  if (!s || s[0] === '0') return 0;
+  let prev2 = 1, prev1 = 1;
+  for (let i = 1; i < s.length; i++) {
+    let cur = 0;
+    if (s[i] !== '0') cur += prev1;
+    const two = Number(s.slice(i - 1, i + 1));
+    if (two >= 10 && two <= 26) cur += prev2;
+    prev2 = prev1;
+    prev1 = cur;
+  }
+  return prev1;
+}
+```
+```python
+def numDecodings(s: str) -> int:
+    if not s or s[0] == '0':
+        return 0
+    prev2, prev1 = 1, 1
+    for i in range(1, len(s)):
+        cur = 0
+        if s[i] != '0':
+            cur += prev1
+        if 10 <= int(s[i - 1:i + 1]) <= 26:
+            cur += prev2
+        prev2, prev1 = prev1, cur
+    return prev1
+```
+</details>
+
 <!-- solved:end -->
 
 ## 20. Backtracking
@@ -8412,6 +9950,44 @@ def combinationSum(candidates, target):
 ```
 
 </details>
+
+<details id="lc-22">
+<summary><b>22. Generate Parentheses</b> (Medium)</summary>
+
+**[22. Generate Parentheses](https://leetcode.com/problems/generate-parentheses/)** (Medium).
+
+**Key idea:** Track how many `(` (`open`) and `)` (`close`) have been placed. We can add `(` whenever `open < n`, and add `)` whenever `close < open`.
+
+**Complexity:** O(4^n / sqrt(n)) Catalan output size, O(n) recursion depth.
+
+```js
+function generateParenthesis(n) {
+  const res = [];
+  function dfs(cur, open, close) {
+    if (cur.length === 2 * n) { res.push(cur); return; }
+    if (open < n) dfs(cur + '(', open + 1, close);
+    if (close < open) dfs(cur + ')', open, close + 1);
+  }
+  dfs('', 0, 0);
+  return res;
+}
+```
+```python
+def generateParenthesis(n: int) -> list[str]:
+    res = []
+    def dfs(cur: str, open_c: int, close_c: int):
+        if len(cur) == 2 * n:
+            res.append(cur)
+            return
+        if open_c < n:
+            dfs(cur + '(', open_c + 1, close_c)
+        if close_c < open_c:
+            dfs(cur + ')', open_c, close_c + 1)
+    dfs('', 0, 0)
+    return res
+```
+</details>
+
 <!-- solved:end -->
 
 ## 21. Trie (prefix tree)
@@ -9041,6 +10617,178 @@ def canJump(nums):
 ```
 
 </details>
+
+<details id="lc-767">
+<summary><b>767. Reorganize String</b> (Medium)</summary>
+
+**[767. Reorganize String](https://leetcode.com/problems/reorganize-string/)** (Medium).
+
+**Key idea:** If any character appears more than `ceil(n / 2)` times, return `""`. Otherwise fill even indices `0, 2, 4...` starting with the most frequent character, then wrap to odd indices `1, 3, 5...` — guaranteed no adjacent duplicates.
+
+**Complexity:** O(n) time (fixed 26-char alphabet), O(n) space.
+
+```js
+function reorganizeString(s) {
+  const counts = new Map();
+  let maxCh = '', maxCnt = 0;
+  for (const ch of s) {
+    const c = (counts.get(ch) || 0) + 1;
+    counts.set(ch, c);
+    if (c > maxCnt) { maxCnt = c; maxCh = ch; }
+  }
+  if (maxCnt > Math.ceil(s.length / 2)) return '';
+  const res = new Array(s.length);
+  let idx = 0;
+  const place = (ch, cnt) => {
+    for (let k = 0; k < cnt; k++) {
+      if (idx >= s.length) idx = 1;
+      res[idx] = ch;
+      idx += 2;
+    }
+  };
+  place(maxCh, maxCnt);
+  counts.delete(maxCh);
+  for (const [ch, cnt] of counts) place(ch, cnt);
+  return res.join('');
+}
+```
+```python
+from collections import Counter
+
+def reorganizeString(s: str) -> str:
+    counts = Counter(s)
+    max_ch, max_cnt = counts.most_common(1)[0]
+    if max_cnt > (len(s) + 1) // 2:
+        return ""
+    res = [""] * len(s)
+    idx = 0
+    for ch, cnt in [(max_ch, max_cnt)] + [(k, v) for k, v in counts.items() if k != max_ch]:
+        for _ in range(cnt):
+            if idx >= len(s):
+                idx = 1
+            res[idx] = ch
+            idx += 2
+    return "".join(res)
+```
+</details>
+
+<details id="lc-763">
+<summary><b>763. Partition Labels</b> (Medium)</summary>
+
+**[763. Partition Labels](https://leetcode.com/problems/partition-labels/)** (Medium).
+
+**Key idea:** Record the last index of each character. Sweep left to right, extending `end = max(end, last[s[i]])`. Whenever `i === end`, close the current partition and start the next.
+
+**Complexity:** O(n) time, O(1) space (26 chars).
+
+```js
+function partitionLabels(s) {
+  const last = new Map();
+  for (let i = 0; i < s.length; i++) last.set(s[i], i);
+  const res = [];
+  let start = 0, end = 0;
+  for (let i = 0; i < s.length; i++) {
+    end = Math.max(end, last.get(s[i]));
+    if (i === end) { res.push(end - start + 1); start = i + 1; }
+  }
+  return res;
+}
+```
+```python
+def partitionLabels(s: str) -> list[int]:
+    last = {ch: i for i, ch in enumerate(s)}
+    res, start, end = [], 0, 0
+    for i, ch in enumerate(s):
+        end = max(end, last[ch])
+        if i == end:
+            res.append(end - start + 1)
+            start = i + 1
+    return res
+```
+</details>
+
+<details id="lc-846">
+<summary><b>846. Hand of Straights</b> (Medium)</summary>
+
+**[846. Hand of Straights](https://leetcode.com/problems/hand-of-straights/)** (Medium).
+
+**Key idea:** Count card frequencies and sort unique keys. For the smallest remaining card `x` with count `c > 0`, it MUST start `c` consecutive straights `x .. x + groupSize - 1`; subtract `c` from each or return `false`.
+
+**Complexity:** O(n log n) time, O(n) space.
+
+```js
+function isNStraightHand(hand, groupSize) {
+  if (hand.length % groupSize !== 0) return false;
+  const count = new Map();
+  for (const x of hand) count.set(x, (count.get(x) || 0) + 1);
+  const keys = [...count.keys()].sort((a, b) => a - b);
+  for (const x of keys) {
+    const c = count.get(x);
+    if (c === 0) continue;
+    for (let k = 0; k < groupSize; k++) {
+      const next = count.get(x + k) || 0;
+      if (next < c) return false;
+      count.set(x + k, next - c);
+    }
+  }
+  return true;
+}
+```
+```python
+from collections import Counter
+
+def isNStraightHand(hand: list[int], groupSize: int) -> bool:
+    if len(hand) % groupSize != 0:
+        return False
+    count = Counter(hand)
+    for x in sorted(count):
+        c = count[x]
+        if c == 0:
+            continue
+        for k in range(groupSize):
+            if count[x + k] < c:
+                return False
+            count[x + k] -= c
+    return True
+```
+</details>
+
+
+<details id="lc-134">
+<summary><b>134. Gas Station</b> (Medium)</summary>
+
+**[134. Gas Station](https://leetcode.com/problems/gas-station/)** (Medium).
+
+**Key idea:** If `sum(gas) < sum(cost)`, no circuit is possible. Otherwise a unique solution exists: sweep stations accumulating `tank += gas[i] - cost[i]`; whenever `tank < 0`, no station from `start..i` can work, so reset `start = i + 1` and `tank = 0`.
+
+**Complexity:** O(n) time, O(1) space.
+
+```js
+function canCompleteCircuit(gas, cost) {
+  let total = 0, tank = 0, start = 0;
+  for (let i = 0; i < gas.length; i++) {
+    const diff = gas[i] - cost[i];
+    total += diff;
+    tank += diff;
+    if (tank < 0) { start = i + 1; tank = 0; }
+  }
+  return total >= 0 ? start : -1;
+}
+```
+```python
+def canCompleteCircuit(gas: list[int], cost: list[int]) -> int:
+    total = tank = start = 0
+    for i, (g, c) in enumerate(zip(gas, cost)):
+        diff = g - c
+        total += diff
+        tank += diff
+        if tank < 0:
+            start = i + 1
+            tank = 0
+    return start if total >= 0 else -1
+```
+</details>
+
 <!-- solved:end -->
 
 ## 23. Line sweep / difference array
@@ -9500,6 +11248,148 @@ def isPowerOfTwo(n):
 ```
 
 </details>
+<!-- solved:end -->
+
+## 25. Dynamic programming (2-D: grids and strings)
+
+**Triggers:** "two strings" (longest common subsequence, edit distance, interleaving), "2D grid paths" (unique paths, minimum path sum), or "2-state decision" (index + remaining capacity/state).
+
+**How to build 2-D DP cleanly:**
+1. Define `dp[i][j]` in one plain English sentence (e.g., "answer for prefix `s1[0..i-1]` and `s2[0..j-1]`").
+2. Set base cases for row `0` and column `0` (empty prefix).
+3. Write the transition from `(i-1, j-1)`, `(i-1, j)`, `(i, j-1)`.
+4. Mention space optimization (`O(min(m, n))` rolling 1-D row) as the follow-up.
+
+<!-- solved:begin -->
+### Solved problems for this pattern
+
+<details id="lc-1143">
+<summary><b>1143. Longest Common Subsequence</b> (Medium)</summary>
+
+**[1143. Longest Common Subsequence](https://leetcode.com/problems/longest-common-subsequence/)** (Medium).
+
+**Key idea:** Let `dp[i][j]` be the LCS length of `text1[0..i-1]` and `text2[0..j-1]`. If `text1[i-1] === text2[j-1]`, take `1 + dp[i-1][j-1]`; otherwise take `max(dp[i-1][j], dp[i][j-1])`.
+
+**Complexity:** O(m * n) time, O(m * n) space (reducible to O(min(m, n))).
+
+```js
+function longestCommonSubsequence(text1, text2) {
+  const m = text1.length, n = text2.length;
+  const dp = Array.from({ length: m + 1 }, () => new Array(n + 1).fill(0));
+  for (let i = 1; i <= m; i++) {
+    for (let j = 1; j <= n; j++) {
+      if (text1[i - 1] === text2[j - 1]) dp[i][j] = 1 + dp[i - 1][j - 1];
+      else dp[i][j] = Math.max(dp[i - 1][j], dp[i][j - 1]);
+    }
+  }
+  return dp[m][n];
+}
+```
+```python
+def longestCommonSubsequence(text1: str, text2: str) -> int:
+    m, n = len(text1), len(text2)
+    dp = [[0] * (n + 1) for _ in range(m + 1)]
+    for i in range(1, m + 1):
+        for j in range(1, n + 1):
+            if text1[i - 1] == text2[j - 1]:
+                dp[i][j] = 1 + dp[i - 1][j - 1]
+            else:
+                dp[i][j] = max(dp[i - 1][j], dp[i][j - 1])
+    return dp[m][n]
+```
+</details>
+
+<details id="lc-72">
+<summary><b>72. Edit Distance</b> (Medium)</summary>
+
+**[72. Edit Distance](https://leetcode.com/problems/edit-distance/)** (Medium).
+
+**Key idea:** Let `dp[i][j]` be min edits to turn `word1[0..i-1]` into `word2[0..j-1]`. Base cases: `dp[i][0] = i` (delete all), `dp[0][j] = j` (insert all). If chars match, `dp[i-1][j-1]`; else `1 + min(delete dp[i-1][j], insert dp[i][j-1], replace dp[i-1][j-1])`.
+
+**Complexity:** O(m * n) time, O(m * n) space.
+
+```js
+function minDistance(word1, word2) {
+  const m = word1.length, n = word2.length;
+  const dp = Array.from({ length: m + 1 }, () => new Array(n + 1).fill(0));
+  for (let i = 0; i <= m; i++) dp[i][0] = i;
+  for (let j = 0; j <= n; j++) dp[0][j] = j;
+  for (let i = 1; i <= m; i++) {
+    for (let j = 1; j <= n; j++) {
+      if (word1[i - 1] === word2[j - 1]) dp[i][j] = dp[i - 1][j - 1];
+      else dp[i][j] = 1 + Math.min(dp[i - 1][j], dp[i][j - 1], dp[i - 1][j - 1]);
+    }
+  }
+  return dp[m][n];
+}
+```
+```python
+def minDistance(word1: str, word2: str) -> int:
+    m, n = len(word1), len(word2)
+    dp = [[0] * (n + 1) for _ in range(m + 1)]
+    for i in range(m + 1):
+        dp[i][0] = i
+    for j in range(n + 1):
+        dp[0][j] = j
+    for i in range(1, m + 1):
+        for j in range(1, n + 1):
+            if word1[i - 1] == word2[j - 1]:
+                dp[i][j] = dp[i - 1][j - 1]
+            else:
+                dp[i][j] = 1 + min(dp[i - 1][j], dp[i][j - 1], dp[i - 1][j - 1])
+    return dp[m][n]
+```
+</details>
+
+
+<details id="lc-329">
+<summary><b>329. Longest Increasing Path in a Matrix</b> (Hard)</summary>
+
+**[329. Longest Increasing Path in a Matrix](https://leetcode.com/problems/longest-increasing-path-in-a-matrix/)** (Hard).
+
+**Key idea:** Strictly increasing edges form a DAG (no cycles, so no visited set needed). Run memoized DFS from every cell: `memo[r][c] = 1 + max(dfs(nr, nc))` over all 4 neighbors with `matrix[nr][nc] > matrix[r][c]`.
+
+**Complexity:** O(m * n) time, O(m * n) space.
+
+```js
+function longestIncreasingPath(matrix) {
+  const m = matrix.length, n = matrix[0].length;
+  const memo = Array.from({ length: m }, () => new Array(n).fill(0));
+  const dirs = [[1,0],[-1,0],[0,1],[0,-1]];
+  function dfs(r, c) {
+    if (memo[r][c]) return memo[r][c];
+    let best = 1;
+    for (const [dr, dc] of dirs) {
+      const nr = r + dr, nc = c + dc;
+      if (nr >= 0 && nr < m && nc >= 0 && nc < n && matrix[nr][nc] > matrix[r][c]) {
+        best = Math.max(best, 1 + dfs(nr, nc));
+      }
+    }
+    return (memo[r][c] = best);
+  }
+  let ans = 0;
+  for (let r = 0; r < m; r++) for (let c = 0; c < n; c++) ans = Math.max(ans, dfs(r, c));
+  return ans;
+}
+```
+```python
+def longestIncreasingPath(matrix: list[list[int]]) -> int:
+    m, n = len(matrix), len(matrix[0])
+    memo = [[0] * n for _ in range(m)]
+    def dfs(r: int, c: int) -> int:
+        if memo[r][c]:
+            return memo[r][c]
+        best = 1
+        for dr, dc in ((1,0), (-1,0), (0,1), (0,-1)):
+            nr, nc = r + dr, c + dc
+            if 0 <= nr < m and 0 <= nc < n and matrix[nr][nc] > matrix[r][c]:
+                best = max(best, 1 + dfs(nr, nc))
+        memo[r][c] = best
+        return best
+    return max(dfs(r, c) for r in range(m) for c in range(n))
+```
+</details>
+
 <!-- solved:end -->
 
 ## Not on the list (on purpose)
