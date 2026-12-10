@@ -6,7 +6,7 @@ const { analyze } = require('./schedule');
 
 const rows = readRows();
 const now = today();
-console.log(`\n=== ${now}  |  Day ${dayNumber(now)} of 14 ===\n`);
+console.log(`\n=== ${now}  |  Big Tech Interview Prep · Review Queue ===\n`);
 
 if (rows.length === 0) {
   console.log('No attempts logged yet. Solve something, then: node tools/log.js ...');
@@ -16,7 +16,7 @@ if (rows.length === 0) {
 const { due, patterns, totals } = analyze(rows, now);
 
 if (due.length === 0) {
-  console.log('REVIEW QUEUE: empty. Go straight to today\'s new problems in ROADMAP.md.\n');
+  console.log('REVIEW QUEUE: empty. Pick your next Must-Do problem in the web app (http://localhost:4321).\n');
 } else {
   console.log(`REVIEW QUEUE (${due.length}) - re-solve each from a BLANK file, no peeking at your old code:`);
   for (const d of due) {

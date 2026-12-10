@@ -10,6 +10,7 @@ const path = require('path');
 const { ROOT, readRows, readConfig, today, dayNumber } = require('../tools/csv');
 const { analyze } = require('../tools/schedule');
 const { parseRoadmap } = require('./roadmap');
+const { getCatalog, findCatalogProblem } = require('./catalog');
 
 // what "understanding the problem completely" means: every one of these, in your own words
 const TARGETS = [
@@ -31,11 +32,13 @@ const RESULT_WORDS = { G: 'green (solved alone in time)', Y: 'yellow (slow or hi
 
 // ---------------------------------------------------------------- what the agent knows about you and the problem
 function findProblem(lc) {
+  const cat = findCatalogProblem(lc);
+  if (cat) return { lc: String(cat.lc), name: cat.title, diff: cat.diff || 'M', slug: cat.slug, pattern: cat.pattern || '' };
   const { days } = parseRoadmap(ROOT);
   for (const d of days) {
     for (const it of d.items) {
       if (it.kind === 'problem' && String(it.lc) === String(lc)) {
-        return { lc: String(lc), name: it.title, diff: it.diff || 'M', slug: it.slug, day: d.day, pattern: d.pattern || '' };
+        return { lc: String(lc), name: it.title, diff: it.diff || 'M', slug: it.slug, pattern: d.pattern || '' };
       }
     }
   }
@@ -69,15 +72,13 @@ function language() {
   try { return readConfig().language === 'py' ? 'Python' : 'JavaScript'; } catch { return 'JavaScript'; }
 }
 
-// where you are overall: the plan day, results, weak patterns, reviews due
+// where you are overall: results, weak patterns, reviews due
 function progress() {
   const rows = readRows();
   const now = today();
-  let day = '';
-  try { day = dayNumber(now); } catch { /* no config yet */ }
   const a = analyze(rows, now);
   const lines = [];
-  if (day !== '') lines.push(`Today is day ${day} of the 14-day plan.`);
+  lines.push(`Self-paced Big Tech technical interview prep.`);
   lines.push(`Problems tried: ${a.totals.unique} (green ${a.totals.G}, yellow ${a.totals.Y}, red ${a.totals.R}).`);
   const weak = [];
   for (const p of a.patterns) if (p.pct < 100) weak.push(`${p.pattern} (${p.G} of ${p.total} green)`);
@@ -91,14 +92,13 @@ function progress() {
   return lines.join('\n');
 }
 
-// every problem in the plan, one line per day, so a free chat can point you at the right ones
+// every problem in the catalog, grouped by pattern, so a free chat can point you at the right ones
 function planList() {
-  const { days } = parseRoadmap(ROOT);
+  const { categories } = getCatalog();
   const lines = [];
-  for (const d of days) {
-    const probs = [];
-    for (const it of d.items) if (it.kind === 'problem') probs.push(`${it.lc}. ${it.title}`);
-    if (probs.length) lines.push(`Day ${d.day} (${d.title}${d.pattern ? `, ${d.pattern}` : ''}): ${probs.join('; ')}`);
+  for (const cat of categories) {
+    const probs = cat.items.map((it) => `${it.lc}. ${it.title}${it.tier === 'must' ? ' [Must]' : ''}`);
+    if (probs.length) lines.push(`${cat.title} (${cat.id}): ${probs.join('; ')}`);
   }
   return lines.join('\n');
 }
@@ -171,7 +171,7 @@ No specific problem is attached: they may ask about a pattern, a data structure,
 what to work on next. Use their progress above. Point them to specific problems from their plan (number and name)
 when that helps. Set met to an empty array and key_insight to an empty string.
 
-THEIR 14-DAY PLAN
+THEIR SELF-PACED BIG TECH PROBLEM CATALOG
 ${planList()}`;
     }
     const key = answerKey(chat.lc);

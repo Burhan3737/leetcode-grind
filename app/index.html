@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Grind board</title>
+<title>Big Tech Interview Prep</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:ital,wdth,wght@0,62..125,100..900;1,62..125,100..900&display=swap" rel="stylesheet">
@@ -22,139 +22,245 @@
   --font: "Archivo", "Helvetica Neue", Arial, sans-serif;
   --mono: ui-monospace, "Cascadia Code", Consolas, monospace;
   --measure: 72ch;
+  --nav-h: 58px;
 }
 * { box-sizing: border-box; }
-html { background: var(--paper); color: var(--ink); }
+html { background: var(--paper); color: var(--ink); scroll-padding-top: calc(var(--nav-h) + 18px); }
 body { margin: 0; font-family: var(--font); font-size: 16px; line-height: 1.5; font-variation-settings: "wdth" 100; }
 a { color: var(--ink); text-decoration-thickness: 1px; text-underline-offset: 3px; }
 a:hover { text-decoration-thickness: 2px; }
 :focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; box-shadow: 0 0 0 6px var(--signal); }
 button { font: inherit; color: inherit; cursor: pointer; }
-.wrap { max-width: 1240px; margin: 0 auto; padding: 0 28px; }
+.wrap { max-width: 1260px; margin: 0 auto; padding: 0 28px; }
 
-/* ---------- header ---------- */
-.top { display: flex; align-items: baseline; justify-content: space-between; gap: 24px; padding-top: 22px; flex-wrap: wrap; }
-.brand { font-weight: 700; font-variation-settings: "wdth" 112; letter-spacing: .01em; font-size: 15px; }
-.top nav { display: flex; gap: 4px; flex-wrap: wrap; }
-.top nav a { text-decoration: none; padding: 6px 12px; border-radius: 4px; font-size: 15px; color: var(--ink-2); }
+/* ---------- sticky top navigation ---------- */
+.topbar {
+  position: sticky; top: 0; z-index: 25;
+  background: rgba(238, 241, 244, 0.96);
+  backdrop-filter: blur(8px);
+  border-bottom: 1.5px solid var(--rule);
+}
+.top {
+  max-width: 1260px; margin: 0 auto; padding: 8px 28px;
+  display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+  min-height: var(--nav-h);
+}
+.brand {
+  font-weight: 800; font-variation-settings: "wdth" 112; letter-spacing: -.01em; font-size: 15px;
+  text-decoration: none; white-space: nowrap; display: inline-flex; align-items: center; gap: 8px;
+}
+.brand-dot { width: 10px; height: 10px; border-radius: 2px; background: var(--ink); display: inline-block; box-shadow: 3px 3px 0 var(--signal); }
+.top nav { display: flex; gap: 2px; flex-wrap: wrap; align-items: center; }
+.top nav a { text-decoration: none; padding: 6px 10px; border-radius: 4px; font-size: 14px; font-weight: 500; color: var(--ink-2); white-space: nowrap; }
 .top nav a:hover { color: var(--ink); background: var(--panel); }
-.top nav a[aria-current="page"] { color: var(--ink); background: var(--white); box-shadow: inset 0 -3px 0 var(--ink); }
-.btn { border: 1.5px solid var(--ink); background: var(--white); padding: 7px 14px; border-radius: 4px; font-weight: 600; font-size: 14px; }
+.top nav a[aria-current="page"] { color: var(--ink); font-weight: 700; background: var(--white); box-shadow: inset 0 -3px 0 var(--ink); }
+.top .acts { display: flex; align-items: center; gap: 8px; flex-wrap: nowrap; }
+
+.btn { border: 1.5px solid var(--ink); background: var(--white); padding: 0 14px; height: 34px; display: inline-flex; align-items: center; justify-content: center; border-radius: 4px; font-weight: 600; font-size: 13.5px; white-space: nowrap; text-decoration: none; }
 .btn:hover { background: var(--ink); color: var(--white); }
 .btn.solid { background: var(--ink); color: var(--white); }
 .btn.solid:hover { background: #26324d; }
-.btn.small { padding: 3px 9px; font-size: 13px; border-width: 1px; }
-.btn.ghost { border-color: transparent; background: transparent; text-decoration: underline; text-underline-offset: 3px; }
+.btn.small { padding: 0 9px; height: 28px; font-size: 12.5px; border-width: 1px; }
+.btn.ghost { border-color: transparent; background: transparent; color: var(--ink-2); text-decoration: none; }
 .btn.ghost:hover { background: var(--panel); color: var(--ink); }
+.btn:disabled { opacity: .45; cursor: not-allowed; }
 
-/* ---------- hero: day + 14-day strip ---------- */
-.hero > * { min-width: 0; }
-.hero { display: grid; grid-template-columns: minmax(300px, 380px) minmax(0, 1fr); gap: 40px; align-items: end; padding: 34px 0 26px; border-bottom: 2px solid var(--ink); }
-.dayno { font-variation-settings: "wdth" 125; font-weight: 850; font-size: clamp(56px, 7.4vw, 108px); line-height: .86; letter-spacing: -.02em; margin: 0; white-space: nowrap; }
-.dayof { font-variation-settings: "wdth" 125; font-weight: 300; font-size: clamp(22px, 2.6vw, 34px); line-height: 1; margin: 8px 0 14px; color: var(--ink-2); }
-.daytitle { font-size: 20px; font-weight: 600; line-height: 1.25; margin: 0 0 4px; font-variation-settings: "wdth" 92; }
-.daymeta { color: var(--ink-2); font-size: 14px; margin: 0; }
+/* ---------- compact mastery summary (problems / prep views) ---------- */
+.summary-bar {
+  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px;
+  padding: 16px 0 18px; border-bottom: 2px solid var(--ink); margin-bottom: 22px;
+}
+.stat-card {
+  background: var(--white); border: 1.5px solid var(--rule); border-radius: 5px; padding: 12px 14px;
+}
+.stat-card .lbl { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; color: var(--ink-2); }
+.stat-card .val { font-variation-settings: "wdth" 120; font-weight: 800; font-size: 26px; line-height: 1.15; margin: 3px 0 4px; }
+.stat-card .val small { font-size: 14px; font-weight: 500; color: var(--ink-2); }
+.stat-card .pbar { height: 6px; background: var(--panel); border-radius: 3px; overflow: hidden; }
+.stat-card .pbar i { display: block; height: 100%; background: var(--g); }
+.stat-card.warn .val { color: var(--r); }
 
-.strip { display: grid; grid-template-columns: repeat(15, minmax(28px, 1fr)); gap: 4px; align-items: end; overflow-x: auto; padding-bottom: 2px; }
-.col { display: flex; flex-direction: column-reverse; align-items: center; gap: 3px; padding: 6px 2px 4px; border-radius: 3px; text-decoration: none; min-height: 168px; position: relative; }
-.col:hover { background: var(--panel); }
-.col.today { background: var(--signal); }
-.col .n { font-variation-settings: "wdth" 125; font-weight: 700; font-size: 13px; margin-top: 4px; color: var(--ink); }
-.col.past .n { color: var(--ink-2); }
-.col .sep { height: 5px; }
-.sq { width: 14px; height: 14px; border: 1.5px solid var(--ink); border-radius: 2px; background: transparent; flex: none; }
-.sq.stretch { width: 10px; height: 10px; border-style: dashed; border-width: 1px; }
-.sq.task { width: 14px; height: 4px; border-width: 1px; border-radius: 1px; }
+/* ---------- layout ---------- */
+main { padding: 20px 0 120px; }
+main.agent-main { padding: 0; }
+.cols > *, .doc > * { min-width: 0; }
+.cols { display: grid; grid-template-columns: minmax(0, 1fr) 310px; gap: 40px; align-items: start; }
+h2.sec { font-size: 21px; font-weight: 750; font-variation-settings: "wdth" 110; margin: 28px 0 4px; line-height: 1.2; }
+h2.sec:first-child { margin-top: 0; }
+.sub { color: var(--ink-2); margin: 0 0 12px; font-size: 14.5px; max-width: var(--measure); }
+.empty { padding: 14px 16px; border: 1.5px dashed var(--rule); border-radius: 4px; color: var(--ink-2); }
+
+/* ---------- problems toolbar & view switcher ---------- */
+.toolbar {
+  display: flex; flex-direction: column; gap: 10px;
+  background: var(--white); border: 1.5px solid var(--rule); border-radius: 6px;
+  padding: 12px 14px; margin: 14px 0 18px;
+}
+.toolbar-row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; }
+.vswitch { display: inline-flex; border: 1.5px solid var(--ink); border-radius: 5px; overflow: hidden; background: var(--paper); height: 34px; }
+.vswitch button {
+  border: 0; background: transparent; color: var(--ink-2); padding: 0 14px; height: 100%;
+  font-size: 13px; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center;
+}
+.vswitch button + button { border-left: 1.5px solid var(--ink); }
+.vswitch button[aria-pressed="true"] { background: var(--ink); color: var(--white); }
+.vswitch button:hover:not([aria-pressed="true"]) { background: var(--panel); color: var(--ink); }
+
+.tier-chips { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+.chip {
+  font: inherit; font-size: 12.5px; font-weight: 600; padding: 0 11px; height: 30px;
+  display: inline-flex; align-items: center;
+  border: 1.5px solid var(--rule); border-radius: 15px; background: var(--paper); color: var(--ink-2); cursor: pointer;
+}
+.chip:hover { border-color: var(--ink); color: var(--ink); }
+.chip[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: var(--white); }
+
+.filter-controls { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; flex: 1; }
+.filter-controls input[type="search"] { flex: 1; min-width: 180px; height: 34px; }
+.filter-controls select { height: 34px; }
+.toolbar .btn.small { height: 34px; padding: 0 12px; }
+
+/* ---------- category headers (By Pattern view) ---------- */
+.cat-block { margin-top: 26px; }
+.cat-block:first-child { margin-top: 6px; }
+.cat-head {
+  display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 10px;
+  padding-bottom: 6px; border-bottom: 2px solid var(--ink); margin-bottom: 0;
+}
+.cat-head h3 { margin: 0; font-size: 18px; font-weight: 750; font-variation-settings: "wdth" 105; }
+.cat-head .cat-meta { font-size: 13px; color: var(--ink-2); display: flex; gap: 12px; align-items: center; }
+.cat-head .cat-meta a { font-weight: 600; }
+
+/* ---------- problem rows (strict 2-line structured layout) ---------- */
+.rows { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--rule); }
+.cat-block .rows { border-top: 0; }
+.row {
+  display: grid; grid-template-columns: 18px 44px minmax(0, 1fr) auto;
+  gap: 6px 12px; align-items: start;
+  padding: 12px 4px; border-bottom: 1px solid var(--rule);
+}
+.row:hover { background: rgba(251, 252, 253, 0.55); }
+.row > .sq { margin-top: 5px; }
+.row .num {
+  font-variation-settings: "wdth" 115; font-weight: 600; color: var(--ink-2);
+  font-size: 13.5px; line-height: 24px; text-align: right; font-feature-settings: "tnum";
+}
+.row .t { display: flex; flex-direction: column; gap: 5px; min-width: 0; }
+.row-top { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; min-height: 24px; }
+.row-top .ptitle { font-weight: 650; font-size: 15px; line-height: 1.3; text-decoration: none; color: var(--ink); }
+.row-top .ptitle:hover { text-decoration: underline; }
+.row-meta { display: flex; align-items: center; gap: 6px 12px; flex-wrap: wrap; min-height: 20px; }
+.row .note { display: block; font-size: 13px; line-height: 1.4; color: var(--ink-2); margin: 0; }
+.row .note strong { color: var(--ink); font-weight: 600; }
+
+.sq { width: 14px; height: 14px; border: 1.5px solid var(--ink); border-radius: 2px; background: transparent; flex: none; display: inline-block; }
 .sq.G, .dot.G { background: var(--g); border-color: var(--g); }
 .sq.Y, .dot.Y { background: var(--y); border-color: var(--y); }
 .sq.R, .dot.R { background: var(--r); border-color: var(--r); }
-.sq.done { background: var(--ink); }
-.legend { display: flex; gap: 18px; flex-wrap: wrap; font-size: 13px; color: var(--ink-2); margin-top: 10px; }
-.legend span { display: inline-flex; align-items: center; gap: 6px; }
-@media (prefers-reduced-motion: no-preference) {
-  .strip.intro .sq { animation: fill .5s both; animation-delay: calc(var(--i) * 14ms); }
-  @keyframes fill { from { opacity: 0; transform: scale(.4); } to { opacity: 1; transform: none; } }
+
+.diff, .tier-tag, .co-tag, .due-tag {
+  display: inline-flex; align-items: center; height: 20px; padding: 0 6px;
+  border-radius: 3px; font-size: 11px; font-weight: 700; line-height: 1; white-space: nowrap;
 }
+.diff { border: 1px solid var(--rule); color: var(--ink-2); background: var(--white); }
+.diff.E { color: var(--g); border-color: rgba(46,139,87,.35); }
+.diff.M { color: var(--y); border-color: rgba(201,138,11,.4); }
+.diff.H { color: var(--r); border-color: rgba(194,65,45,.4); }
+.tier-tag { text-transform: uppercase; letter-spacing: .04em; }
+.tier-tag.must { background: var(--signal); color: var(--ink); }
+.tier-tag.good { background: var(--panel); color: var(--ink-2); }
+.due-tag { background: rgba(194,65,45,.12); color: var(--r); border: 1px solid rgba(194,65,45,.3); }
+.co-tags { display: inline-flex; gap: 4px; flex-wrap: wrap; align-items: center; }
+.co-tag { font-weight: 600; background: var(--white); border: 1px solid var(--rule); color: var(--ink-2); }
 
-/* ---------- layout ---------- */
-main { padding: 30px 0 120px; }
-.cols > *, .doc > * { min-width: 0; }
-.cols { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 48px; }
-h2.sec { font-size: 22px; font-weight: 700; font-variation-settings: "wdth" 110; margin: 34px 0 4px; line-height: 1.2; }
-h2.sec:first-child { margin-top: 0; }
-.sub { color: var(--ink-2); margin: 0 0 12px; font-size: 15px; max-width: var(--measure); }
-.empty { padding: 14px 16px; border: 1.5px dashed var(--rule); border-radius: 4px; color: var(--ink-2); }
-
-/* problem rows */
-.rows { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--rule); }
-.row { display: grid; grid-template-columns: 18px 54px minmax(0, 1fr) auto; gap: 12px; align-items: center; padding: 10px 2px; border-bottom: 1px solid var(--rule); }
-.row .num { font-variation-settings: "wdth" 115; font-weight: 600; color: var(--ink-2); font-size: 14px; text-align: right; }
-.row .t a { font-weight: 600; text-decoration: none; }
-.row .t a:hover { text-decoration: underline; }
-.row .note { display: block; font-size: 13.5px; color: var(--ink-2); margin-top: 1px; }
-.row .note strong { color: var(--ink); font-weight: 600; }
-.diff { font-size: 12.5px; font-weight: 600; padding: 1px 6px; border-radius: 3px; margin-left: 6px; border: 1px solid var(--rule); color: var(--ink-2); vertical-align: 1px; }
-.acts { display: flex; gap: 6px; }
-.btn.ghost[aria-expanded="true"] { background: var(--panel); text-decoration: none; }
-/* log history under a problem row: spans the whole row, under the title column */
-.logpanel { grid-column: 3 / -1; border-left: 3px solid var(--ink); padding: 4px 0 4px 14px; margin: 2px 0 4px; }
+.acts { display: flex; gap: 6px; align-items: center; flex-wrap: nowrap; justify-content: flex-end; }
+.btn.ghost[aria-expanded="true"] { background: var(--panel); color: var(--ink); }
+.logpanel { grid-column: 3 / -1; border-left: 3px solid var(--ink); padding: 4px 0 4px 14px; margin: 4px 0; }
 .logpanel .sub { margin: 0 0 8px; font-size: 13.5px; }
 .logpanel ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
 .logpanel .loghead { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; font-size: 13.5px; }
 .logpanel .loghead span:last-child { color: var(--ink-2); }
 .logpanel p { margin: 4px 0 0; font-size: 14.5px; white-space: pre-wrap; }
 .logcode { margin: 6px 0 0; max-height: 320px; overflow: auto; font-size: 12.5px; line-height: 1.5; padding: 10px 12px; border-radius: 4px; background: var(--white); border: 1px solid var(--rule); white-space: pre; }
-.xref { display: inline-flex; gap: 10px; margin-left: 10px; font-size: 13px; vertical-align: 1px; }
-.row .t .xref a { font-weight: 500; color: var(--ink-2); text-decoration: underline; text-decoration-color: var(--rule); }
-.row .t .xref a:hover { color: var(--ink); text-decoration-color: var(--ink); }
+.xref { display: inline-flex; gap: 10px; font-size: 12.5px; align-items: center; flex-wrap: wrap; }
+.xref a { font-weight: 500; color: var(--ink-2); text-decoration: underline; text-decoration-color: var(--rule); white-space: nowrap; }
+.xref a:hover { color: var(--ink); text-decoration-color: var(--ink); }
+.xref-sep { color: var(--rule); user-select: none; }
 .xref-line { font-size: 13.5px; color: var(--ink-2); margin: 10px 0 4px; }
 .xref-line a { font-weight: 600; }
+.hint-box { grid-column: 3 / -1; background: var(--white); border: 1px solid var(--rule); border-left: 3px solid var(--signal); border-radius: 4px; padding: 8px 12px; font-size: 13.5px; margin-top: 2px; }
 @keyframes flash { from { background: var(--signal); } to { background: transparent; } }
 .row.flash, details.flash > summary { animation: flash 2.2s ease-out; }
 @media (prefers-reduced-motion: reduce) { .row.flash, details.flash > summary { animation: none; outline: 2px solid var(--ink); } }
-.row.task { grid-template-columns: 18px minmax(0, 1fr); }
-.row.task label { display: contents; cursor: pointer; }
-.row.task input { width: 16px; height: 16px; accent-color: var(--ink); margin: 0; }
-.row.task.done .t { color: var(--ink-2); text-decoration: line-through; text-decoration-thickness: 1px; }
-.row .over { color: var(--r); font-weight: 600; font-size: 13px; }
+.row .over { color: var(--r); font-weight: 600; font-size: 12.5px; }
 
-/* side panel */
-.side h3 { font-size: 16px; font-weight: 700; margin: 0 0 10px; font-variation-settings: "wdth" 110; }
-.side section { padding: 18px 0; border-top: 2px solid var(--ink); }
+/* ---------- side panel ---------- */
+.side { position: sticky; top: calc(var(--nav-h) + 18px); }
+.side h3 { font-size: 15.5px; font-weight: 700; margin: 0 0 10px; font-variation-settings: "wdth" 110; }
+.side section { padding: 16px 0; border-top: 2px solid var(--ink); }
 .side section:first-child { padding-top: 0; border-top: 0; }
-.big { font-variation-settings: "wdth" 125; font-weight: 800; font-size: 40px; line-height: 1; }
-.kv { display: flex; gap: 22px; }
-.kv div span { display: block; font-size: 13px; color: var(--ink-2); }
-.pat { display: grid; grid-template-columns: 112px 1fr auto; gap: 10px; align-items: center; font-size: 14px; padding: 4px 0; }
-.bar { display: flex; height: 10px; background: var(--white); border: 1px solid var(--rule); border-radius: 2px; overflow: hidden; }
+.big { font-variation-settings: "wdth" 125; font-weight: 800; font-size: 36px; line-height: 1; }
+.kv { display: flex; gap: 18px; flex-wrap: wrap; }
+.kv div span { display: block; font-size: 12.5px; color: var(--ink-2); }
+.pat { display: grid; grid-template-columns: 112px 1fr auto; gap: 8px; align-items: center; font-size: 13.5px; padding: 3px 0; }
+.bar { display: flex; height: 9px; background: var(--white); border: 1px solid var(--rule); border-radius: 2px; overflow: hidden; }
 .bar i { display: block; height: 100%; }
 .weak { color: var(--r); font-weight: 600; }
-.check { font-size: 14px; }
-.check b { display: block; margin-bottom: 2px; }
 
-/* history */
+/* ---------- Interview Prep (Non-DSA) ---------- */
+.track-tabs { display: flex; gap: 8px; flex-wrap: wrap; margin: 0 0 16px; border-bottom: 2px solid var(--ink); padding-bottom: 10px; }
+.track-tab {
+  border: 1.5px solid var(--rule); background: var(--white); color: var(--ink-2);
+  padding: 8px 14px; border-radius: 5px; font-weight: 700; font-size: 14px; cursor: pointer;
+  display: inline-flex; align-items: center; gap: 8px;
+}
+.track-tab:hover { border-color: var(--ink); color: var(--ink); }
+.track-tab[aria-selected="true"] { background: var(--ink); border-color: var(--ink); color: var(--white); }
+.track-tab .tcount { font-size: 12px; font-weight: 600; opacity: .82; }
+
+.prep-grid { display: grid; gap: 14px; margin-top: 14px; }
+.prep-card {
+  background: var(--white); border: 1.5px solid var(--rule); border-radius: 6px; padding: 16px 18px;
+}
+.prep-card.status-done { border-left: 5px solid var(--g); }
+.prep-card.status-in_progress { border-left: 5px solid var(--y); }
+.prep-head { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 12px; align-items: start; }
+.prep-title { margin: 0; font-size: 17px; font-weight: 750; line-height: 1.3; }
+.prep-meta { display: flex; flex-wrap: wrap; gap: 5px; align-items: center; margin-top: 6px; }
+.prep-head .acts select { height: 28px; padding: 0 8px; font-size: 12.5px; }
+.prep-summary { margin: 10px 0 12px; font-size: 14.5px; color: var(--ink-2); max-width: 82ch; }
+.prep-checks { list-style: none; margin: 0 0 10px; padding: 0; display: grid; gap: 6px; }
+.prep-checks li label { display: flex; align-items: flex-start; gap: 9px; font-size: 14px; cursor: pointer; }
+.prep-checks input[type="checkbox"] { width: 16px; height: 16px; margin-top: 3px; accent-color: var(--ink); flex: none; }
+.prep-checks li.checked span { color: var(--ink-2); text-decoration: line-through; text-decoration-thickness: 1px; }
+.prep-foot { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--panel); }
+.prep-notes-wrap { margin-top: 10px; }
+.prep-notes-wrap textarea { min-height: 110px; font-family: var(--mono); font-size: 13.5px; line-height: 1.5; }
+
+/* ---------- history / notebook ---------- */
 table.log { width: 100%; border-collapse: collapse; font-size: 14px; }
 table.log th { text-align: left; font-weight: 600; padding: 8px 8px; border-bottom: 2px solid var(--ink); }
 table.log td { padding: 8px 8px; border-bottom: 1px solid var(--rule); vertical-align: top; }
 table.log td.ins { max-width: 46ch; white-space: pre-wrap; }
 .dot { display: inline-block; width: 12px; height: 12px; border-radius: 2px; vertical-align: -1px; border: 1.5px solid var(--ink); }
-.filters { display: flex; gap: 10px; margin: 0 0 14px; flex-wrap: wrap; }
-input[type=text], input[type=number], input[type=search], select, textarea { font: inherit; font-size: 15px; color: var(--ink); background: var(--white); border: 1.5px solid var(--rule); border-radius: 4px; padding: 7px 10px; }
+.filters { display: flex; gap: 10px; margin: 0 0 14px; flex-wrap: wrap; align-items: center; }
+.filters input, .filters select { height: 34px; }
+input[type=text], input[type=number], input[type=search], select, textarea { font: inherit; font-size: 14px; color: var(--ink); background: var(--white); border: 1.5px solid var(--rule); border-radius: 4px; padding: 5px 10px; }
 input:focus, select:focus, textarea:focus { border-color: var(--ink); }
 
-/* docs */
-.doc { display: grid; grid-template-columns: 230px minmax(0, 1fr); gap: 44px; }
-.toc { position: sticky; top: 16px; align-self: start; font-size: 14px; max-height: calc(100vh - 32px); overflow: auto; }
+/* ---------- docs (sticky TOC below sticky header) ---------- */
+.doc { display: grid; grid-template-columns: 240px minmax(0, 1fr); gap: 40px; }
+.toc { position: sticky; top: calc(var(--nav-h) + 16px); align-self: start; font-size: 13.5px; max-height: calc(100vh - var(--nav-h) - 32px); overflow: auto; padding-right: 6px; }
 .toc a { display: block; padding: 4px 0 4px 10px; text-decoration: none; color: var(--ink-2); border-left: 2px solid var(--rule); }
 .toc a:hover { color: var(--ink); border-left-color: var(--ink); }
 .toc .docs a { font-weight: 600; color: var(--ink); }
 .toc .docs a[aria-current="page"] { border-left: 4px solid var(--ink); background: var(--white); }
 .toc hr { border: 0; border-top: 1px solid var(--rule); margin: 12px 0; }
 .md { max-width: 78ch; }
-.md h1 { font-variation-settings: "wdth" 120; font-weight: 800; font-size: 40px; line-height: 1.05; margin: 0 0 18px; }
-.md h2 { font-variation-settings: "wdth" 110; font-size: 25px; line-height: 1.2; margin: 40px 0 10px; padding-top: 14px; border-top: 2px solid var(--ink); }
-.md h3 { font-size: 19px; margin: 28px 0 8px; }
-.md h4 { font-size: 16px; margin: 20px 0 6px; }
+.md h1 { font-variation-settings: "wdth" 120; font-weight: 800; font-size: 36px; line-height: 1.08; margin: 0 0 16px; }
+.md h2 { font-variation-settings: "wdth" 110; font-size: 24px; line-height: 1.2; margin: 36px 0 10px; padding-top: 14px; border-top: 2px solid var(--ink); scroll-margin-top: calc(var(--nav-h) + 18px); }
+.md h3 { font-size: 18.5px; margin: 24px 0 8px; scroll-margin-top: calc(var(--nav-h) + 18px); }
+.md h4 { font-size: 16px; margin: 18px 0 6px; }
 .md p, .md li { max-width: var(--measure); }
 .md li { margin: 3px 0; }
 .md ul, .md ol { padding-left: 22px; }
@@ -164,8 +270,7 @@ input:focus, select:focus, textarea:focus { border-color: var(--ink); }
 .md pre { background: var(--ink); color: #E8ECF2; padding: 16px 18px; border-radius: 4px; overflow-x: auto; font-size: 13.5px; line-height: 1.55; }
 .md pre code { background: none; border: 0; padding: 0; color: inherit; font-size: inherit; }
 body[data-lang="js"] .md pre[data-lang="python"], body[data-lang="py"] .md pre[data-lang="js"] { display: none; }
-.acts { display: flex; align-items: center; gap: 12px; }
-.md details { border: 1px solid var(--rule); border-radius: 4px; margin: 6px 0; background: var(--white); }
+.md details { border: 1px solid var(--rule); border-radius: 4px; margin: 6px 0; background: var(--white); scroll-margin-top: calc(var(--nav-h) + 18px); }
 .md details > summary { cursor: pointer; padding: 8px 14px; list-style: none; display: flex; gap: 10px; align-items: baseline; }
 .md details > summary::-webkit-details-marker { display: none; }
 .md details > summary::before { content: '+'; font-weight: 700; width: 1ch; flex: none; color: var(--ink-2); }
@@ -173,8 +278,8 @@ body[data-lang="js"] .md pre[data-lang="python"], body[data-lang="py"] .md pre[d
 .md details > summary:hover { background: var(--panel); }
 .md details[open] > summary { border-bottom: 1px solid var(--rule); }
 .md details > .det { padding: 2px 18px 14px; }
-.lang { display: inline-flex; border: 1px solid var(--ink); border-radius: 4px; overflow: hidden; }
-.lang button { border: 0; background: var(--white); color: var(--ink-2); padding: 3px 10px; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; }
+.lang { display: inline-flex; border: 1px solid var(--ink); border-radius: 4px; overflow: hidden; height: 28px; }
+.lang button { border: 0; background: var(--white); color: var(--ink-2); padding: 0 10px; height: 100%; font: inherit; font-size: 12.5px; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; }
 .lang button + button { border-left: 1px solid var(--ink); }
 .lang button[aria-pressed="true"] { background: var(--ink); color: var(--white); }
 .lang button:hover:not([aria-pressed="true"]) { background: var(--panel); color: var(--ink); }
@@ -187,25 +292,20 @@ body[data-lang="js"] .md pre[data-lang="python"], body[data-lang="py"] .md pre[d
 .md a.lc.G::before { background: var(--g); border-color: var(--g); }
 .md a.lc.Y::before { background: var(--y); border-color: var(--y); }
 .md a.lc.R::before { background: var(--r); border-color: var(--r); }
-.md .phase-intro { color: var(--ink-2); }
 
-/* plan */
-.day { padding: 22px 0 8px; border-top: 2px solid var(--ink); scroll-margin-top: 12px; }
-.day.is-today { background: linear-gradient(var(--signal), var(--signal)) left top / 6px 100% no-repeat; padding-left: 18px; }
-.dayhead { display: flex; gap: 18px; align-items: baseline; flex-wrap: wrap; }
-.dayhead .dn { font-variation-settings: "wdth" 125; font-weight: 850; font-size: 34px; line-height: 1; min-width: 92px; }
-.dayhead h3 { margin: 0; font-size: 20px; font-variation-settings: "wdth" 95; }
-.dayhead .meta { color: var(--ink-2); font-size: 14px; }
-.phase { margin: 46px 0 6px; }
-.phase h2 { font-variation-settings: "wdth" 120; font-weight: 800; font-size: 28px; margin: 0 0 6px; }
-.phase p { color: var(--ink-2); max-width: var(--measure); margin: 0 0 8px; }
-.prose { font-size: 15px; max-width: var(--measure); }
-.prose p { margin: 6px 0; }
+/* ---------- back to top button ---------- */
+.btt {
+  position: fixed; right: 22px; bottom: 24px; z-index: 18;
+  border: 1.5px solid var(--ink); background: var(--white); color: var(--ink);
+  padding: 7px 12px; border-radius: 20px; font-size: 13px; font-weight: 700;
+  box-shadow: 0 3px 12px rgba(23,32,51,.14);
+}
+.btt:hover { background: var(--ink); color: var(--white); }
 
-/* timer bar */
-.timer { position: fixed; left: 0; right: 0; bottom: 0; background: var(--ink); color: var(--white); z-index: 20; }
+/* ---------- timer bar ---------- */
+.timer { position: fixed; left: 0; right: 0; bottom: 0; background: var(--ink); color: var(--white); z-index: 30; }
 .timer .wrap { display: flex; align-items: center; gap: 22px; padding-top: 12px; padding-bottom: 12px; flex-wrap: wrap; }
-.timer .clock { font-variation-settings: "wdth" 125; font-weight: 800; font-size: 34px; line-height: 1; font-feature-settings: "tnum"; min-width: 128px; }
+.timer .clock { font-variation-settings: "wdth" 125; font-weight: 800; font-size: 32px; line-height: 1; font-feature-settings: "tnum"; min-width: 120px; }
 .timer .what { flex: 1; min-width: 200px; }
 .timer .what small { display: block; color: #B9C3D3; font-size: 13px; }
 .timer .btn { background: transparent; color: var(--white); border-color: var(--white); }
@@ -215,13 +315,13 @@ body[data-lang="js"] .md pre[data-lang="python"], body[data-lang="py"] .md pre[d
 .timer .wrap.tnotes { display: block; padding-bottom: 0; }
 .tnotes .nhead { display: flex; justify-content: space-between; gap: 12px; font-size: 13px; color: #B9C3D3; margin-bottom: 6px; flex-wrap: wrap; }
 .tnotes .nhead a { color: var(--white); }
-.tnotes textarea { display: block; height: 24vh; min-height: 110px; max-height: 55vh; background: #0F1626; color: var(--white); border-color: #3A4763; font-family: var(--mono); font-size: 14px; line-height: 1.5; }
+.tnotes textarea { display: block; height: 22vh; min-height: 100px; max-height: 50vh; background: #0F1626; color: var(--white); border-color: #3A4763; font-family: var(--mono); font-size: 14px; line-height: 1.5; }
 .tnotes textarea:focus { border-color: var(--signal); }
 .tnotes textarea::placeholder { color: #7D889C; }
 .tnotes .nstatus { color: #B9C3D3; }
 .tnotes .nstatus.bad { color: var(--signal); }
 
-/* journal */
+/* ---------- journal ---------- */
 .jsec { padding: 18px 0 14px; border-top: 2px solid var(--ink); }
 .jsec:first-of-type { border-top-width: 3px; }
 .jhead { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; flex-wrap: wrap; }
@@ -241,14 +341,9 @@ textarea.note { min-height: 160px; font-family: var(--mono); font-size: 14px; li
 .jhit .meta { font-size: 13px; color: var(--ink-2); }
 .toc .docs a .c { font-weight: 400; color: var(--ink-2); }
 
-/* dialog */
+/* ---------- dialog ---------- */
 dialog { border: 2px solid var(--ink); border-radius: 6px; padding: 0; width: min(560px, calc(100vw - 24px)); background: var(--paper); color: var(--ink); }
 dialog::backdrop { background: rgba(23, 32, 51, .45); }
-#startDlg .quick { display: flex; flex-wrap: wrap; gap: 8px; margin: 14px 0 16px; }
-#startDlg input[type="date"] { font: inherit; padding: 7px 10px; border: 1.5px solid var(--ink); border-radius: 4px; background: var(--white); }
-#startDlg .small-print { font-size: 13px; margin: 14px 0 0; }
-.linkbtn { background: none; border: 0; padding: 0; font: inherit; color: inherit; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; text-decoration-color: var(--rule); }
-.linkbtn:hover { color: var(--ink); text-decoration-color: var(--ink); }
 dialog form { padding: 24px 26px 22px; }
 dialog h2 { margin: 0 0 4px; font-size: 24px; font-variation-settings: "wdth" 115; }
 .field { margin: 14px 0 0; }
@@ -269,11 +364,11 @@ textarea { width: 100%; min-height: 64px; resize: vertical; }
 input.w100, select.w100 { width: 100%; }
 .errors { color: var(--r); font-weight: 600; font-size: 14px; margin: 12px 0 0; padding-left: 18px; }
 .formacts { display: flex; justify-content: flex-end; gap: 10px; margin-top: 20px; }
-.toast { position: fixed; top: 16px; left: 50%; transform: translateX(-50%); background: var(--ink); color: var(--white); padding: 10px 18px; border-radius: 4px; font-weight: 600; z-index: 30; }
+.toast { position: fixed; top: 68px; left: 50%; transform: translateX(-50%); background: var(--ink); color: var(--white); padding: 10px 18px; border-radius: 4px; font-weight: 600; z-index: 40; }
 .vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
-/* ---------- the Agent ---------- */
-.agent { display: grid; grid-template-columns: 250px minmax(0, 1fr); grid-template-areas: "sb chat"; gap: 0 26px; padding: 18px 0 40px; align-items: start; }
+/* ---------- the Agent (fits cleanly below sticky navbar) ---------- */
+.agent { display: grid; grid-template-columns: 250px minmax(0, 1fr); grid-template-areas: "sb chat"; gap: 0 24px; padding: 14px 0 20px; align-items: start; }
 .agent.haspanel { grid-template-columns: 250px minmax(0, 1fr) 280px; grid-template-areas: "sb chat panel"; }
 .asb { grid-area: sb; display: flex; flex-direction: column; gap: 10px; }
 .achat { grid-area: chat; min-width: 0; }
@@ -283,7 +378,6 @@ input.w100, select.w100 { width: 100%; }
 .fchips { display: flex; gap: 6px; flex-wrap: wrap; }
 .fchip { font: inherit; font-size: 13px; font-weight: 600; padding: 3px 10px; border: 1.5px solid var(--rule); border-radius: 14px; background: var(--white); cursor: pointer; }
 .fchip[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: var(--white); }
-.fchip:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
 .alist ul { list-style: none; margin: 0; padding: 0; }
 .alist .sub { font-size: 13.5px; }
 .agroup { font-size: 12px; text-transform: uppercase; letter-spacing: .06em; color: var(--ink-2); margin: 14px 0 4px; }
@@ -297,7 +391,7 @@ input.w100, select.w100 { width: 100%; }
 .aitem .aw { margin-left: auto; }
 .mchip { display: inline-block; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; padding: 1px 6px; border-radius: 3px; border: 1.5px solid var(--ink); color: var(--ink); background: var(--white); vertical-align: 2px; }
 .mchip.grill { background: var(--ink); color: var(--white); }
-.atitle { font-size: 26px; font-variation-settings: "wdth" 115; margin: 4px 0 2px; line-height: 1.15; }
+.atitle { font-size: 25px; font-variation-settings: "wdth" 115; margin: 4px 0 2px; line-height: 1.15; }
 .ahead { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; padding-bottom: 10px; border-bottom: 1px solid var(--rule); margin-bottom: 14px; }
 .ahead .sub { margin: 2px 0 0; font-size: 13.5px; }
 .anew .atitle { margin-bottom: 14px; }
@@ -309,23 +403,21 @@ input.w100, select.w100 { width: 100%; }
 .amodes input:checked + label { border-color: var(--ink); box-shadow: inset 0 0 0 1px var(--ink); }
 .amodes input:checked + label.grill { background: var(--ink); color: var(--white); }
 .amodes input:checked + label.grill span { color: rgba(255, 255, 255, .8); }
-.amodes input:focus-visible + label { outline: 3px solid var(--ink); outline-offset: 2px; }
 .afield { display: grid; gap: 4px; font-weight: 600; margin: 0 0 6px; max-width: 560px; }
 .afield select { font: inherit; font-weight: 400; padding: 6px 8px; border: 1.5px solid var(--ink); border-radius: 4px; background: var(--white); }
 #agentNewInfo .sub { margin: 4px 0; font-size: 14px; }
 #agentNewInfo .banner { margin: 10px 0; }
 #agentAskWrap { margin-top: 12px; }
 .acompose { width: 100%; font: 14px/1.5 var(--mono); padding: 10px 12px; border: 2px solid var(--ink); border-radius: 6px; background: var(--white); resize: vertical; }
-.anext { margin-top: 26px; border-top: 1px solid var(--rule); padding-top: 8px; }
+.anext { margin-top: 22px; border-top: 1px solid var(--rule); padding-top: 8px; }
 .anext h3 { font-size: 15px; margin: 0 0 6px; }
 .anext ul { list-style: none; margin: 0; padding: 0; }
-.anext li { display: grid; grid-template-columns: 54px minmax(0, 1fr) auto; gap: 10px; align-items: center; padding: 6px 0; border-bottom: 1px solid var(--rule); }
+.anext li { display: grid; grid-template-columns: 50px minmax(0, 1fr) auto; gap: 10px; align-items: center; padding: 6px 0; border-bottom: 1px solid var(--rule); }
 .anext .num { font-feature-settings: "tnum"; color: var(--ink-2); }
 .anext .t .sub { font-size: 13px; margin-left: 6px; }
 .anext .gacts { margin: 0; }
 .gpanel { background: var(--white); border: 2px solid var(--ink); border-radius: 6px; padding: 18px 22px; margin: 0 0 22px; max-width: 760px; }
 .gpanel h2 { margin: 0 0 8px; font-size: 22px; font-variation-settings: "wdth" 115; }
-.gpanel p { max-width: var(--measure); }
 .gacts { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 12px 0; }
 .gtargets { margin: 0 0 18px; padding-left: 22px; }
 .gside .gtargets { list-style: none; padding: 0; font-size: 14px; margin-bottom: 10px; }
@@ -343,9 +435,8 @@ input.w100, select.w100 { width: 100%; }
 .achecks summary { cursor: pointer; list-style-position: outside; }
 .achecks summary h3 { display: inline; }
 .achecks[open] summary { margin-bottom: 6px; }
-.gside > .achecks:first-child, .gside .gclock + .sub + .sub + .achecks { margin-top: 10px; }
 .gside .sub { font-size: 13.5px; margin: 4px 0; }
-.gclock { font-variation-settings: "wdth" 125; font-weight: 850; font-size: 46px; line-height: 1; font-feature-settings: "tnum"; }
+.gclock { font-variation-settings: "wdth" 125; font-weight: 850; font-size: 44px; line-height: 1; font-feature-settings: "tnum"; }
 .gclock.past { color: var(--r); }
 .gchat { display: flex; flex-direction: column; gap: 14px; min-height: 120px; }
 .gmsg { max-width: 92%; border-radius: 6px; padding: 10px 14px; }
@@ -367,7 +458,7 @@ input.w100, select.w100 { width: 100%; }
 .gmsg.typing .body p { animation: blink 1s steps(2) infinite; }
 @keyframes blink { 50% { opacity: .2; } }
 .gerr { border-left: 6px solid var(--r); background: var(--white); padding: 10px 14px; }
-.gcompose { margin-top: 16px; position: sticky; bottom: 0; background: var(--paper); padding: 8px 0 4px; }
+.gcompose { margin-top: 14px; position: sticky; bottom: 0; background: var(--paper); padding: 8px 0 4px; }
 .gcompose .gacts { margin: 8px 0 0; }
 .gcompose .sub { margin: 0; font-size: 13px; }
 .gresult { border-radius: 6px; padding: 12px 14px; color: var(--white); margin: 14px 0 4px; }
@@ -380,9 +471,9 @@ input.w100, select.w100 { width: 100%; }
 .gpast h3 { font-size: 15px; margin: 0 0 6px; }
 .gpast ul { list-style: none; margin: 0; padding: 0; }
 .gpast li { padding: 6px 0; border-bottom: 1px solid var(--rule); display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: baseline; }
-/* wide screens: a chat app that fills the window; the list and the conversation scroll on their own */
+
 @media (min-width: 1150px) {
-  .agent { height: calc(100vh - 12px); grid-template-rows: minmax(0, 1fr); padding: 6px 0; align-items: stretch; }
+  .agent { height: calc(100vh - var(--nav-h) - 8px); grid-template-rows: minmax(0, 1fr); padding: 12px 0; align-items: stretch; }
   .asb, .apanel { overflow: auto; min-height: 0; }
   .alist { flex: 1; overflow: auto; min-height: 0; margin-right: -6px; padding-right: 6px; }
   .achat { display: flex; flex-direction: column; min-height: 0; }
@@ -392,11 +483,21 @@ input.w100, select.w100 { width: 100%; }
   .apanel { align-self: start; max-height: 100%; }
 }
 @media (max-width: 1149px) {
-  .gchat > * { scroll-margin-bottom: 190px; }      /* the newest message lands above the pinned message box */
+  .gchat > * { scroll-margin-bottom: 190px; }
   .agent.haspanel { grid-template-columns: 230px minmax(0, 1fr); grid-template-areas: "sb panel" "sb chat"; gap: 18px 22px; }
   .agent { grid-template-columns: 230px minmax(0, 1fr); }
-  .asb { position: sticky; top: 8px; max-height: calc(100vh - 16px); grid-row: 1 / span 2; }
+  .asb { position: sticky; top: calc(var(--nav-h) + 12px); max-height: calc(100vh - var(--nav-h) - 24px); grid-row: 1 / span 2; }
   .alist { overflow: auto; min-height: 0; }
+}
+@media (max-width: 900px) {
+  .summary-bar { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .cols, .doc { grid-template-columns: minmax(0, 1fr); gap: 28px; }
+  .side, .toc { position: static; max-height: none; }
+  .wrap, .top { padding-left: 16px; padding-right: 16px; }
+  .row { grid-template-columns: 18px 40px minmax(0, 1fr); }
+  .row .acts { grid-column: 3; justify-content: flex-start; margin-top: 4px; }
+  .prep-head { grid-template-columns: minmax(0, 1fr); }
+  .prep-head .acts { justify-content: flex-start; }
 }
 @media (max-width: 780px) {
   .agent, .agent.haspanel { grid-template-columns: minmax(0, 1fr); grid-template-areas: "sb" "panel" "chat"; }
@@ -405,49 +506,39 @@ input.w100, select.w100 { width: 100%; }
   .amodes { grid-template-columns: 1fr; }
   .gmsg { max-width: 100%; }
 }
-@media (prefers-reduced-motion: reduce) { .gmsg.typing .body p { animation: none; } }
-.banner { background: var(--white); border-left: 6px solid var(--signal); padding: 12px 16px; margin: 0 0 22px; max-width: var(--measure); }
+.banner { background: var(--white); border-left: 6px solid var(--signal); padding: 12px 16px; margin: 0 0 18px; max-width: var(--measure); }
 .err-screen { padding: 60px 0; max-width: 60ch; }
-
-@media (max-width: 900px) {
-  .xref { display: flex; margin: 2px 0 0; }   /* own line, aligned with the title */
-  .hero { grid-template-columns: minmax(0, 1fr); gap: 20px; }
-  .cols, .doc { grid-template-columns: minmax(0, 1fr); gap: 28px; }
-  .toc { position: static; max-height: none; }
-  .wrap { padding: 0 16px; }
-  .row { grid-template-columns: 18px 44px minmax(0, 1fr); }
-  .row .acts { grid-column: 3; }
-}
 </style>
 </head>
 <body>
-<div class="wrap">
-  <header class="top">
-    <div class="brand">Grind board</div>
+<header class="topbar">
+  <div class="top">
+    <a class="brand" href="#/problems"><span class="brand-dot" aria-hidden="true"></span>Big Tech Prep</a>
     <nav aria-label="Sections">
-      <a href="#/today">Today</a>
-      <a href="#/plan">14-day plan</a>
-      <a href="#/journal">Journal</a>
-      <a href="#/notebook">Notebook</a>
-      <a href="#/agent">Agent</a>
-      <a href="#/doc/COMPANY_INTEL">Companies</a>
+      <a href="#/problems">Problems</a>
+      <a href="#/prep">Interview Prep</a>
       <a href="#/doc/PATTERNS">Patterns</a>
-      <a href="#/doc/INTERVIEW_PLAYBOOK">Playbook</a>
-      <a href="#/doc/RESEARCH">Research</a>
-      <a href="#/doc/README">Guides</a>
+      <a href="#/doc/COMPANY_INTEL">Companies</a>
+      <a href="#/agent">Agent</a>
+      <a href="#/notebook">Notebook</a>
+      <a href="#/journal">Journal</a>
+      <a href="#/doc/INTERVIEW_PREP">Guides</a>
     </nav>
     <div class="acts">
       <div class="lang" role="group" aria-label="Code examples in">
         <button type="button" data-setlang="js" aria-pressed="true">JS</button>
         <button type="button" data-setlang="py" aria-pressed="false">Python</button>
       </div>
-      <button class="btn small" type="button" id="logAny">Log a problem</button>
+      <button class="btn small" type="button" id="logAny">Log attempt</button>
     </div>
-  </header>
-  <section class="hero" id="hero" aria-label="Progress over 14 days"></section>
+  </div>
+</header>
+
+<div class="wrap">
   <main id="view" tabindex="-1"></main>
 </div>
 
+<button class="btt" id="btt" type="button" hidden aria-label="Back to top">↑ Top</button>
 <div class="timer" id="timer" hidden></div>
 
 <dialog id="logDlg" aria-labelledby="logTitle">
@@ -475,7 +566,7 @@ input.w100, select.w100 { width: 100%; }
         <input type="radio" name="result" id="r-R" value="R"><label class="R" for="r-R"><b>Red</b>Needed the solution</label>
       </div></div>
     <div class="field"><label for="f-ins">Key insight, in one line</label>
-      <textarea id="f-ins" name="insight" placeholder="Sorted + pair sum → two pointers from both ends"></textarea></div>
+      <textarea id="f-ins" name="insight" placeholder="Sorted + pair sum -> two pointers from both ends"></textarea></div>
     <ul class="errors" id="logErr" hidden></ul>
     <div class="formacts">
       <button class="btn ghost" type="button" id="logCancel">Cancel</button>
@@ -484,103 +575,55 @@ input.w100, select.w100 { width: 100%; }
   </form>
 </dialog>
 
-<dialog id="startDlg" aria-labelledby="startTitle">
-  <form method="dialog" id="startForm" novalidate>
-    <h2 id="startTitle">When does your 14 days start?</h2>
-    <p class="sub">Pick your Day 1. The day before it is Day 0, the setup day. The plan's dates and today's day number follow it.</p>
-    <div class="quick">
-      <button class="btn small" type="button" data-start-quick="1">Today is Day 1</button>
-      <button class="btn small" type="button" data-start-quick="0">Today is Day 0 (start tomorrow)</button>
-    </div>
-    <div class="field"><label for="f-start">Day 1 is</label><input id="f-start" name="start" type="date" required></div>
-    <p class="sub" id="startPreview"></p>
-    <ul class="errors" id="startErr" hidden></ul>
-    <div class="formacts">
-      <button class="btn ghost" type="button" id="startCancel">Cancel</button>
-      <button class="btn solid" type="submit">Save start date</button>
-    </div>
-    <p class="sub small-print">Problems you already logged keep their dates. Saved to tools/config.json, which stays out of git.</p>
-  </form>
-</dialog>
-
 <script>
 // ===================================================================== state
-let S = null;                 // server state
+let S = null;
 let docCache = {};
 const $ = (s, el = document) => el.querySelector(s);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-const DIFF = { E: 'Easy', M: 'Medium', H: 'Hard' };
-const CAPS = { E: [10, 20], M: [20, 40], H: [25, 50] };   // [approach cap, total cap] in minutes
-const DOC_FILES = { 'README.md': 'README', 'ROADMAP.md': 'ROADMAP', 'PATTERNS.md': 'PATTERNS', 'JS_SURVIVAL_KIT.md': 'JS_SURVIVAL_KIT', 'PYTHON_SURVIVAL_KIT.md': 'PYTHON_SURVIVAL_KIT',
-  'INTERVIEW_PLAYBOOK.md': 'INTERVIEW_PLAYBOOK', 'COMPANY_INTEL.md': 'COMPANY_INTEL', 'RESEARCH.md': 'RESEARCH',
-  'p1-dasher-payout/README.md': 'P1', 'p2-inmemory-db/README.md': 'P2', 'p3-banking-system/README.md': 'P3', '../../RESEARCH.md': 'RESEARCH' };
-const DOC_TITLES = { README: 'Start here', ROADMAP: 'Roadmap (source)', PATTERNS: 'Patterns', JS_SURVIVAL_KIT: 'JS survival kit', PYTHON_SURVIVAL_KIT: 'Python survival kit',
-  INTERVIEW_PLAYBOOK: 'Interview playbook', COMPANY_INTEL: 'Company intel', RESEARCH: 'GitHub research', P1: 'Practical 1: Dasher payout', P2: 'Practical 2: In-memory DB', P3: 'Practical 3: Banking system' };
+const DIFF = { E: 'Easy', M: 'Med', H: 'Hard' };
+const CAPS = { E: [10, 20], M: [20, 40], H: [25, 50] };
+const DOC_FILES = {
+  'INTERVIEW_PREP.md': 'INTERVIEW_PREP', 'PATTERNS.md': 'PATTERNS', 'COMPANY_INTEL.md': 'COMPANY_INTEL',
+  'INTERVIEW_PLAYBOOK.md': 'INTERVIEW_PLAYBOOK', 'JS_SURVIVAL_KIT.md': 'JS_SURVIVAL_KIT',
+  'PYTHON_SURVIVAL_KIT.md': 'PYTHON_SURVIVAL_KIT', 'RESEARCH.md': 'RESEARCH', 'README.md': 'README', 'ROADMAP.md': 'ROADMAP',
+  'p1-dasher-payout/README.md': 'P1', 'p2-inmemory-db/README.md': 'P2', 'p3-banking-system/README.md': 'P3', '../../RESEARCH.md': 'RESEARCH',
+};
+const DOC_TITLES = {
+  INTERVIEW_PREP: 'Non-DSA Prep Guide', PATTERNS: 'Patterns & Solutions', COMPANY_INTEL: 'Company Intel',
+  INTERVIEW_PLAYBOOK: 'Interview Playbook', JS_SURVIVAL_KIT: 'JS Survival Kit', PYTHON_SURVIVAL_KIT: 'Python Survival Kit',
+  RESEARCH: 'Frequency Research', P1: 'Practical 1: Dasher Payout', P2: 'Practical 2: In-Memory DB', P3: 'Practical 3: Banking System',
+  README: 'Repo README', ROADMAP: 'Legacy 14-day Roadmap',
+};
 
 async function load() {
   const r = await fetch('/api/state');
   if (!r.ok) throw new Error('The server returned ' + r.status);
-  const keep = S && S.checkpoints;
   S = await r.json();
-  if (keep) S.checkpoints = keep;
   S.byLc = new Map(S.problems.map((p) => [String(p.lc), p]));
   S.dueSet = new Set(S.due.map((d) => String(d.lc)));
-  // lc -> pattern section of its worked solution. Older servers don't send it: read PATTERNS.md ourselves.
-  if (!S.solved) S.solved = await solvedFromPatterns();
-  // lc -> every place the 14-day plan lists it: [{ day, section: 'core' | 'stretch' | 'task' }]
-  S.planOf = new Map();
-  for (const d of S.days) {
-    for (const it of d.items) {
-      const found = it.kind === 'problem' ? [{ lc: it.lc, section: it.section }] : it.problems.map((p) => ({ lc: p.lc, section: 'task' }));
-      for (const f of found) {
-        const key = String(f.lc);
-        if (!S.planOf.has(key)) S.planOf.set(key, []);
-        const list = S.planOf.get(key);
-        if (!list.some((x) => x.day === d.day && x.section === f.section)) list.push({ day: d.day, section: f.section });
-      }
-    }
-  }
+  S.catByLc = new Map((S.catalog ? S.catalog.problems : []).map((p) => [String(p.lc), p]));
+  S.catById = new Map((S.catalog ? S.catalog.categories : []).map((c) => [c.id, c]));
 }
 
-// ===================================================================== plan <-> patterns links
-let solvedCache = null;
-async function solvedFromPatterns() {
-  if (solvedCache) return solvedCache;
-  const r = await fetch('/api/doc/PATTERNS');
-  if (!r.ok) return {};
-  const solved = {};
-  let section = '';
-  for (const line of (await r.text()).split(/\r?\n/)) {
-    const h = line.match(/^##\s+(\d+\..+)$/);
-    if (h) { section = h[1].trim(); continue; }
-    const d = line.match(/^<details id="lc-(\d+)">/);
-    if (d && !solved[d[1]]) solved[d[1]] = section;
-  }
-  solvedCache = solved;
-  return solved;
-}
-
-// A link with data-back rewrites the CURRENT history entry before navigating, so the browser's
-// Back button returns to the exact problem you came from (not just the top of the page).
+// ===================================================================== helpers & links
+const slug = (h) => h.trim().toLowerCase().replace(/<[^>]+>/g, '').replace(/[^\w\- ]/g, '').replace(/ /g, '-');
+function statusOf(lc) { const p = S.byLc.get(String(lc)); return p ? p.last : ''; }
 function solutionHref(lc) { return S.solved && S.solved[lc] ? `#/doc/PATTERNS/lc-${lc}` : null; }
 function sectionHref(lc) { return S.solved && S.solved[lc] ? `#/doc/PATTERNS/${slug(S.solved[lc])}` : null; }
-// short label: "13. Graphs: BFS / DFS (grids ...)" -> "§13 Graphs"
 function sectionName(lc) { return S.solved && S.solved[lc] ? '§' + S.solved[lc].replace(/^(\d+)\.\s*/, '$1 ').split(/:| \(/)[0] : ''; }
 
-function planLinks(lc) {
-  const where = S.planOf ? S.planOf.get(String(lc)) || [] : [];
-  if (!where.length) return '';
-  const label = { core: 'core', stretch: 'stretch', task: 'mock / task' };
-  const links = where.map((w) => `<a href="#/plan/${w.day}/lc-${lc}" data-back="#/doc/PATTERNS/lc-${lc}">Day ${w.day}, ${label[w.section] || w.section}</a>`);
-  return `<p class="xref-line"><span aria-hidden="true">↩</span> In the 14-day plan: ${links.join(' · ')}</p>`;
+function catalogBackLink(lc) {
+  const item = S.catByLc ? S.catByLc.get(String(lc)) : null;
+  if (!item) return '';
+  const cat = S.catById.get(item.pattern);
+  const tierLabel = item.tier === 'must' ? 'Must Do' : 'Good to Do';
+  return `<p class="xref-line"><span aria-hidden="true">↩</span> In catalog: <a href="#/problems/lc-${esc(lc)}" data-back="#/doc/PATTERNS/lc-${esc(lc)}">${tierLabel} · ${esc(cat ? cat.title : item.pattern)}</a></p>`;
 }
-
-// ===================================================================== markdown
-const slug = (h) => h.trim().toLowerCase().replace(/<[^>]+>/g, '').replace(/[^\w\- ]/g, '').replace(/ /g, '-');
 
 function docHref(href) {
   const [p, anchor] = href.split('#');
-  if (!p) return '#/doc/' + (currentDoc || 'README') + (anchor ? '/' + anchor : '');
+  if (!p) return '#/doc/' + (currentDoc || 'INTERVIEW_PREP') + (anchor ? '/' + anchor : '');
   const file = p.replace(/^\.\.\//, '').replace(/^practicals\//, '');
   const key = DOC_FILES[file] || DOC_FILES[p];
   return key ? '#/doc/' + key + (anchor ? '/' + anchor : '') : null;
@@ -605,7 +648,7 @@ function inline(src) {
   return s;
 }
 
-function md(src, brk = false) {   // brk: keep single line breaks (journal notes are written line by line)
+function md(src, brk = false) {
   const lines = src.replace(/\r/g, '').split('\n');
   const out = [];
   let i = 0;
@@ -613,7 +656,7 @@ function md(src, brk = false) {   // brk: keep single line breaks (journal notes
   const listRe = /^(\s*)([-*]|\d+\.)\s+(.*)$/;
   while (i < lines.length) {
     const l = lines[i];
-    if (/^<details\b/.test(l.trim())) {                  // collapsible block: <details id="x"> <summary>..</summary> markdown </details>
+    if (/^<details\b/.test(l.trim())) {
       const id = (l.match(/id="([^"]+)"/) || [])[1];
       const buf = []; let j = i + 1, depth = 1;
       for (; j < lines.length; j++) {
@@ -626,7 +669,7 @@ function md(src, brk = false) {   // brk: keep single line breaks (journal notes
       const si = buf.findIndex((x) => /^<summary>/.test(x.trim()));
       if (si >= 0) { summary = buf[si].trim().replace(/^<summary>|<\/summary>$/g, '').replace(/<\/?b>/g, '**'); buf.splice(si, 1); }
       const lcId = id && id.match(/^lc-(\d+)$/);
-      const back = lcId && currentDoc === 'PATTERNS' ? planLinks(lcId[1]) : '';
+      const back = lcId && currentDoc === 'PATTERNS' ? catalogBackLink(lcId[1]) : '';
       out.push(`<details${id ? ` id="${esc(id)}"` : ''}><summary>${inline(summary)}</summary><div class="det">${back}${md(buf.join('\n'), brk)}</div></details>`);
       i = j + 1; continue;
     }
@@ -678,9 +721,7 @@ function renderList(items) {
   for (const it of items) {
     if (!stack.length) open(it);
     else if (it.indent > stack[stack.length - 1].indent) { html = html.replace(/<\/li>$/, ''); open(it); }
-    else {
-      while (stack.length > 1 && it.indent < stack[stack.length - 1].indent) { html += `</${stack.pop().tag}></li>`; }
-    }
+    else { while (stack.length > 1 && it.indent < stack[stack.length - 1].indent) { html += `</${stack.pop().tag}></li>`; } }
     const task = it.text.match(/^\[[ xX]\]\s+(.*)$/);
     html += task ? `<li class="task">${inline(task[1])}</li>` : `<li>${inline(it.text)}</li>`;
   }
@@ -688,228 +729,457 @@ function renderList(items) {
   return html;
 }
 
-// ===================================================================== helpers
-// ---- dates come from YOUR start date (tools/config.json), not from the dates written in ROADMAP.md
-function ymdToDate(ymd) {
-  const parts = ymd.split('-');
-  return new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]));
-}
-function dateToYmd(d) {
-  const p = (n) => String(n).padStart(2, '0');
-  return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`;
-}
-function addDaysYmd(ymd, n) {
-  const d = ymdToDate(ymd);
-  d.setDate(d.getDate() + n);
-  return dateToYmd(d);
-}
+// date helpers
+function ymdToDate(ymd) { const [y, m, d] = ymd.split('-').map(Number); return new Date(y, m - 1, d); }
+function dateToYmd(d) { const p = (n) => String(n).padStart(2, '0'); return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`; }
 const WEEKDAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-function niceDate(ymd) {   // "2026-12-07" -> "Mon Dec 7" (same style as ROADMAP.md)
-  const d = ymdToDate(ymd);
-  return `${WEEKDAYS[d.getDay()]} ${MONTHS[d.getMonth()]} ${d.getDate()}`;
-}
-function dayDate(n) {      // calendar date of plan day n (Day 1 = start, Day 0 = the day before)
-  return niceDate(addDaysYmd(S.start, n - 1));
-}
+function niceDate(ymd) { const d = ymdToDate(ymd); return `${WEEKDAYS[d.getDay()]} ${MONTHS[d.getMonth()]} ${d.getDate()}`; }
+function localDate(d = new Date()) { return dateToYmd(d); }
 
-function clampDay(d) { return Math.max(0, Math.min(14, d)); }
-function dayOf(n) { return S.days.find((d) => d.day === n); }
-function statusOf(lc) { const p = S.byLc.get(String(lc)); return p ? p.last : ''; }
-function patternFor(item, day) { const p = S.byLc.get(String(item.lc)); return p ? p.pattern : (day && day.pattern) || 'hashing'; }
-
-// ---- per-problem log history (the "Logs" button on every problem row)
-const openLogs = new Set();   // lc numbers whose history panel is open; survives re-renders (e.g. after logging)
-function logsFor(lc) { return S.rows.filter((r) => r.lc === String(lc)).reverse(); }   // newest first
+// ---- logs panel
+const openLogs = new Set();
+const revealedHints = new Set();
+function logsFor(lc) { return S.rows.filter((r) => r.lc === String(lc)).reverse(); }
 function logPanel(lc) {
   const logs = logsFor(lc);
   const word = { G: 'solved alone', Y: 'slow or hinted', R: 'needed the solution' };
   const items = logs.map((r) => {
     const ins = r.insight || '';
-    // pasted code spans several lines: keep its layout in a monospace box
     const body = !ins ? '<span class="sub">No insight written.</span>'
       : ins.includes('\n') ? `<pre class="logcode">${esc(ins)}</pre>` : `<p>${esc(ins)}</p>`;
     return `<li><div class="loghead"><span class="dot ${esc(r.result)}" aria-hidden="true"></span>
-      <b>${esc(word[r.result] || r.result)}</b><span>${esc(r.date)} · Day ${esc(r.day)} · ${esc(r.minutes || '?')} min · ${esc(r.pattern)}</span></div>${body}</li>`;
+      <b>${esc(word[r.result] || r.result)}</b><span>${esc(r.date)} · ${esc(r.minutes || '?')} min · ${esc(r.pattern)}</span></div>${body}</li>`;
   }).join('');
   return `<div class="logpanel"><p class="sub">${logs.length} attempt${logs.length === 1 ? '' : 's'} logged, newest first.</p><ol>${items}</ol></div>`;
 }
-
-// one-line version of an insight for the row: the full text (and any pasted code) is under "Logs"
 function shortInsight(text) {
   const lines = text.split('\n');
   let first = '';
-  for (const line of lines) {
-    if (line.trim()) { first = line.trim(); break; }
-  }
+  for (const line of lines) { if (line.trim()) { first = line.trim(); break; } }
   const looksLikeCode = /^(\/\*|\/\/|\*|var |let |const |function|class |def |import )/.test(first) || first.endsWith('{');
   if (looksLikeCode) return 'Code saved: open Logs to read it';
-  if (first.length > 140) first = first.slice(0, 140) + '…';
+  if (first.length > 130) first = first.slice(0, 130) + '…';
   if (lines.length > 1 && lines.slice(1).some((l) => l.trim())) first += ' (more in Logs)';
   return first;
 }
 
-function problemRow(item, day, opts = {}) {
+// ===================================================================== summary bar
+function masterySummaryHtml() {
+  const all = S.catalog.problems;
+  const must = all.filter((x) => x.tier === 'must');
+  const good = all.filter((x) => x.tier === 'good');
+  const mustG = must.filter((x) => statusOf(x.lc) === 'G').length;
+  const goodG = good.filter((x) => statusOf(x.lc) === 'G').length;
+  const prepState = (S.progress && S.progress.prep) || {};
+  const prepMust = S.prepTracks.tracks.flatMap((t) => t.items).filter((i) => i.tier === 'must');
+  const prepMustDone = prepMust.filter((i) => (prepState[i.id] || {}).status === 'done').length;
+
+  return `<section class="summary-bar" aria-label="Overall progress">
+    <div class="stat-card">
+      <div class="lbl">Must-Do LeetCode</div>
+      <div class="val">${mustG} <small>/ ${must.length} green</small></div>
+      <div class="pbar"><i style="width:${must.length ? Math.round(100 * mustG / must.length) : 0}%"></i></div>
+    </div>
+    <div class="stat-card">
+      <div class="lbl">Good-to-Do Practice</div>
+      <div class="val">${goodG} <small>/ ${good.length} green</small></div>
+      <div class="pbar"><i style="width:${good.length ? Math.round(100 * goodG / good.length) : 0}%"></i></div>
+    </div>
+    <div class="stat-card ${S.due.length ? 'warn' : ''}">
+      <div class="lbl">Review Queue Due</div>
+      <div class="val">${S.due.length} <small>spaced rep</small></div>
+      <div class="pbar"><i style="width:${S.due.length ? 100 : 0}%;background:${S.due.length ? 'var(--r)' : 'var(--g)'}"></i></div>
+    </div>
+    <div class="stat-card">
+      <div class="lbl">Non-DSA Must-Do</div>
+      <div class="val">${prepMustDone} <small>/ ${prepMust.length} ready</small></div>
+      <div class="pbar"><i style="width:${prepMust.length ? Math.round(100 * prepMustDone / prepMust.length) : 0}%"></i></div>
+    </div>
+  </section>`;
+}
+
+// ===================================================================== Problems View (Blind vs By Pattern)
+const probState = {
+  view: localStorage.getItem('prep.probView') || 'blind', // 'blind' | 'pattern'
+  tier: 'all',      // 'all' | 'must' | 'good'
+  status: 'all',    // 'all' | 'unsolved' | 'notgreen' | 'G' | 'due'
+  company: '',
+  q: '',
+  shuffledIds: null, // array of lc strings when user clicks Shuffle in blind mode
+};
+
+function problemMatchesFilter(item) {
+  if (probState.tier !== 'all' && item.tier !== probState.tier) return false;
+  if (probState.company && !(item.companies || []).includes(probState.company)) return false;
+  const st = statusOf(item.lc);
+  if (probState.status === 'unsolved' && st) return false;
+  if (probState.status === 'notgreen' && (!st || st === 'G')) return false;
+  if (probState.status === 'G' && st !== 'G') return false;
+  if (probState.status === 'due' && !S.dueSet.has(item.lc)) return false;
+  if (probState.q) {
+    const q = probState.q.toLowerCase();
+    const hay = `${item.lc} ${item.title} ${(item.companies || []).join(' ')} ${probState.view === 'pattern' ? item.pattern : ''}`.toLowerCase();
+    if (!hay.includes(q)) return false;
+  }
+  return true;
+}
+
+function problemRow(item, opts = {}) {
+  const blind = !!opts.blind;
+  const revealed = revealedHints.has(String(item.lc));
   const st = statusOf(item.lc);
   const p = S.byLc.get(String(item.lc));
   const due = S.dueSet.has(String(item.lc));
   const stLabel = { G: 'Green: solved alone in time', Y: 'Yellow: slow or hinted', R: 'Red: needed the solution' }[st] || 'Not tried yet';
-  let extra = '';
-  if (opts.review) extra = `<span class="note">Last: ${stLabel.split(':')[0].toLowerCase()}${item.overdue > 0 ? ` · <span class="over">${item.overdue} day${item.overdue > 1 ? 's' : ''} overdue</span>` : ''}${item.insight ? ` · ${esc(shortInsight(item.insight))}` : ''}</span>`;
-  else if (item.note) extra = `<span class="note">${inline(item.note)}</span>`;
-  else if (p && p.insight) extra = `<span class="note">${esc(shortInsight(p.insight))}</span>`;
-  const href = item.slug ? `https://leetcode.com/problems/${item.slug}/` : `https://leetcode.com/problems/` ;
+  const href = item.slug ? `https://leetcode.com/problems/${item.slug}/` : 'https://leetcode.com/problems/';
   const title = item.title || item.name;
-  const data = esc(JSON.stringify({ lc: item.lc, name: title, diff: item.diff || 'M', pattern: patternFor(item, day) }));
-  // where Back should land after following a link to Patterns: this row, on this page
-  const back = currentView === 'plan' && day ? `#/plan/${day.day}/lc-${item.lc}` : `#/today/lc-${item.lc}`;
+  // In blind mode for an unlogged problem, do NOT prefill pattern in the log form so we don't spoil it!
+  const logPattern = (blind && !st && !revealed) ? '' : (p ? p.pattern : item.pattern || '');
+  const data = esc(JSON.stringify({ lc: item.lc, name: title, diff: item.diff || 'M', pattern: logPattern, blind: blind && !st && !revealed }));
+  const back = `#/problems/lc-${item.lc}`;
   const sol = solutionHref(item.lc);
-  const agentLinks = `<a href="#/agent/new/understand/lc-${esc(item.lc)}" data-back="${back}" title="Learn this problem with a tutor until you can explain it back">Understand</a><a href="#/agent/new/grill/lc-${esc(item.lc)}" data-back="${back}" title="Get grilled on this problem: timed, no hints, no mercy">Grill</a>`;
-  const xref = sol ? `<span class="xref"><a href="${sol}" data-back="${back}" title="Worked solution, step-by-step trace and code">Solution</a><a href="${sectionHref(item.lc)}" data-back="${back}" title="Pattern ${esc(S.solved[item.lc] || '')}: triggers, template, traps">${esc(sectionName(item.lc))}</a>${agentLinks}</span>`
-    : `<span class="xref">${agentLinks}</span>`;
-  const rowId = currentView === 'plan' && day ? ` id="plan-${day.day}-lc-${esc(item.lc)}"` : '';
+  const cat = S.catById.get(item.pattern);
+
+  const tierPill = item.tier ? `<span class="tier-tag ${item.tier}">${item.tier === 'must' ? 'Must Do' : 'Good to Do'}</span>` : '';
+  const cos = (item.companies && item.companies.length)
+    ? `<span class="co-tags">${item.companies.slice(0, 4).map((c) => `<span class="co-tag">${esc(c)}</span>`).join('')}${item.companies.length > 4 ? `<span class="co-tag">+${item.companies.length - 4}</span>` : ''}</span>`
+    : '';
+
+  const agentLinks = `<a href="#/agent/new/understand/lc-${esc(item.lc)}" data-back="${back}" title="Learn with tutor">Understand</a><a href="#/agent/new/grill/lc-${esc(item.lc)}" data-back="${back}" title="Timed mock grill">Grill</a>`;
+  let xref = '';
+  if (blind && !revealed) {
+    xref = `<span class="xref">${agentLinks}</span>`;
+  } else {
+    xref = sol
+      ? `<span class="xref"><a href="${sol}" data-back="${back}">Solution</a><a href="${sectionHref(item.lc)}" data-back="${back}">${esc(sectionName(item.lc))}</a>${agentLinks}</span>`
+      : `<span class="xref">${agentLinks}</span>`;
+  }
+
+  let extra = '';
+  if (opts.review) {
+    extra = `<span class="note">Last: ${stLabel.split(':')[0].toLowerCase()}${item.overdue > 0 ? ` · <span class="over">${item.overdue}d overdue</span>` : ''}${item.insight ? ` · ${esc(shortInsight(item.insight))}` : ''}</span>`;
+  } else if (!blind && item.note) {
+    extra = `<span class="note">${esc(item.note)}</span>`;
+  } else if (p && p.insight && !blind) {
+    extra = `<span class="note">Your note: ${esc(shortInsight(p.insight))}</span>`;
+  }
+
+  const hintBox = (blind && revealed)
+    ? `<div class="hint-box"><b>Pattern:</b> ${esc(cat ? cat.title : item.pattern)}${item.note ? ` · ${esc(item.note)}` : ''}${sol ? ` · <a href="${sol}" data-back="${back}">Open worked solution</a>` : ''}</div>`
+    : '';
+
   const nLogs = logsFor(item.lc).length;
   const open = openLogs.has(String(item.lc));
-  return `<li class="row"${rowId} data-lc="${esc(item.lc)}">
-    <span class="sq ${item.section === 'stretch' ? 'stretch' : ''} ${st}" role="img" aria-label="${stLabel}" title="${stLabel}"></span>
+  const sep = (cos && xref) ? '<span class="xref-sep" aria-hidden="true">·</span>' : '';
+  return `<li class="row" id="prob-lc-${esc(item.lc)}" data-lc="${esc(item.lc)}">
+    <span class="sq ${st}" role="img" aria-label="${stLabel}" title="${stLabel}"></span>
     <span class="num">${esc(item.lc)}</span>
-    <span class="t"><a href="${href}" target="_blank" rel="noopener">${esc(title)}</a>${item.diff ? `<span class="diff">${DIFF[item.diff]}</span>` : ''}${due && !opts.review ? ' <span class="over">review due</span>' : ''}${xref}${extra}</span>
-    <span class="acts"><button class="btn small" type="button" data-start='${data}'>Start timer</button><button class="btn small" type="button" data-log='${data}'>Log</button>${nLogs ? `<button class="btn small ghost" type="button" data-logs="${esc(item.lc)}" aria-expanded="${open}">Logs (${nLogs})</button>` : ''}</span>
+    <div class="t">
+      <div class="row-top">
+        <a class="ptitle" href="${href}" target="_blank" rel="noopener">${esc(title)}</a>
+        ${item.diff ? `<span class="diff ${item.diff}">${DIFF[item.diff]}</span>` : ''}
+        ${tierPill}
+        ${due && !opts.review ? '<span class="due-tag">Review due</span>' : ''}
+      </div>
+      <div class="row-meta">${cos}${sep}${xref}</div>
+      ${extra}
+    </div>
+    <div class="acts">
+      ${blind ? `<button class="btn small ghost" type="button" data-reveal="${esc(item.lc)}">${revealed ? 'Hide' : 'Hint'}</button>` : ''}
+      <button class="btn small" type="button" data-start='${data}'>Timer</button>
+      <button class="btn small" type="button" data-log='${data}'>Log</button>
+      ${nLogs ? `<button class="btn small ghost" type="button" data-logs="${esc(item.lc)}" aria-expanded="${open}">Logs (${nLogs})</button>` : ''}
+    </div>
+    ${hintBox}
     ${open && nLogs ? logPanel(item.lc) : ''}
   </li>`;
 }
 
-function taskRow(t) {
-  const done = !!S.progress[t.id];
-  return `<li class="row task ${done ? 'done' : ''}"><label><input type="checkbox" data-task="${t.id}" ${done ? 'checked' : ''}><span class="t">${inline(t.text)}</span></label></li>`;
+function shuffleBlind() {
+  const shuffleArr = (arr) => {
+    const a = [...arr];
+    for (let i = a.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [a[i], a[j]] = [a[j], a[i]];
+    }
+    return a;
+  };
+  const must = shuffleArr(S.catalog.problems.filter((x) => x.tier === 'must')).map((x) => x.lc);
+  const good = shuffleArr(S.catalog.problems.filter((x) => x.tier === 'good')).map((x) => x.lc);
+  probState.shuffledIds = [...must, ...good];
 }
 
-// ===================================================================== hero
-function renderHero(intro) {
-  const d = clampDay(S.day);
-  const day = dayOf(d);
-  const word = S.day < 0 ? 'Starts soon' : S.day > 14 ? 'Maintenance' : `Day ${S.day}`;
-  const sub = S.day < 0 ? `Day 1 is ${niceDate(S.start)}` : S.day > 14 ? 'Past day 14: keep the review queue alive' : 'of 14';
-  let k = 0;
-  const cols = S.days.map((dd) => {
-    const probs = dd.items.filter((x) => x.kind === 'problem');
-    const core = probs.filter((x) => x.section === 'core');
-    const str = probs.filter((x) => x.section === 'stretch');
-    const tasks = dd.items.filter((x) => x.kind === 'task');
-    const sq = (x, cls) => `<span class="sq ${cls} ${statusOf(x.lc)}" style="--i:${k++}"></span>`;
-    const parts = [
-      ...core.map((x) => sq(x, '')),
-      ...(str.length ? ['<span class="sep"></span>'] : []),
-      ...str.map((x) => sq(x, 'stretch')),
-      ...(tasks.length ? ['<span class="sep"></span>'] : []),
-      ...tasks.map((t) => `<span class="sq task ${S.progress[t.id] ? 'done' : ''}" style="--i:${k++}"></span>`),
-    ];
-    const solved = core.filter((x) => statusOf(x.lc)).length;
-    const label = `Day ${dd.day}: ${dd.title}. ${solved} of ${core.length} core problems attempted.`;
-    // column-reverse: first child sits at the bottom, so the number goes first
-    return `<a class="col ${dd.day === S.day ? 'today' : ''} ${dd.day < S.day ? 'past' : ''}" href="#/plan/${dd.day}" aria-label="${esc(label)}" title="${esc(label)}">
-      <span class="n">${dd.day}</span>${parts.reverse().join('')}</a>`;
-  }).join('');
-  $('#hero').innerHTML = `
-    <div>
-      <p class="dayno">${word}</p>
-      <p class="dayof">${esc(sub)}</p>
-      <p class="daytitle">${day ? esc(day.title) : ''}</p>
-      <p class="daymeta">${esc(S.now)} · ${S.totals.unique} problems tried · ${S.due.length} due for review</p>
-      <p class="daymeta"><button class="linkbtn" type="button" id="startBtn" title="Change your start date">Day 1: ${esc(niceDate(S.start))} · change</button></p>
-    </div>
-    <div>
-      <div class="strip ${intro ? 'intro' : ''}">${cols}</div>
-      <div class="legend" aria-hidden="true">
-        <span><i class="sq G"></i>solved alone in time</span><span><i class="sq Y"></i>slow or hinted</span>
-        <span><i class="sq R"></i>needed the solution</span><span><i class="sq"></i>not tried</span>
-        <span><i class="sq stretch"></i>stretch</span><span><i class="sq task"></i>task or mock</span>
+function viewProblems() {
+  const counts = S.catalog.counts;
+  const reviewSection = S.due.length
+    ? `<h2 class="sec">Review queue (${S.due.length} due)</h2>
+       <p class="sub">Spaced repetition from your logged attempts. Re-solve from a blank file before picking new problems.</p>
+       <ul class="rows">${S.due.map((x) => {
+         const catItem = S.catByLc.get(String(x.lc));
+         return problemRow({ ...(catItem || {}), ...x, title: x.name }, { review: true, blind: false });
+       }).join('')}</ul>`
+    : '';
+
+  const toolbar = `<div class="toolbar">
+    <div class="toolbar-row">
+      <div class="vswitch" role="group" aria-label="Problem view mode">
+        <button type="button" data-pview="blind" aria-pressed="${probState.view === 'blind'}">Blind Practice (Mixed)</button>
+        <button type="button" data-pview="pattern" aria-pressed="${probState.view === 'pattern'}">By Pattern (Grouped)</button>
       </div>
+      <div class="tier-chips" role="group" aria-label="Priority tier">
+        <button type="button" class="chip" data-ptier="all" aria-pressed="${probState.tier === 'all'}">All (${counts.total})</button>
+        <button type="button" class="chip" data-ptier="must" aria-pressed="${probState.tier === 'must'}">Must Do (${counts.must})</button>
+        <button type="button" class="chip" data-ptier="good" aria-pressed="${probState.tier === 'good'}">Good to Do (${counts.good})</button>
+      </div>
+    </div>
+    <div class="toolbar-row">
+      <div class="filter-controls">
+        <input type="search" id="p-q" placeholder="Search # or title..." value="${esc(probState.q)}" aria-label="Search problems">
+        <select id="p-status" aria-label="Filter by status">
+          <option value="all" ${probState.status === 'all' ? 'selected' : ''}>All status</option>
+          <option value="unsolved" ${probState.status === 'unsolved' ? 'selected' : ''}>Not tried</option>
+          <option value="notgreen" ${probState.status === 'notgreen' ? 'selected' : ''}>Not green (Y/R)</option>
+          <option value="G" ${probState.status === 'G' ? 'selected' : ''}>Green</option>
+          <option value="due" ${probState.status === 'due' ? 'selected' : ''}>Review due</option>
+        </select>
+        <select id="p-company" aria-label="Filter by Big Tech company">
+          <option value="">All Big Tech companies</option>
+          ${S.catalog.companies.map((c) => `<option value="${esc(c)}" ${probState.company === c ? 'selected' : ''}>${esc(c)}</option>`).join('')}
+        </select>
+      </div>
+      ${probState.view === 'blind' ? `<div class="acts">
+        <button type="button" class="btn small" id="p-shuffle">Shuffle</button>
+        ${probState.shuffledIds ? `<button type="button" class="btn small ghost" id="p-reset-order">Reset order</button>` : ''}
+      </div>` : ''}
+    </div>
+  </div>`;
+
+  let listHtml = '';
+  if (probState.view === 'blind') {
+    let ordered = S.catalog.problems;
+    if (probState.shuffledIds) {
+      const rank = new Map(probState.shuffledIds.map((id, i) => [id, i]));
+      ordered = [...ordered].sort((a, b) => (rank.get(a.lc) ?? 9999) - (rank.get(b.lc) ?? 9999));
+    }
+    const filtered = ordered.filter(problemMatchesFilter);
+    const mustList = filtered.filter((x) => x.tier === 'must');
+    const goodList = filtered.filter((x) => x.tier === 'good');
+    listHtml = `<p class="sub">Patterns are intentionally jumbled and hidden so you practice recognizing the right approach from scratch — ordered with the highest-frequency Big Tech problems first.</p>`;
+    if (!filtered.length) {
+      listHtml += `<p class="empty">No problems match your current filters.</p>`;
+    } else {
+      if (mustList.length) {
+        listHtml += `<h2 class="sec">Must Do — Essential Big Tech Core (${mustList.length})</h2>
+          <ul class="rows">${mustList.map((it) => problemRow(it, { blind: true })).join('')}</ul>`;
+      }
+      if (goodList.length) {
+        listHtml += `<h2 class="sec">Good to Do — High-Value Practice (${goodList.length})</h2>
+          <ul class="rows">${goodList.map((it) => problemRow(it, { blind: true })).join('')}</ul>`;
+      }
+    }
+  } else {
+    listHtml = `<p class="sub">Grouped by pattern. Within each category, problems are ranked strictly by <b>Big Tech interview frequency</b> (Must Do first, regardless of Easy/Medium/Hard).</p>`;
+    let any = false;
+    for (const cat of S.catalog.categories) {
+      const items = cat.items.filter(problemMatchesFilter);
+      if (!items.length) continue;
+      any = true;
+      const green = items.filter((x) => statusOf(x.lc) === 'G').length;
+      const guideAnchor = `#/doc/PATTERNS/${slug(cat.patternsHeading)}`;
+      listHtml += `<section class="cat-block">
+        <div class="cat-head">
+          <h3>${cat.num}. ${esc(cat.title)}</h3>
+          <div class="cat-meta">
+            <span>${green} / ${items.length} green</span>
+            <a href="${guideAnchor}">Pattern guide →</a>
+          </div>
+        </div>
+        <ul class="rows">${items.map((it) => problemRow(it, { blind: false })).join('')}</ul>
+      </section>`;
+    }
+    if (!any) listHtml += `<p class="empty">No problems match your current filters.</p>`;
+  }
+
+  return `${masterySummaryHtml()}
+    <div class="cols">
+      <div>${reviewSection}${toolbar}${listHtml}</div>
+      <aside class="side">${sidePanel()}</aside>
     </div>`;
-}
-
-// ===================================================================== views
-function viewToday() {
-  const d = clampDay(S.day);
-  const day = dayOf(d);
-  const probs = day.items.filter((x) => x.kind === 'problem');
-  const core = probs.filter((x) => x.section === 'core');
-  const str = probs.filter((x) => x.section === 'stretch');
-  const tasks = day.items.filter((x) => x.kind === 'task');
-  const behind = S.days.filter((x) => x.day < d).flatMap((x) => x.items.filter((i) => i.kind === 'problem' && i.section === 'core' && !statusOf(i.lc)).map((i) => ({ i, x })));
-
-  let banner = '';
-  if (S.day < 0) banner = `<p class="banner">Your plan starts on ${esc(niceDate(S.start))}. Showing Day 0 so you can set up early.</p>`;
-  if (S.day > 14) banner = `<p class="banner">The 14 days are done. Maintenance mode: clear the review queue daily, do 2 problems from the company pack that matches your next interview, and one 70-minute mock every 3 days.</p>`;
-
-  const main = `
-    ${banner}
-    <h2 class="sec">Review first</h2>
-    <p class="sub">Re-solve these from a blank file before anything new. Don't look at your old code.</p>
-    ${S.due.length ? `<ul class="rows">${S.due.map((x) => problemRow({ ...x, title: x.name }, day, { review: true })).join('')}</ul>` : '<p class="empty">Nothing due for review. Start with today\'s core problems.</p>'}
-
-    ${day.learn ? `<h2 class="sec">Learn</h2><p class="sub">Read this, then type each template twice from memory before solving.</p><div class="prose"><p>${inline(day.learn)}</p></div>` : ''}
-    ${day.why ? `<div class="prose"><p>${inline(day.why)}</p></div>` : ''}
-
-    ${core.length ? `<h2 class="sec">Core problems</h2><p class="sub">The minimum for today. Easy to hard, in order.</p><ul class="rows">${core.map((x) => problemRow(x, day)).join('')}</ul>` : ''}
-    ${tasks.length ? `<h2 class="sec">${core.length ? 'Tasks and mocks' : 'Today\'s work'}</h2><ul class="rows">${tasks.map(taskRow).join('')}</ul>` : ''}
-    ${day.notes.length ? `<div class="prose">${day.notes.map((n) => `<p>${inline(n)}</p>`).join('')}</div>` : ''}
-    ${str.length ? `<h2 class="sec">Stretch, if there's time</h2><p class="sub">Skip without guilt. Never skip review for these.</p><ul class="rows">${str.map((x) => problemRow(x, day)).join('')}</ul>` : ''}
-    ${behind.length ? `<h2 class="sec">Catch up (${behind.length})</h2><p class="sub">Core problems from earlier days you haven't tried. Do these before stretch.</p><ul class="rows">${behind.map(({ i, x }) => problemRow(i, x)).join('')}</ul>` : ''}
-  `;
-  return `<div class="cols"><div>${main}</div><aside class="side">${sidePanel()}</aside></div>`;
 }
 
 function sidePanel() {
   const t = S.totals;
   const pats = S.patterns;
-  const cp = (S.checkpoints || []).find((c) => c.day >= S.day) || (S.checkpoints || []).slice(-1)[0];
+  const todayNotes = notesFor(localDate()).length;
   return `
     <section><h3>Today so far</h3>
-      <div class="kv"><div><div class="big">${t.todayAttempts}</div><span>attempts</span></div><div><div class="big">${t.todayMinutes}</div><span>minutes solving</span></div></div>
+      <div class="kv">
+        <div><div class="big">${t.todayAttempts}</div><span>attempts</span></div>
+        <div><div class="big">${t.todayMinutes}</div><span>minutes</span></div>
+      </div>
     </section>
-    <section><h3>Today's journal</h3>
-      ${(() => { const n = notesFor(localDate()).length; return `<p class="sub" style="margin:0 0 6px">${n ? `${n} note${n > 1 ? 's' : ''} so far today.` : 'Nothing yet. Write down what clicks while it\'s fresh.'}</p>`; })()}
-      <a href="#/journal/${localDate()}">Open today's journal</a>
+    <section><h3>Logged overall</h3>
+      <div class="kv">
+        <div><div class="big">${t.unique}</div><span>tried</span></div>
+        <div><div class="big" style="color:var(--g)">${t.G}</div><span>green</span></div>
+        <div><div class="big" style="color:var(--y)">${t.Y}</div><span>yellow</span></div>
+        <div><div class="big" style="color:var(--r)">${t.R}</div><span>red</span></div>
+      </div>
     </section>
     <section><h3>Pattern strength</h3>
       ${pats.length ? pats.map((p) => `<div class="pat"><span>${esc(p.pattern)}</span>
         <span class="bar" role="img" aria-label="${p.G} green, ${p.Y} yellow, ${p.R} red of ${p.total}"><i style="width:${100 * p.G / p.total}%;background:var(--g)"></i><i style="width:${100 * p.Y / p.total}%;background:var(--y)"></i><i style="width:${100 * p.R / p.total}%;background:var(--r)"></i></span>
         <span class="${p.pct < 50 ? 'weak' : ''}">${p.G}/${p.total}${p.pct < 50 ? ' weak' : ''}</span></div>`).join('')
-        : '<p class="sub">Log your first problem and your patterns show up here. Under 50% green means weak.</p>'}
+        : '<p class="sub">Log attempts to see your weakest patterns ranked here.</p>'}
     </section>
-    <section><h3>Overall</h3>
-      <div class="kv"><div><div class="big">${t.unique}</div><span>problems</span></div><div><div class="big" style="color:var(--g)">${t.G}</div><span>green</span></div><div><div class="big" style="color:var(--y)">${t.Y}</div><span>yellow</span></div><div><div class="big" style="color:var(--r)">${t.R}</div><span>red</span></div></div>
-    </section>
-    ${cp ? `<section class="check"><h3>Next checkpoint</h3><b>${esc(cp.when)}: ${inline(cp.target)}</b><span class="sub">If you miss it: ${inline(cp.miss)}</span></section>` : ''}
-  `;
-}
-
-function viewPlan() {
-  let html = '', lastPhase = null;
-  for (const d of S.days) {
-    if (d.phase && d.phase !== lastPhase) {
-      const ph = S.phases.find((p) => p.title === d.phase);
-      html += `<div class="phase"><h2>${esc(d.phase)}</h2>${ph && ph.intro ? `<p>${inline(ph.intro)}</p>` : ''}</div>`;
-      lastPhase = d.phase;
-    }
-    const probs = d.items.filter((x) => x.kind === 'problem');
-    const core = probs.filter((x) => x.section === 'core'), str = probs.filter((x) => x.section === 'stretch');
-    const tasks = d.items.filter((x) => x.kind === 'task');
-    const done = core.filter((x) => statusOf(x.lc)).length;
-    html += `<section class="day ${d.day === S.day ? 'is-today' : ''}" id="day-${d.day}">
-      <div class="dayhead"><span class="dn">Day ${d.day}</span><h3>${esc(d.title)}</h3><span class="meta">${esc(dayDate(d.day))}${core.length ? ` · ${done} of ${core.length} core tried` : ''}</span></div>
-      ${d.learn ? `<div class="prose"><p>Learn: ${inline(d.learn)}</p></div>` : ''}
-      ${d.why ? `<div class="prose"><p>${inline(d.why)}</p></div>` : ''}
-      ${core.length ? `<ul class="rows">${core.map((x) => problemRow(x, d)).join('')}</ul>` : ''}
-      ${tasks.length ? `<ul class="rows">${tasks.map(taskRow).join('')}</ul>` : ''}
-      ${d.notes.length ? `<div class="prose">${d.notes.map((n) => `<p>${inline(n)}</p>`).join('')}</div>` : ''}
-      ${str.length ? `<p class="sub" style="margin-top:14px">Stretch</p><ul class="rows">${str.map((x) => problemRow(x, d)).join('')}</ul>` : ''}
+    <section><h3>Today's journal</h3>
+      <p class="sub" style="margin:0 0 6px">${todayNotes ? `${todayNotes} note${todayNotes > 1 ? 's' : ''} saved today.` : 'Write down what clicked while it\'s fresh.'}</p>
+      <a href="#/journal/${localDate()}">Open today's journal →</a>
     </section>`;
-  }
-  return `<div class="md" style="max-width:none"><h1>The 14-day plan</h1><p class="sub">Rendered live from ROADMAP.md. Edit the markdown, refresh, and this updates.</p></div>${html}`;
 }
 
+// ===================================================================== Interview Prep View (Non-DSA)
+const prepUi = {
+  track: 'behavioral',
+  tier: 'all',
+  company: '',
+  status: 'all',
+  openNotes: new Set(),
+};
+const pendingPrepNotes = new Map();
+
+function prepItemState(id) {
+  const all = (S.progress && S.progress.prep) || {};
+  return all[id] || { status: 'todo', checks: [], notes: '' };
+}
+
+async function savePrepUpdate(id, patch) {
+  const r = await fetch('/api/prep', {
+    method: 'POST', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ id, ...patch }),
+  });
+  if (!r.ok) return null;
+  const j = await r.json();
+  S.progress = j.progress;
+  return j.item;
+}
+
+function queuePrepNote(id, text) {
+  const cur = pendingPrepNotes.get(id);
+  if (cur) clearTimeout(cur.timer);
+  const el = document.querySelector(`[data-prep-nstatus="${id}"]`);
+  if (el) el.textContent = 'Saving…';
+  const entry = {
+    text,
+    timer: setTimeout(async () => {
+      pendingPrepNotes.delete(id);
+      const saved = await savePrepUpdate(id, { notes: text });
+      const stEl = document.querySelector(`[data-prep-nstatus="${id}"]`);
+      if (stEl) stEl.textContent = saved ? 'Saved to progress.json' : 'Save failed';
+    }, 600),
+  };
+  pendingPrepNotes.set(id, entry);
+}
+
+function viewPrep(trackParam) {
+  if (trackParam && S.prepTracks.tracks.some((t) => t.id === trackParam)) prepUi.track = trackParam;
+  const tracks = S.prepTracks.tracks;
+  const active = tracks.find((t) => t.id === prepUi.track) || tracks[0];
+
+  const tabs = tracks.map((t) => {
+    const done = t.items.filter((i) => prepItemState(i.id).status === 'done').length;
+    return `<button type="button" class="track-tab" data-ptrack="${esc(t.id)}" aria-selected="${t.id === active.id}">
+      ${esc(t.shortTitle)} <span class="tcount">${done}/${t.items.length}</span>
+    </button>`;
+  }).join('');
+
+  const filtered = active.items.filter((it) => {
+    if (prepUi.tier !== 'all' && it.tier !== prepUi.tier) return false;
+    if (prepUi.company && !(it.companies || []).includes(prepUi.company)) return false;
+    const st = prepItemState(it.id).status;
+    if (prepUi.status !== 'all' && st !== prepUi.status) return false;
+    return true;
+  });
+
+  const cards = filtered.map((it) => {
+    const ps = prepItemState(it.id);
+    const checks = new Set(ps.checks || []);
+    const notesOpen = prepUi.openNotes.has(it.id) || !!(ps.notes && ps.notes.trim() && prepUi.openNotes.has(it.id));
+    const docBtn = it.docLink ? `<a class="btn small" href="#/doc/${esc(it.docLink)}">Open Practical README →</a>` : '';
+    return `<article class="prep-card status-${esc(ps.status)}" data-prep-card="${esc(it.id)}">
+      <div class="prep-head">
+        <div>
+          <h3 class="prep-title">${esc(it.title)}</h3>
+          <div class="prep-meta">
+            <span class="tier-tag ${it.tier}">${it.tier === 'must' ? 'Must Do' : 'Good to Do'}</span>
+            ${(it.companies || []).slice(0, 6).map((c) => `<span class="co-tag">${esc(c)}</span>`).join('')}
+          </div>
+        </div>
+        <div class="acts">
+          ${docBtn}
+          <select data-prep-status="${esc(it.id)}" aria-label="Status for ${esc(it.title)}">
+            <option value="todo" ${ps.status === 'todo' ? 'selected' : ''}>Not started</option>
+            <option value="in_progress" ${ps.status === 'in_progress' ? 'selected' : ''}>In progress</option>
+            <option value="done" ${ps.status === 'done' ? 'selected' : ''}>Ready</option>
+          </select>
+        </div>
+      </div>
+      <p class="prep-summary">${inline(it.summary)}</p>
+      <ul class="prep-checks">
+        ${it.checklist.map((c, idx) => `<li class="${checks.has(idx) ? 'checked' : ''}"><label>
+          <input type="checkbox" data-prep-check="${esc(it.id)}|${idx}" ${checks.has(idx) ? 'checked' : ''}>
+          <span>${inline(c)}</span>
+        </label></li>`).join('')}
+      </ul>
+      <div class="prep-foot">
+        <span class="sub" style="margin:0;font-size:13px">${checks.size} of ${it.checklist.length} checklist items done</span>
+        <button type="button" class="btn small ghost" data-prep-notes-toggle="${esc(it.id)}">
+          ${notesOpen ? 'Hide notes' : (ps.notes && ps.notes.trim() ? 'Edit my notes / stories' : '+ Add notes / stories')}
+        </button>
+      </div>
+      ${notesOpen ? `<div class="prep-notes-wrap">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px">
+          <span class="sub" style="margin:0;font-size:12.5px">Personal notes, STAR story drafts, or architecture bullets</span>
+          <span class="nstatus" data-prep-nstatus="${esc(it.id)}">${ps.notes ? 'Saved' : 'Saves as you type'}</span>
+        </div>
+        <textarea data-prep-note="${esc(it.id)}" placeholder="Write your STAR bullets, key trade-offs, or takeaways...">${esc(ps.notes || '')}</textarea>
+      </div>` : ''}
+    </article>`;
+  }).join('');
+
+  return `${masterySummaryHtml()}
+    <div class="md" style="max-width:none">
+      <h1 style="font-size:32px;margin-bottom:6px">Technical Interview Prep (Beyond LeetCode)</h1>
+      <p class="sub">Behavioral & Leadership, System Design (HLD), LLD / Practicals, and CS / Modern Rounds — structured for Big Tech. <a href="#/doc/INTERVIEW_PREP">Read the frameworks guide →</a></p>
+    </div>
+    <div class="track-tabs" role="tablist">${tabs}</div>
+    <p class="sub">${esc(active.intro)}</p>
+    <div class="toolbar">
+      <div class="toolbar-row">
+        <div class="tier-chips">
+          <button type="button" class="chip" data-preptier="all" aria-pressed="${prepUi.tier === 'all'}">All (${active.items.length})</button>
+          <button type="button" class="chip" data-preptier="must" aria-pressed="${prepUi.tier === 'must'}">Must Do (${active.items.filter((x) => x.tier === 'must').length})</button>
+          <button type="button" class="chip" data-preptier="good" aria-pressed="${prepUi.tier === 'good'}">Good to Do (${active.items.filter((x) => x.tier === 'good').length})</button>
+        </div>
+        <div class="filter-controls" style="flex:0 1 auto">
+          <select id="prep-status-filter" aria-label="Filter by readiness">
+            <option value="all" ${prepUi.status === 'all' ? 'selected' : ''}>All status</option>
+            <option value="todo" ${prepUi.status === 'todo' ? 'selected' : ''}>Not started</option>
+            <option value="in_progress" ${prepUi.status === 'in_progress' ? 'selected' : ''}>In progress</option>
+            <option value="done" ${prepUi.status === 'done' ? 'selected' : ''}>Ready</option>
+          </select>
+          <select id="prep-company-filter" aria-label="Filter by company">
+            <option value="">All Big Tech companies</option>
+            ${S.catalog.companies.map((c) => `<option value="${esc(c)}" ${prepUi.company === c ? 'selected' : ''}>${esc(c)}</option>`).join('')}
+          </select>
+        </div>
+      </div>
+    </div>
+    <div class="prep-grid">${cards || '<p class="empty">No items match your current filters.</p>'}</div>`;
+}
+
+// ===================================================================== Notebook
 let nbFilter = { q: '', pattern: '' };
 function viewNotebook() {
   const rows = [...S.rows].reverse().filter((r) =>
@@ -917,25 +1187,19 @@ function viewNotebook() {
     (!nbFilter.q || (r.name + ' ' + r.insight + ' ' + r.lc).toLowerCase().includes(nbFilter.q.toLowerCase())));
   const pats = [...new Set(S.rows.map((r) => r.pattern))].sort();
   return `<div class="md" style="max-width:none"><h1>Notebook</h1></div>
-    <p class="sub">Every attempt you've logged, newest first. The insight column is your personal cheat sheet: read it the night before an interview.</p>
+    <p class="sub">Every attempt you've logged in <code>tracker.csv</code>, newest first. Your personal pre-interview cheat sheet.</p>
     <div class="filters">
       <input type="search" id="nb-q" placeholder="Search problems and insights" value="${esc(nbFilter.q)}" aria-label="Search">
       <select id="nb-p" aria-label="Filter by pattern"><option value="">All patterns</option>${pats.map((p) => `<option ${p === nbFilter.pattern ? 'selected' : ''}>${esc(p)}</option>`).join('')}</select>
     </div>
-    ${S.rows.length === 0 ? '<p class="empty">No attempts yet. Log one from Today, or run node tools/log.js in the terminal.</p>' :
-    `<div style="overflow-x:auto"><table class="log"><thead><tr><th>Date</th><th>Day</th><th>Problem</th><th>Pattern</th><th>Diff</th><th>Min</th><th>Result</th><th>Insight</th></tr></thead><tbody>
-    ${rows.map((r) => `<tr><td>${esc(r.date)}</td><td>${esc(r.day)}</td><td>${esc(r.lc)}. ${esc(r.name)}</td><td>${esc(r.pattern)}</td><td>${esc(r.diff)}</td><td>${esc(r.minutes)}</td>
+    ${S.rows.length === 0 ? '<p class="empty">No attempts yet. Log one from Problems, or run node tools/log.js in the terminal.</p>' :
+    `<div style="overflow-x:auto"><table class="log"><thead><tr><th>Date</th><th>Problem</th><th>Pattern</th><th>Diff</th><th>Min</th><th>Result</th><th>Insight</th></tr></thead><tbody>
+    ${rows.map((r) => `<tr><td>${esc(r.date)}</td><td>${esc(r.lc)}. ${esc(r.name)}</td><td>${esc(r.pattern)}</td><td>${esc(r.diff)}</td><td>${esc(r.minutes)}</td>
       <td><span class="dot ${esc(r.result)}" role="img" aria-label="${esc(r.result)}"></span> ${esc(r.result)}</td><td class="ins">${esc(r.insight)}</td></tr>`).join('')}
     </tbody></table></div>`}`;
 }
 
-// ===================================================================== journal (notes/YYYY-MM-DD.md)
-function localDate(d = new Date()) { const p = (n) => String(n).padStart(2, '0'); return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`; }
-function dayNum(date) {
-  const [a, b] = [S.start, date].map((x) => { const [y, m, d] = x.split('-').map(Number); return new Date(y, m - 1, d); });
-  return Math.round((b - a) / 86400000) + 1;
-}
-function dayTitle(date) { const n = dayNum(date); return n >= 1 ? `Day ${n} · ${date}` : date; }
+// ===================================================================== Journal (notes/YYYY-MM-DD.md)
 function notesFor(date) { return ((S.notes || []).find((d) => d.date === date) || { sections: [] }).sections; }
 function noteText(date, key) { const s = notesFor(date).find((x) => x.key === key); return s ? s.text : ''; }
 function setNotesDay(date, sections) {
@@ -945,11 +1209,10 @@ function setNotesDay(date, sections) {
 }
 function problemName(lc) {
   const p = S.byLc.get(String(lc)); if (p) return p.name;
-  for (const d of S.days) for (const it of d.items) if (it.kind === 'problem' && String(it.lc) === String(lc)) return it.title;
+  const c = S.catByLc.get(String(lc)); if (c) return c.title;
   return '';
 }
 
-// Autosave: one debounced save per section ("date|key"). Flushed before every re-render and when the tab is hidden.
 const pendingNotes = new Map();
 function setNoteStatus(id, msg, bad = false) {
   document.querySelectorAll('[data-nstatus]').forEach((el) => { if (el.dataset.nstatus === id) { el.textContent = msg; el.classList.toggle('bad', bad); } });
@@ -973,14 +1236,14 @@ async function flushNote(id) {
     setNotesDay(j.date, j.sections);
     setNoteStatus(id, e.payload.text.trim() ? `Saved to notes/${j.date}.md` : 'Empty, so nothing is saved');
   } catch (err) {
-    setNoteStatus(id, `Not saved (${err.message}). Your text is still here: type again to retry, or check the server is running.`, true);
+    setNoteStatus(id, `Not saved (${err.message}).`, true);
   }
 }
 function flushAllNotes() { return Promise.all([...pendingNotes.keys()].map(flushNote)); }
 window.addEventListener('pagehide', flushAllNotes);
 
 let jq = '', jDate = null;
-const jEditing = new Map();   // "date|key" -> title, for problem sections open in an editor
+const jEditing = new Map();
 
 function jSection(date, s, isDay) {
   const id = `${date}|${s.key}`;
@@ -988,7 +1251,7 @@ function jSection(date, s, isDay) {
   const lc = isDay ? null : s.key.slice(3);
   const atts = isDay ? [] : S.rows.filter((r) => r.date === date && r.lc === lc);
   const H = isDay ? 'h2' : 'h3';
-  const ph = isDay ? 'Techniques, patterns, mistakes, the thing that finally clicked. Markdown works: - lists, `code`, ``` code blocks.'
+  const ph = isDay ? 'Techniques, patterns, mistakes, the thing that finally clicked. Markdown works.'
     : 'What you tried, what tripped you up, the trick that made it work.';
   return `<section class="jsec">
     <div class="jhead"><${H}>${esc(s.title)}</${H}>
@@ -1004,9 +1267,9 @@ function viewJournal(date) {
   const today = localDate();
   jDate = /^\d{4}-\d{2}-\d{2}$/.test(date || '') ? date : today;
   const dates = [...new Set([today, jDate, ...(S.notes || []).map((d) => d.date), ...S.rows.map((r) => r.date)])].filter((d) => /^\d{4}-\d{2}-\d{2}$/.test(d)).sort().reverse();
-  const nav = `<nav class="toc" aria-label="Journal days"><div class="docs">${dates.map((d) => {
+  const nav = `<nav class="toc" aria-label="Journal dates"><div class="docs">${dates.map((d) => {
     const n = notesFor(d).length;
-    return `<a href="#/journal/${d}" ${d === jDate && !jq ? 'aria-current="page"' : ''}>${esc(dayTitle(d))}<span class="c"> · ${n ? `${n} note${n > 1 ? 's' : ''}` : 'empty'}</span></a>`;
+    return `<a href="#/journal/${d}" ${d === jDate && !jq ? 'aria-current="page"' : ''}>${esc(niceDate(d))} · ${d}<span class="c"> · ${n ? `${n} note${n > 1 ? 's' : ''}` : 'empty'}</span></a>`;
   }).join('')}</div></nav>`;
 
   const search = `<div class="filters"><input type="search" id="j-q" placeholder="Search all your notes" value="${esc(jq)}" aria-label="Search all notes" style="min-width:280px"></div>`;
@@ -1015,7 +1278,7 @@ function viewJournal(date) {
     const q = jq.toLowerCase();
     const hits = (S.notes || []).flatMap((d) => d.sections.filter((s) => (s.title + '\n' + s.text).toLowerCase().includes(q)).map((s) => ({ d, s })));
     body = `<div class="md" style="max-width:none"><h1>Search</h1></div>${search}
-      ${hits.length ? hits.map(({ d, s }) => `<div class="jhit"><div class="meta"><a href="#/journal/${d.date}">${esc(dayTitle(d.date))}</a></div>
+      ${hits.length ? hits.map(({ d, s }) => `<div class="jhit"><div class="meta"><a href="#/journal/${d.date}">${esc(niceDate(d.date))} · ${esc(d.date)}</a></div>
         <h3 style="margin:2px 0 6px">${esc(s.title)}</h3><div class="jbody md">${md(s.text, true)}</div></div>`).join('')
         : `<p class="empty">Nothing in your notes matches “${esc(jq)}”.</p>`}`;
   } else {
@@ -1027,18 +1290,17 @@ function viewJournal(date) {
       if (d === jDate && k !== 'day' && !probs.some((s) => s.key === k)) probs.push({ key: k, title, text: '' });
     }
     const logged = [...new Map(S.rows.filter((r) => r.date === jDate).map((r) => [r.lc, r])).values()].filter((r) => !probs.some((s) => s.key === 'lc-' + r.lc));
-    body = `<div class="md" style="max-width:none"><h1>${esc(dayTitle(jDate))}</h1></div>
-      <p class="sub">What you learned, in your words. Saves as you type to <code>notes/${esc(jDate)}.md</code>, plain markdown you can also open in VS Code.
-        Starting a timer on a problem opens a notes box for it.</p>
+    body = `<div class="md" style="max-width:none"><h1>${esc(niceDate(jDate))} · ${esc(jDate)}</h1></div>
+      <p class="sub">Saves as you type to <code>notes/${esc(jDate)}.md</code>. Starting a timer on a problem opens its notes box automatically.</p>
       ${search}
       ${jSection(jDate, daySec, true)}
       ${probs.map((s) => jSection(jDate, s, false)).join('')}
       <section class="jsec"><div class="jhead"><h3>Add notes for a problem</h3></div>
-        ${logged.length ? `<p class="sub" style="margin:6px 0 0">Logged ${jDate === today ? 'today' : 'this day'} with no notes yet:</p>
+        ${logged.length ? `<p class="sub" style="margin:6px 0 0">Logged with no notes yet:</p>
           <div class="jadd">${logged.map((r) => `<button class="btn small" type="button" data-jnew="${esc(r.lc)}" data-jname="${esc(r.name)}">${esc(r.lc)}. ${esc(r.name)}</button>`).join('')}</div>` : ''}
         <form class="jadd" id="jaddForm" novalidate>
           <input type="text" name="lc" inputmode="numeric" placeholder="Problem #" aria-label="Problem number">
-          <input type="text" class="jname" name="name" placeholder="Name (filled in if it's on the plan)" aria-label="Problem name">
+          <input type="text" class="jname" name="name" placeholder="Name (filled in from catalog)" aria-label="Problem name">
           <button class="btn small" type="submit">Add section</button>
         </form>
       </section>`;
@@ -1052,17 +1314,19 @@ function openJournalSection(lc, name) {
   route().then(() => { const ta = [...document.querySelectorAll('textarea[data-note]')].find((x) => x.dataset.note === id); if (ta) { ta.focus(); ta.scrollIntoView({ block: 'center' }); } });
 }
 
+// ===================================================================== Docs
 let currentDoc = null;
-async function viewDoc(key, anchor) {
+async function viewDoc(key) {
   currentDoc = key;
   if (!docCache[key]) {
     const r = await fetch('/api/doc/' + encodeURIComponent(key));
-    if (!r.ok) return `<div class="err-screen"><h2 class="sec">That guide isn't here</h2><p>There's no document called ${esc(key)}. Pick one from the list.</p></div>`;
+    if (!r.ok) return `<div class="err-screen"><h2 class="sec">That guide isn't here</h2><p>No document called ${esc(key)}.</p></div>`;
     docCache[key] = await r.text();
   }
   const html = md(docCache[key]);
   const heads = [...docCache[key].matchAll(/^##\s+(.+)$/gm)].map((m) => m[1]);
-  const list = S.docs.filter((k) => k !== 'ROADMAP');
+  const order = ['INTERVIEW_PREP', 'PATTERNS', 'COMPANY_INTEL', 'INTERVIEW_PLAYBOOK', 'JS_SURVIVAL_KIT', 'PYTHON_SURVIVAL_KIT', 'P1', 'P2', 'P3', 'RESEARCH', 'README', 'ROADMAP'];
+  const list = order.filter((k) => S.docs.includes(k));
   return `<div class="doc">
     <nav class="toc" aria-label="Guides and sections">
       <div class="docs">${list.map((k) => `<a href="#/doc/${k}" ${k === key ? 'aria-current="page"' : ''}>${esc(DOC_TITLES[k] || k)}</a>`).join('')}</div>
@@ -1072,42 +1336,45 @@ async function viewDoc(key, anchor) {
     <article class="md">${html}</article></div>`;
 }
 
-// ===================================================================== routing
-async function route(intro = false) {
-  await flushAllNotes();   // never re-render over a note that hasn't reached the server yet
-  const hash = location.hash || '#/today';
+// ===================================================================== Routing
+let currentView = 'problems';
+async function route() {
+  await flushAllNotes();
+  const hash = location.hash || '#/problems';
   const parts = hash.slice(2).split('/');
   const v = $('#view');
+  const first = parts[0] || 'problems';
+  const normView = (first === 'today' || first === 'plan' || first === '') ? 'problems' : first;
+  currentView = normView;
+  v.classList.toggle('agent-main', normView === 'agent');
+
   document.querySelectorAll('.top nav a').forEach((a) => {
     const target = a.getAttribute('href');
-    const on = hash === target || hash.startsWith(target + '/') || (target === '#/today' && hash === '#/');
+    let on = hash === target || hash.startsWith(target + '/');
+    if (target === '#/problems' && (normView === 'problems')) on = true;
+    if (target === '#/doc/INTERVIEW_PREP' && first === 'doc' && !['PATTERNS', 'COMPANY_INTEL'].includes(parts[1])) on = true;
     if (on) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
   });
-  renderHero(intro);
-  currentView = parts[0] || 'today';
-  if (parts[0] === 'plan') {
-    v.innerHTML = viewPlan();
-    const t = document.getElementById('day-' + (parts[1] ?? clampDay(S.day)));
-    const row = parts[2] ? document.getElementById(`plan-${parts[1]}-${parts[2]}`) : null;   // #/plan/3/lc-15
-    if (row) focusTarget(row);
-    else if (t && parts[1] !== undefined) t.scrollIntoView();
-  } else if (parts[0] === 'journal') {
+
+  if (normView === 'prep') {
+    v.innerHTML = viewPrep(parts[1]);
+    window.scrollTo(0, 0);
+  } else if (normView === 'journal') {
     v.innerHTML = viewJournal(parts[1]);
-  } else if (parts[0] === 'notebook') {
+  } else if (normView === 'notebook') {
     v.innerHTML = viewNotebook();
-  } else if (parts[0] === 'grill') {
-    // the Grill used to be its own tab: old links land on the Agent with the Grill picked
+  } else if (normView === 'grill') {
     const m = (parts[1] || '').match(/^lc-(\d+)$/);
     history.replaceState(null, '', m ? `#/agent/new/grill/lc-${m[1]}` : '#/agent/new/grill');
     return route();
-  } else if (parts[0] === 'agent') {
+  } else if (normView === 'agent') {
     const html = await viewAgent(parts.slice(1));
-    if (html === null) return;                       // a newer route is drawing
+    if (html === null) return;
     v.innerHTML = html;
-    window.scrollTo(0, $('#view .agent').getBoundingClientRect().top + scrollY);   // skip past the big day header: the chat gets the whole window
+    window.scrollTo(0, 0);
     afterAgentRender();
-  } else if (parts[0] === 'doc') {
-    v.innerHTML = await viewDoc(parts[1] || 'README');
+  } else if (normView === 'doc') {
+    v.innerHTML = await viewDoc(parts[1] || 'INTERVIEW_PREP');
     if (parts[2]) {
       const t = document.getElementById(decodeURIComponent(parts[2]));
       if (t) {
@@ -1115,51 +1382,47 @@ async function route(intro = false) {
         if (t.tagName === 'DETAILS') focusTarget(t);
         else t.scrollIntoView();
       }
-    }
-    else window.scrollTo(0, 0);
+    } else window.scrollTo(0, 0);
   } else {
-    v.innerHTML = viewToday();
-    const m = (parts[1] || '').match(/^lc-(\d+)$/);                                         // #/today/lc-15
-    const row = m ? document.querySelector(`#view .row[data-lc="${m[1]}"]`) : null;
+    v.innerHTML = viewProblems();
+    const m = (parts[1] || '').match(/^lc-(\d+)$/);
+    const row = m ? document.getElementById(`prob-lc-${m[1]}`) : null;
     if (row) focusTarget(row);
   }
 }
-let currentView = 'today';
-// scroll a jump target into the middle of the screen and flash it, so you can see where you landed
+
 function focusTarget(el) {
   const where = { block: el.tagName === 'DETAILS' ? 'start' : 'center' };
   el.scrollIntoView(where);
   const y = scrollY;
-  // on a fresh page load the web fonts arrive later and push content down: re-align once, unless you already scrolled
   document.fonts.ready.then(() => { if (Math.abs(scrollY - y) < 2 && el.isConnected) el.scrollIntoView(where); });
   el.classList.remove('flash');
-  void el.offsetWidth;                     // restart the animation if it is already there
+  void el.offsetWidth;
   el.classList.add('flash');
 }
 window.addEventListener('hashchange', () => route());
 
-// ===================================================================== the Agent
-// Chats with Claude (through the Agent SDK on the server), in modes: Understand (a tutor that teaches
-// a problem or anything else until you can explain it back) and Grill (a timed, brutal mock interview).
-// Every chat is saved as a markdown file in chats/ (out of git) and listed in the sidebar.
-//
-//   #/agent                          a new chat
-//   #/agent/new/<mode>/lc-<n>        a new chat with the mode and problem picked (the plan's Understand / Grill links)
-//   #/agent/c/<id>                   one chat
-const ADRAFT = 'grind.agent.draft.';   // a half-typed message, per chat (browser only)
+// Back-to-top visibility
+window.addEventListener('scroll', () => {
+  const b = $('#btt');
+  if (b) b.hidden = window.scrollY < 420 || currentView === 'agent';
+}, { passive: true });
+$('#btt').addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
+
+// ===================================================================== the Agent (preserved & wired to catalog)
+const ADRAFT = 'grind.agent.draft.';
 const MODE_INFO = {
   understand: ['Learn a problem, a pattern or anything else until you can explain it back. No clock. Ask anything.', 'Tutor'],
   grill: ['Prove it: a timed mock interview on one problem. Every checkpoint, inside the cap, no hints. It never gives the answer, and it is not nice.', 'The Grill'],
 };
-let agentStatus = null;     // { sdk, signedIn, method, targets, modes }
-let agentChats = [];        // summaries from the server, most recently active first
-let agentNow = null;        // the chat on screen
-let agentError = '';        // the last error for the chat on screen
-const agentInflight = new Map();   // chat id -> the chat as it was sent, while its reply is on the way
+let agentStatus = null;
+let agentChats = [];
+let agentNow = null;
+let agentError = '';
+const agentInflight = new Map();
 const agentFilter = { mode: 'all', q: '' };
 let agentTick = null;
-let agentMoved = false;
-let agentStarting = '';      // a chat that was just created and is about to ask for its first reply
+let agentStarting = '';
 function isBusy(id) { return agentInflight.has(id) || agentStarting === id; }
 
 async function fetchAgentStatus(fresh) {
@@ -1172,10 +1435,7 @@ async function fetchAgentStatus(fresh) {
   }
   return agentStatus;
 }
-async function getJson(url) {
-  const r = await fetch(url);
-  return r.ok ? r.json() : null;
-}
+async function getJson(url) { const r = await fetch(url); return r.ok ? r.json() : null; }
 async function fetchChats() {
   const j = await getJson('/api/agent/chats').catch(() => null);
   agentChats = j ? j.chats : [];
@@ -1183,53 +1443,21 @@ async function fetchChats() {
 }
 const postJson = (url, body) => fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
 
-// The very first Grill kept sessions in this browser. Move them into chats/ files, once.
-async function moveBrowserSessions() {
-  if (agentMoved) return;
-  agentMoved = true;
-  const keys = [];
-  const sessions = [];
-  for (let i = 0; i < localStorage.length; i++) {
-    const k = localStorage.key(i);
-    if (/^grind\.grill\.\d+$/.test(k)) keys.push(k);
-  }
-  if (!keys.length) return;
-  for (const k of keys) {
-    try { sessions.push(JSON.parse(localStorage.getItem(k))); } catch { /* skip */ }
-  }
-  const r = await postJson('/api/agent/import', { sessions }).catch(() => null);
-  if (!r || !r.ok) return;
-  const j = await r.json();
-  for (const k of keys) localStorage.removeItem(k);
-  if (j.imported) toast(`Moved ${j.imported} Grill session${j.imported > 1 ? 's' : ''} from the browser into the chats/ folder.`);
-}
-
 function modeOf(id) { return agentStatus.modes.find((m) => m.id === id) || { id, label: id, speaker: 'Agent', needsProblem: false, timed: false }; }
-function chatElapsedSec(c) {
-  const end = c.endedAt ? c.endedAt : Date.now();
-  return Math.max(0, Math.floor((end - c.startedAt) / 1000));
-}
+function chatElapsedSec(c) { const end = c.endedAt ? c.endedAt : Date.now(); return Math.max(0, Math.floor((end - c.startedAt) / 1000)); }
 const GRILL_RESULT = {
   G: ['Target hit', 'Every checkpoint, inside the cap, no hints.'],
   Y: ['Target missed', 'You got there, but over the time cap or with hints.'],
-  R: ['Gave up', 'Learn it in Understand mode or read the worked solution, then write it from a blank file. Then come back.'],
+  R: ['Gave up', 'Learn it in Understand mode or read the worked solution, then write it from a blank file.'],
 };
-function planProblems() {   // every problem in the plan, once, in plan order
-  const seen = new Set();
-  const list = [];
-  for (const d of S.days) {
-    for (const it of d.items) {
-      if (it.kind !== 'problem' || seen.has(String(it.lc))) continue;
-      seen.add(String(it.lc));
-      list.push({ lc: String(it.lc), name: it.title, diff: it.diff || 'M', slug: it.slug, day: d.day, pattern: patternFor(it, d) });
-    }
-  }
-  return list;
+function problemOf(lc) {
+  if (!lc) return null;
+  const c = S.catByLc.get(String(lc));
+  return c ? { lc: c.lc, name: c.title, diff: c.diff || 'M', slug: c.slug, pattern: c.pattern } : null;
 }
-function problemOf(lc) { return lc ? planProblems().find((x) => x.lc === String(lc)) : null; }
-function nTargets() { return agentStatus.targets.length || 8; }
+function nTargets() { return (agentStatus && agentStatus.targets && agentStatus.targets.length) || 8; }
 
-function chatTag(sum) {   // sum: a chat summary (or a whole chat)
+function chatTag(sum) {
   const met = Array.isArray(sum.met) ? sum.met.length : sum.met;
   if (sum.mode === 'grill') {
     if (sum.abandoned) return '<span class="gtag">abandoned</span>';
@@ -1240,7 +1468,7 @@ function chatTag(sum) {   // sum: a chat summary (or a whole chat)
   if (met >= nTargets()) return '<span class="gtag G">understood</span>';
   return met ? `<span class="gtag">${met} of ${nTargets()}</span>` : '';
 }
-function sinceLabel(ms) {   // which sidebar group a chat goes in
+function sinceLabel(ms) {
   const days = Math.round((new Date(dateToYmd(new Date())) - new Date(dateToYmd(new Date(ms)))) / 86400000);
   if (days <= 0) return 'Today';
   if (days === 1) return 'Yesterday';
@@ -1254,30 +1482,18 @@ function chatWhen(ms) {
 }
 
 function agentSignIn() {
-  if (agentStatus.old) {
-    return `<div class="gpanel"><h2>Restart the app</h2><p>The server that's running is older than this page. Close the Grind board window and open <b>grind.bat</b> again.</p></div>`;
-  }
-  if (!agentStatus.sdk) {
-    return `<div class="gpanel"><h2>One-time setup</h2>
-      <p>The Agent runs on the Claude Agent SDK. Open a terminal in this folder and run:</p>
-      <pre class="logcode">npm install</pre>
-      <p>Then close the Grind board and open it again (<b>grind.bat</b> does the install for you on Windows).</p></div>`;
-  }
+  if (agentStatus.old) return `<div class="gpanel"><h2>Restart the app</h2><p>Restart <code>node app/server.js</code> to load the latest version.</p></div>`;
+  if (!agentStatus.sdk) return `<div class="gpanel"><h2>One-time setup</h2><p>Run <code>npm install</code> in this folder, then restart the app.</p></div>`;
   return `<div class="gpanel"><h2>Sign in to Claude</h2>
-    <p>The Agent uses your Claude account (or an Anthropic API key). Sign in once and it remembers you.
-    Your login is stored by Claude in your user profile, not in this folder, so it never goes into git.</p>
+    <p>The Agent uses your Claude account (or an <code>ANTHROPIC_API_KEY</code>).</p>
     <p class="gacts"><button class="btn solid" type="button" data-agent-login>Sign in to Claude</button>
     <button class="btn" type="button" data-agent-check>I've signed in: check again</button></p>
-    <p class="sub" id="agentLoginMsg">The button opens a terminal window that opens your browser. Finish signing in there, then click <b>Check again</b>.</p>
-    <p class="sub">Prefer the terminal? Run <code>npm run login</code> in this folder. Using an API key instead? Set <code>ANTHROPIC_API_KEY</code> before starting the app.</p></div>`;
+    <p class="sub" id="agentLoginMsg">Or run <code>npm run login</code> in your terminal.</p></div>`;
 }
 
-// ---------------------------------------------------------------- the sidebar: every chat, newest activity first
 function agentListHtml(activeId) {
   const q = agentFilter.q.trim().toLowerCase();
-  let html = '';
-  let group = '';
-  let shown = 0;
+  let html = '', group = '', shown = 0;
   for (const c of agentChats) {
     if (agentFilter.mode !== 'all' && c.mode !== agentFilter.mode) continue;
     if (q && !`${c.title} ${c.lc} ${c.name}`.toLowerCase().includes(q)) continue;
@@ -1294,9 +1510,7 @@ function agentListHtml(activeId) {
     shown += 1;
   }
   if (group) html += '</ul>';
-  if (!shown) {
-    html = agentChats.length ? '<p class="sub">No chats match.</p>' : '<p class="sub">No chats yet. Your chats appear here, and each one is saved as a markdown file in <code>chats/</code>.</p>';
-  }
+  if (!shown) html = agentChats.length ? '<p class="sub">No chats match.</p>' : '<p class="sub">No chats yet. Saved as markdown in <code>chats/</code>.</p>';
   return html;
 }
 function agentSidebar(activeId) {
@@ -1311,50 +1525,35 @@ function agentSidebar(activeId) {
     <nav class="alist" id="agentList">${agentListHtml(activeId)}</nav>
   </aside>`;
 }
-function refreshAgentList() {
-  const el = $('#agentList');
-  if (el) el.innerHTML = agentListHtml(agentNow ? agentNow.id : '');
-}
+function refreshAgentList() { const el = $('#agentList'); if (el) el.innerHTML = agentListHtml(agentNow ? agentNow.id : ''); }
 
-// ---------------------------------------------------------------- a new chat
 function problemOptions(selected) {
   let html = `<option value="">None: ask about anything</option>`;
-  let day = null;
-  for (const p of planProblems()) {
-    if (p.day !== day) {
-      if (day !== null) html += '</optgroup>';
-      const d = dayOf(p.day);
-      html += `<optgroup label="Day ${p.day}${d ? ` · ${esc(d.title)}` : ''}">`;
-      day = p.day;
+  for (const cat of S.catalog.categories) {
+    html += `<optgroup label="${cat.num}. ${esc(cat.title)}">`;
+    for (const p of cat.items) {
+      html += `<option value="${esc(p.lc)}" ${p.lc === selected ? 'selected' : ''}>${esc(p.lc)}. ${esc(p.title)} (${DIFF[p.diff]})${p.tier === 'must' ? ' ★' : ''}</option>`;
     }
-    html += `<option value="${esc(p.lc)}" ${p.lc === selected ? 'selected' : ''}>${esc(p.lc)}. ${esc(p.name)} (${DIFF[p.diff]})</option>`;
+    html += '</optgroup>';
   }
-  if (day !== null) html += '</optgroup>';
   return html;
 }
 
-// what to work on next, for the interview: reviews that are due, then today's problems that aren't green yet
 function upNext() {
-  const out = [];
-  const seen = new Set();
+  const out = [], seen = new Set();
   for (const d of S.due || []) {
-    if (out.length >= 4) break;
+    if (out.length >= 3) break;
     const p = problemOf(d.lc);
     if (!p || seen.has(p.lc)) continue;
     seen.add(p.lc);
-    out.push({ p, why: `review due · last ${({ G: 'green', Y: 'yellow', R: 'red' })[d.last] || d.last}`, last: d.last });
+    out.push({ p, why: `review due · last ${({ G: 'green', Y: 'yellow', R: 'red' })[d.last] || d.last}` });
   }
-  const today = dayOf(clampDay(S.day));
-  if (today) {
-    for (const it of today.items) {
-      if (out.length >= 6) break;
-      if (it.kind !== 'problem' || seen.has(String(it.lc)) || statusOf(it.lc) === 'G') continue;
-      const p = problemOf(it.lc);
-      if (!p) continue;
-      seen.add(p.lc);
-      const st = statusOf(it.lc);
-      out.push({ p, why: st ? `today · last ${({ Y: 'yellow', R: 'red' })[st]}` : `today's plan · not tried`, last: st });
-    }
+  for (const it of S.catalog.problems) {
+    if (out.length >= 6) break;
+    if (it.tier !== 'must' || seen.has(it.lc) || statusOf(it.lc) === 'G') continue;
+    seen.add(it.lc);
+    const st = statusOf(it.lc);
+    out.push({ p: problemOf(it.lc), why: st ? `Must Do · last ${({ Y: 'yellow', R: 'red' })[st]}` : 'Must Do · not tried' });
   }
   return out;
 }
@@ -1364,21 +1563,18 @@ function newInfoHtml(mode, lc) {
   if (!p) return mode === 'grill' ? '<p class="sub">The Grill needs a problem. Pick one above.</p>' : '';
   const logs = logsFor(p.lc);
   const res = { G: 'green', Y: 'yellow', R: 'red' };
-  let html = `<p class="sub">${DIFF[p.diff]} · Day ${p.day}${p.pattern ? ` · ${esc(p.pattern)}` : ''}${logs.length ? ` · logged ${logs.length}×, last ${res[logs[0].result] || logs[0].result}` : ' · never logged'}
-    · <a href="https://leetcode.com/problems/${esc(p.slug)}/" target="_blank" rel="noopener">Read it on LeetCode</a></p>`;
+  let html = `<p class="sub">${DIFF[p.diff]}${p.pattern ? ` · ${esc(p.pattern)}` : ''}${logs.length ? ` · logged ${logs.length}×, last ${res[logs[0].result] || logs[0].result}` : ' · never logged'}
+    · <a href="https://leetcode.com/problems/${esc(p.slug)}/" target="_blank" rel="noopener">Read on LeetCode</a></p>`;
   if (mode === 'grill') {
     const caps = CAPS[p.diff] || CAPS.M;
-    html += `<p class="sub">The clock starts when you click. Approach by <b>${caps[0]} min</b>, everything by <b>${caps[1]} min</b>, no hints.</p>`;
+    html += `<p class="sub">Approach by <b>${caps[0]} min</b>, everything by <b>${caps[1]} min</b>, no hints.</p>`;
     const open = agentChats.find((c) => c.mode === 'grill' && c.lc === p.lc && !c.done && !c.abandoned);
-    if (open) html += `<p class="banner">You have an unfinished grill on this problem (${esc(chatWhen(open.startedAt))}). <a href="#/agent/c/${esc(open.id)}">Continue it</a>, or start a new one: the old one stops and stays saved.</p>`;
+    if (open) html += `<p class="banner">Unfinished grill on this problem. <a href="#/agent/c/${esc(open.id)}">Continue it</a>, or start fresh.</p>`;
   }
   const earlier = agentChats.filter((c) => c.lc === p.lc);
   if (earlier.length) {
-    let rows = '';
-    for (const c of earlier.slice(0, 6)) {
-      rows += `<li><a href="#/agent/c/${esc(c.id)}">${esc(chatWhen(c.startedAt))}</a> <span class="mchip ${c.mode}">${esc(modeOf(c.mode).label)}</span>${chatTag(c)}</li>`;
-    }
-    html += `<div class="gpast"><h3>Your chats on this problem</h3><ul>${rows}</ul></div>`;
+    html += `<div class="gpast"><h3>Your chats on this problem</h3><ul>${earlier.slice(0, 6).map((c) =>
+      `<li><a href="#/agent/c/${esc(c.id)}">${esc(chatWhen(c.startedAt))}</a> <span class="mchip ${c.mode}">${esc(modeOf(c.mode).label)}</span>${chatTag(c)}</li>`).join('')}</ul></div>`;
   }
   return html;
 }
@@ -1390,15 +1586,12 @@ function agentNewHtml(mode, lc) {
     cards += `<input type="radio" name="amode" id="am-${m.id}" value="${m.id}" ${m.id === mode ? 'checked' : ''}>
       <label for="am-${m.id}" class="${m.id}"><b>${esc(m.label)}</b><span>${esc(info[0])}</span></label>`;
   }
-  let next = '';
-  for (const n of upNext()) {
-    next += `<li><span class="num">${esc(n.p.lc)}</span><span class="t">${esc(n.p.name)} <span class="sub">${esc(n.why)}</span></span>
+  const next = upNext().map((n) => `<li><span class="num">${esc(n.p.lc)}</span><span class="t">${esc(n.p.name)} <span class="sub">${esc(n.why)}</span></span>
       <span class="gacts"><button class="btn small" type="button" data-agent-go="understand|${esc(n.p.lc)}">Understand</button>
-      <button class="btn small" type="button" data-agent-go="grill|${esc(n.p.lc)}">Grill</button></span></li>`;
-  }
+      <button class="btn small" type="button" data-agent-go="grill|${esc(n.p.lc)}">Grill</button></span></li>`).join('');
   const isGrill = mode === 'grill';
   let draft = '';
-  try { draft = localStorage.getItem(ADRAFT + 'new') || ''; } catch { /* ignore */ }
+  try { draft = localStorage.getItem(ADRAFT + 'new') || ''; } catch {}
   return `<div class="achat anew">
     <h2 class="atitle">What do you want to work on?</h2>
     ${agentStatus.signedIn ? '' : agentSignIn()}
@@ -1408,7 +1601,7 @@ function agentNewHtml(mode, lc) {
       <div id="agentNewInfo">${newInfoHtml(mode, lc)}</div>
       <div id="agentAskWrap" ${isGrill ? 'hidden' : ''}>
         <label class="vh" for="agentAsk">Your question</label>
-        <textarea id="agentAsk" class="acompose" rows="4" placeholder="${lc ? 'Optional: what confuses you, or what you tried. Leave empty and the tutor starts.' : 'Ask anything: “Why does sliding window work for longest substring?”, “When do I use a heap?”, “What should I work on today?”'}">${esc(draft)}</textarea>
+        <textarea id="agentAsk" class="acompose" rows="4" placeholder="${lc ? 'Optional: what confuses you, or what you tried.' : 'Ask anything about patterns, problems, or interview strategy.'}">${esc(draft)}</textarea>
       </div>
       <p class="gacts"><button class="btn solid" type="submit" id="agentGo" ${agentStatus.signedIn ? '' : 'disabled'}>${isGrill ? 'Start the clock' : 'Start'}</button>
         <span class="sub" id="agentGoHint">${isGrill ? '' : 'Ctrl+Enter to start'}</span></p>
@@ -1416,28 +1609,23 @@ function agentNewHtml(mode, lc) {
     ${next ? `<div class="anext"><h3>Up next</h3><ul>${next}</ul></div>` : ''}
   </div>`;
 }
-// the form changed: redraw only the parts that depend on it, so focus and typing are never lost
+
 function updateNewForm() {
   const mode = (document.querySelector('input[name="amode"]:checked') || {}).value || 'understand';
   const lc = $('#agentProblem').value;
   const isGrill = mode === 'grill';
   const none = $('#agentProblem').querySelector('option[value=""]');
   none.disabled = isGrill;
-  if (isGrill && !lc) none.textContent = 'Pick a problem for the Grill';
-  else none.textContent = 'None: ask about anything';
+  none.textContent = (isGrill && !lc) ? 'Pick a problem for the Grill' : 'None: ask about anything';
   $('#agentNewInfo').innerHTML = newInfoHtml(mode, lc);
   $('#agentAskWrap').hidden = isGrill;
-  $('#agentAsk').placeholder = lc ? 'Optional: what confuses you, or what you tried. Leave empty and the tutor starts.' : 'Ask anything: “Why does sliding window work for longest substring?”, “When do I use a heap?”, “What should I work on today?”';
   $('#agentGo').textContent = isGrill ? 'Start the clock' : 'Start';
   $('#agentGoHint').textContent = isGrill ? '' : 'Ctrl+Enter to start';
   history.replaceState(null, '', `#/agent/new/${mode}${lc ? '/lc-' + lc : ''}`);
 }
 
-// ---------------------------------------------------------------- one chat
 function agentMessageHtml(c, m) {
-  if (m.role === 'agent') {
-    return `<div class="gmsg bot ${c.mode}"><span class="who">${esc(modeOf(c.mode).speaker)}</span><div class="body">${md(m.text, true)}</div></div>`;
-  }
+  if (m.role === 'agent') return `<div class="gmsg bot ${c.mode}"><span class="who">${esc(modeOf(c.mode).speaker)}</span><div class="body">${md(m.text, true)}</div></div>`;
   return `<div class="gmsg you"><span class="who">You</span><div class="body"><pre>${esc(m.text)}</pre></div></div>`;
 }
 function agentMessagesHtml(c) {
@@ -1453,32 +1641,25 @@ function agentMessagesHtml(c) {
 }
 function canTalk(c) { return agentStatus.signedIn && !c.done && !c.abandoned && !isBusy(c.id); }
 
-// the checklist: open beside the chat on wide screens; folded above it on narrow ones, until you open it
 let agentChecksOpen = null;
 function checksOpen() { return agentChecksOpen === null ? matchMedia('(min-width: 1150px)').matches : agentChecksOpen; }
-document.addEventListener('click', (e) => {   // only your own clicks count, not the page opening it
-  const sum = e.target.closest('.achecks > summary');
-  if (sum) agentChecksOpen = !sum.parentElement.open;
-});
+document.addEventListener('click', (e) => { const sum = e.target.closest('.achecks > summary'); if (sum) agentChecksOpen = !sum.parentElement.open; });
+
 function agentPanelHtml(c) {
   const p = problemOf(c.lc);
   if (!p) return '';
   const busy = isBusy(c.id);
-  let targets = '';
-  for (const t of agentStatus.targets) {
+  const targets = agentStatus.targets.map((t) => {
     const ok = c.met.includes(t.id);
-    targets += `<li class="${ok ? 'met' : ''}"><span class="tick" aria-hidden="true">${ok ? '✓' : ''}</span>${esc(t.label)}${ok ? '<span class="vh"> (met)</span>' : ''}</li>`;
-  }
+    return `<li class="${ok ? 'met' : ''}"><span class="tick" aria-hidden="true">${ok ? '✓' : ''}</span>${esc(t.label)}</li>`;
+  }).join('');
   const links = `<p class="sub"><a href="https://leetcode.com/problems/${esc(p.slug)}/" target="_blank" rel="noopener">Open on LeetCode</a>${solutionHref(p.lc) ? ` · <a href="${solutionHref(p.lc)}" data-back="#/agent/c/${esc(c.id)}">Worked solution</a>` : ''}</p>`;
   if (c.mode === 'understand') {
     const all = c.met.length >= agentStatus.targets.length;
     return `<details class="achecks" ${checksOpen() ? 'open' : ''}><summary><h3>Shown in your own words · ${c.met.length} of ${agentStatus.targets.length}</h3></summary>
       <ol class="gtargets">${targets}</ol></details>
-      ${all ? '<p class="sub"><b>You can explain all of it.</b> Now prove it under interview conditions.</p>' : '<p class="sub">A checkpoint counts when <i>you</i> explain it, not when the tutor does.</p>'}
-      <p class="gacts"><button class="btn ${all ? 'solid' : 'small'}" type="button" data-agent-go="grill|${esc(p.lc)}">Grill me on this</button></p>
-      ${links}`;
+      <p class="gacts"><button class="btn ${all ? 'solid' : 'small'}" type="button" data-agent-go="grill|${esc(p.lc)}">Grill me on this</button></p>${links}`;
   }
-  const caps = CAPS[p.diff] || CAPS.M;
   let end = '';
   if (c.done) {
     end = `<div class="gresult ${c.result}"><b>${GRILL_RESULT[c.result][0]}</b><span>${GRILL_RESULT[c.result][1]}</span></div>
@@ -1487,132 +1668,90 @@ function agentPanelHtml(c) {
       <button class="btn" type="button" data-agent-go="grill|${esc(p.lc)}">Grill me again</button></p>`;
   } else if (!c.abandoned && agentStatus.signedIn) {
     end = `<p class="gacts"><button class="btn small" type="button" data-agent-hint ${busy ? 'disabled' : ''}>Ask for a hint</button>
-      <button class="btn small" type="button" data-agent-giveup ${busy ? 'disabled' : ''}>Give up</button></p>
-      <p class="sub">Hints and going over ${caps[1]} min both miss the target.</p>`;
-  } else if (c.abandoned) {
-    end = `<p class="gacts"><button class="btn small" type="button" data-agent-go="grill|${esc(p.lc)}">Grill me again</button></p>`;
+      <button class="btn small ghost" type="button" data-agent-giveup ${busy ? 'disabled' : ''}>Give up</button></p>`;
   }
-  return `<div class="gclock" id="agentClock">${fmt(chatElapsedSec(c) * 1000)}</div>
+  return `<div class="gclock" id="agentClock" role="timer">00:00</div>
     <p class="sub" id="agentCap"></p>
     <p class="sub">Hints used: <b>${c.hints}</b></p>
     <details class="achecks" ${checksOpen() ? 'open' : ''}><summary><h3>Checkpoints · ${c.met.length} of ${agentStatus.targets.length}</h3></summary>
-    <ol class="gtargets">${targets}</ol></details>
-    ${end}
-    ${links}`;
+    <ol class="gtargets">${targets}</ol></details>${end}${links}`;
 }
 
 function agentChatHtml(c) {
-  const p = problemOf(c.lc);
-  let note = '';
-  if (c.mode === 'grill' && c.abandoned) note = `<p class="banner">This grill was stopped when you started a new one on the same problem. It's saved for reading.</p>`;
-  const file = `<span title="Saved as chats/${esc(c.id)}.md">saved in chats/</span>`;
-  const sub = p ? `<p class="sub">${DIFF[p.diff]} · Day ${p.day}${p.pattern ? ` · ${esc(p.pattern)}` : ''} · started ${esc(chatWhen(c.startedAt))} · ${file}</p>`
-    : `<p class="sub">Started ${esc(chatWhen(c.startedAt))} · ${file}</p>`;
-  const place = c.mode === 'grill' ? 'Answer. Paste code as-is.' : 'Reply, ask, or paste code.';
-  return `<div class="achat">
+  const talk = canTalk(c);
+  const sub = `${modeOf(c.mode).label} · started ${chatWhen(c.startedAt)}${c.lc ? ` · LC ${c.lc}` : ''}`;
+  return `<div class="achat" id="agentChat">
     <div class="ahead">
-      <div><span class="mchip ${c.mode}">${esc(modeOf(c.mode).label)}</span>
-        <h2 class="atitle">${esc(c.title)}</h2>${sub}</div>
-      <button class="btn small" type="button" data-agent-delete title="Delete this chat and its file">Delete</button>
+      <div><h2 class="atitle">${esc(c.title)}</h2><p class="sub">${esc(sub)}</p></div>
+      <div class="acts"><button class="btn small ghost" type="button" data-agent-delete>Delete</button></div>
     </div>
-    ${agentStatus.signedIn ? '' : agentSignIn()}${note}
-    <div class="gchat" id="agentChat" aria-live="polite">${agentMessagesHtml(c)}</div>
-    <form class="gcompose" id="agentForm" ${canTalk(c) || (isBusy(c.id) && !c.done) ? '' : 'hidden'}>
-      <label class="vh" for="agentInput">Your message</label>
-      <textarea id="agentInput" class="acompose" rows="4" placeholder="${place} Ctrl+Enter sends."></textarea>
-      <div class="gacts"><button class="btn solid" type="submit" ${isBusy(c.id) ? 'disabled' : ''}>Send</button><span class="sub">Ctrl+Enter to send · Tab indents</span></div>
+    ${agentStatus.signedIn ? '' : agentSignIn()}
+    <div class="gchat" id="agentMessages">${agentMessagesHtml(c)}</div>
+    <form class="gcompose" id="agentForm">
+      <textarea id="agentInput" class="acompose" rows="3" placeholder="${c.done || c.abandoned ? 'This session is finished.' : 'Reply or paste your code… (Ctrl+Enter to send)'}" ${talk ? '' : 'disabled'}></textarea>
+      <p class="gacts"><button class="btn solid" type="submit" ${talk ? '' : 'disabled'}>Send</button><span class="sub">Ctrl+Enter to send · Tab indents</span></p>
     </form>
   </div>`;
 }
 
-let agentRender = 0;
-// -> the page, or null when you already moved on to another chat while this one was loading
-async function viewAgent(parts) {
-  const mine = ++agentRender;
+let agentRouteSeq = 0;
+async function viewAgent(sub) {
+  const seq = ++agentRouteSeq;
+  clearInterval(agentTick);
   if (!agentStatus) await fetchAgentStatus(false);
-  await moveBrowserSessions();
   await fetchChats();
-  let c = null;
-  if (parts[0] === 'c' && parts[1]) {
-    c = agentInflight.get(parts[1]) || null;        // keep the in-flight copy, so your message doesn't vanish on a re-render
-    if (!c) {
-      const j = await getJson('/api/agent/chat?id=' + encodeURIComponent(parts[1])).catch(() => null);
-      c = agentInflight.get(parts[1]) || (j ? j.chat : null);
+  if (seq !== agentRouteSeq) return null;
+  if (sub[0] === 'c' && sub[1]) {
+    const id = decodeURIComponent(sub[1]);
+    if (agentInflight.has(id)) agentNow = agentInflight.get(id);
+    else {
+      const j = await getJson('/api/agent/chat?id=' + encodeURIComponent(id)).catch(() => null);
+      if (seq !== agentRouteSeq) return null;
+      agentNow = j ? j.chat : null;
     }
+    if (!agentNow) { location.hash = '#/agent'; return null; }
+    const panel = agentPanelHtml(agentNow);
+    return `<div class="agent ${panel ? 'haspanel' : ''}">${agentSidebar(agentNow.id)}${agentChatHtml(agentNow)}${panel ? `<aside class="apanel"><div class="gside" id="agentPanel">${panel}</div></aside>` : ''}</div>`;
   }
-  if (mine !== agentRender) return null;
-  agentError = agentNow && parts[0] === 'c' && parts[1] === agentNow.id ? agentError : '';
-  let main = '';
-  let panel = '';
-  let activeId = '';
-  if (parts[0] === 'c' && parts[1]) {
-    if (!c) {
-      agentNow = null;
-      main = `<div class="achat anew"><p class="banner">That chat wasn't found. It may have been deleted. <a href="#/agent">Start a new one</a>.</p></div>`;
-    } else {
-      agentNow = c;
-      activeId = c.id;
-      main = agentChatHtml(c);
-      panel = agentPanelHtml(c);
-    }
-  } else {
-    agentNow = null;
-    const mode = parts[0] === 'new' && MODE_INFO[parts[1]] ? parts[1] : 'understand';
-    const m = (parts[2] || '').match(/^lc-(\d+)$/);
-    const lc = m && problemOf(m[1]) ? m[1] : '';
-    main = agentNewHtml(mode, lc);
-  }
-  return `<section class="agent ${panel ? 'haspanel' : ''}">
-    <h2 class="vh">Agent</h2>
-    ${agentSidebar(activeId)}
-    ${main}
-    ${panel ? `<aside class="gside apanel" id="agentPanel" aria-label="Progress in this chat">${panel}</aside>` : ''}
-  </section>`;
+  agentNow = null;
+  const mode = (sub[0] === 'new' && sub[1] === 'grill') ? 'grill' : 'understand';
+  const m = (sub[2] || '').match(/^lc-(\d+)$/);
+  return `<div class="agent">${agentSidebar('')}${agentNewHtml(mode, m ? m[1] : '')}</div>`;
 }
 
-// re-render only the moving parts, so a half-typed message is never lost
-function refreshAgent() {
-  const c = agentNow;
-  if (!c || !$('#agentChat')) return;
-  $('#agentChat').innerHTML = agentMessagesHtml(c);
-  if ($('#agentPanel')) $('#agentPanel').innerHTML = agentPanelHtml(c);
-  const head = $('.achat .atitle');
-  if (head) head.textContent = c.title;
-  const f = $('#agentForm');
-  f.hidden = !(canTalk(c) || (isBusy(c.id) && !c.done));
-  f.querySelector('button[type="submit"]').disabled = isBusy(c.id);
-  refreshAgentList();
-  scrollChatToEnd();
-  updateAgentClock();
-}
 function scrollChatToEnd() {
-  const box = $('#agentChat');
-  if (!box) return;
-  if (box.scrollHeight > box.clientHeight + 4 && getComputedStyle(box).overflowY === 'auto') box.scrollTop = box.scrollHeight;
-  else if (box.lastElementChild) box.lastElementChild.scrollIntoView({ block: 'nearest' });
+  const el = $('#agentMessages');
+  if (el) el.scrollTop = el.scrollHeight;
+}
+function refreshAgent() {
+  if (!agentNow) return;
+  const msgs = $('#agentMessages'); if (msgs) msgs.innerHTML = agentMessagesHtml(agentNow);
+  const pan = $('#agentPanel'); if (pan) pan.innerHTML = agentPanelHtml(agentNow);
+  const talk = canTalk(agentNow);
+  const inp = $('#agentInput'); if (inp) inp.disabled = !talk;
+  const subBtn = $('#agentForm button[type="submit"]'); if (subBtn) subBtn.disabled = !talk;
+  refreshAgentList();
+  updateAgentClock();
+  scrollChatToEnd();
 }
 function updateAgentClock() {
-  const c = agentNow;
   const el = $('#agentClock');
-  if (!c || !el || c.mode !== 'grill') return;
-  const sec = chatElapsedSec(c);
-  const caps = CAPS[c.diff] || CAPS.M;
-  el.textContent = fmt(sec * 1000);
+  if (!el || !agentNow || agentNow.mode !== 'grill') return;
+  const sec = chatElapsedSec(agentNow);
+  el.textContent = `${String(Math.floor(sec / 60)).padStart(2, '0')}:${String(sec % 60).padStart(2, '0')}`;
+  const caps = CAPS[agentNow.diff] || CAPS.M;
   const min = sec / 60;
   el.classList.toggle('past', min >= caps[1]);
   let note = `Approach by ${caps[0]} min, done by ${caps[1]} min.`;
-  if (min >= caps[0] && c.met.indexOf('complexity') === -1) note = `Past the ${caps[0]}-minute approach cap.`;
-  if (min >= caps[1]) note = `Past the ${caps[1]}-minute cap. Target missed.`;
-  if (c.done || c.endedAt) note = c.abandoned ? 'Stopped: you started a new grill on this problem.' : 'Clock stopped.';
-  $('#agentCap').textContent = note;
+  if (min >= caps[0] && !agentNow.met.includes('complexity')) note = `Past the ${caps[0]}-min approach cap.`;
+  if (min >= caps[1]) note = `Past the ${caps[1]}-min cap. Target missed.`;
+  if (agentNow.done || agentNow.endedAt) note = agentNow.abandoned ? 'Stopped.' : 'Clock stopped.';
+  if ($('#agentCap')) $('#agentCap').textContent = note;
 }
 function startAgentTick() {
   clearInterval(agentTick);
   agentTick = setInterval(() => {
-    if (!$('#agentClock') || !agentNow || agentNow.done || agentNow.endedAt) {
-      clearInterval(agentTick);
-      return;
-    }
+    if (!$('#agentClock') || !agentNow || agentNow.done || agentNow.endedAt) { clearInterval(agentTick); return; }
     updateAgentClock();
   }, 1000);
 }
@@ -1622,50 +1761,27 @@ async function agentSend(event, text) {
   if (agentStarting && c && agentStarting === c.id) agentStarting = '';
   if (!c || agentInflight.has(c.id)) return;
   const before = JSON.parse(JSON.stringify(c));
-  // show your part straight away; the server's copy replaces this when it answers
   if (event === 'message') c.messages.push({ role: 'you', text });
   if (event === 'hint') c.messages.push({ role: 'you', text: '(asks for a hint)' });
   if (event === 'give_up') c.messages.push({ role: 'you', text: '(gives up)' });
   agentError = '';
   agentInflight.set(c.id, c);
   refreshAgent();
-  let j = null;
-  let status = 0;
+  let j = null, status = 0;
   try {
     const r = await postJson('/api/agent/turn', { id: c.id, event, text });
-    status = r.status;
-    j = await r.json();
-  } catch {
-    j = { error: 'Could not reach the Grind board server. Is it still running?' };
-  }
+    status = r.status; j = await r.json();
+  } catch { j = { error: 'Could not reach server.' }; }
   agentInflight.delete(c.id);
   const here = agentNow && agentNow.id === c.id;
   if (status === 200) {
     const i = agentChats.findIndex((x) => x.id === c.id);
     if (i !== -1) agentChats[i] = { ...agentChats[i], title: j.chat.title, updatedAt: j.chat.updatedAt, done: j.chat.done, result: j.chat.result, met: j.chat.met.length, hints: j.chat.hints };
   }
-  if (!here) {                                       // you moved to another chat meanwhile
-    if (status === 200) toast(`New reply in “${j.chat.title}”.`);
-    else if (status !== 410) toast(`“${c.title}”: ${j.error || 'no reply'}`);
-    refreshAgentList();
-    return;
-  }
-  if (j.chat) {
-    agentNow = j.chat;
-  } else {
-    agentNow = before;                               // nothing reached the server: put your message back
-    if (event === 'message' && $('#agentInput') && !$('#agentInput').value) $('#agentInput').value = text;
-  }
-  if (status === 401 && j.needLogin) {
-    agentStatus.signedIn = false;
-    agentError = '';
-    route();
-    return;
-  }
-  if (status === 410) {
-    location.hash = '#/agent';
-    return;
-  }
+  if (!here) { refreshAgentList(); return; }
+  agentNow = j.chat || before;
+  if (status === 401 && j.needLogin) { agentStatus.signedIn = false; agentError = ''; route(); return; }
+  if (status === 410) { location.hash = '#/agent'; return; }
   agentError = status === 200 ? '' : (j.error || 'Something went wrong.');
   refreshAgent();
   if (canTalk(agentNow) && $('#agentInput')) $('#agentInput').focus();
@@ -1674,12 +1790,9 @@ async function agentSend(event, text) {
 async function agentStart(mode, lc, text) {
   const p = problemOf(lc);
   const r = await postJson('/api/agent/start', { mode, lc: lc || '', pattern: p ? p.pattern : '', text: text || '' }).catch(() => null);
-  const j = r ? await r.json() : { error: 'Could not reach the Grind board server. Is it still running?' };
-  if (!r || !r.ok) {
-    toast(j.error || 'Could not start the chat.');
-    return false;
-  }
-  try { localStorage.removeItem(ADRAFT + 'new'); } catch { /* ignore */ }
+  const j = r ? await r.json() : { error: 'Could not reach server.' };
+  if (!r || !r.ok) { toast(j.error || 'Could not start chat.'); return false; }
+  try { localStorage.removeItem(ADRAFT + 'new'); } catch {}
   agentError = '';
   agentStarting = j.chat.id;
   history.pushState(null, '', '#/agent/c/' + j.chat.id);
@@ -1688,140 +1801,7 @@ async function agentStart(mode, lc, text) {
   return true;
 }
 
-function agentId() {
-  const m = location.hash.match(/^#\/agent\/c\/([^/]+)/);
-  return m ? decodeURIComponent(m[1]) : null;
-}
-document.addEventListener('click', async (e) => {
-  const t = e.target;
-  if (t.closest('[data-agent-login]')) {
-    const r = await fetch('/api/agent/login', { method: 'POST' }).then((x) => x.json()).catch(() => ({ opened: false }));
-    $('#agentLoginMsg').innerHTML = r.opened
-      ? 'A terminal window opened and should open your browser. Finish signing in there, then click <b>Check again</b>.'
-      : 'Could not open a terminal from here. Open one in this folder and run <code>npm run login</code>, then click <b>Check again</b>.';
-    return;
-  }
-  if (t.closest('[data-agent-check]')) {
-    const b = t.closest('[data-agent-check]');
-    b.disabled = true;
-    b.textContent = 'Checking…';
-    await fetchAgentStatus(true);
-    if (agentStatus.signedIn) toast(`Signed in (${agentStatus.method}). The Agent is ready.`);
-    else toast('Still not signed in. Finish the sign-in in the browser, then check again.');
-    route();
-    return;
-  }
-  const filter = t.closest('[data-agent-filter]');
-  if (filter) {
-    agentFilter.mode = filter.dataset.agentFilter;
-    for (const b of document.querySelectorAll('[data-agent-filter]')) b.setAttribute('aria-pressed', String(b === filter));
-    refreshAgentList();
-    return;
-  }
-  const go = t.closest('[data-agent-go]');
-  if (go) {
-    const [mode, lc] = go.dataset.agentGo.split('|');
-    if (mode === 'grill') {
-      const open = agentChats.find((c) => c.mode === 'grill' && c.lc === lc && !c.done && !c.abandoned);
-      if (open) {
-        location.hash = '#/agent/c/' + open.id;     // finish the grill you started first
-        return;
-      }
-    }
-    if (!agentStatus.signedIn) {
-      location.hash = `#/agent/new/${mode}/lc-${lc}`;
-      return;
-    }
-    go.disabled = true;
-    if (!(await agentStart(mode, lc, ''))) go.disabled = false;
-    return;
-  }
-  const c = agentNow;
-  if (!c || agentId() !== c.id) return;
-  if (t.closest('[data-agent-hint]')) agentSend('hint', '');
-  if (t.closest('[data-agent-giveup]') && confirm('Give up? The Grill will tell you exactly what you failed at, and this counts as red.')) agentSend('give_up', '');
-  if (t.closest('[data-agent-retry]')) agentSend('continue', '');
-  if (t.closest('[data-agent-delete]')) {
-    if (!confirm(`Delete “${c.title}”? Its file in chats/ is deleted too. This can't be undone.`)) return;
-    const r = await postJson('/api/agent/delete', { id: c.id }).catch(() => null);
-    if (!r || !r.ok) {
-      toast('Could not delete that chat.');
-      return;
-    }
-    agentInflight.delete(c.id);
-    try { localStorage.removeItem(ADRAFT + c.id); } catch { /* ignore */ }
-    toast('Chat deleted.');
-    location.hash = '#/agent';
-  }
-  if (t.closest('[data-agent-log]')) {
-    openLog({ lc: c.lc, name: c.name, diff: c.diff, pattern: c.pattern }, String(Math.max(1, Math.round(chatElapsedSec(c) / 60))));
-    $('#r-' + c.result).checked = true;
-    if (c.insight) $('#f-ins').value = c.insight;
-  }
-});
-document.addEventListener('change', (e) => {
-  if (e.target.name === 'amode' || e.target.id === 'agentProblem') updateNewForm();
-});
-document.addEventListener('submit', async (e) => {
-  if (e.target.id === 'agentNewForm') {
-    e.preventDefault();
-    const mode = (document.querySelector('input[name="amode"]:checked') || {}).value || 'understand';
-    const lc = $('#agentProblem').value;
-    const text = mode === 'grill' ? '' : $('#agentAsk').value.trim();
-    if (mode === 'grill' && !lc) {
-      toast('Pick a problem for the Grill.');
-      $('#agentProblem').focus();
-      return;
-    }
-    if (!lc && !text) {
-      toast('Ask something, or pick a problem.');
-      $('#agentAsk').focus();
-      return;
-    }
-    if (mode === 'grill') {
-      const open = agentChats.find((c) => c.mode === 'grill' && c.lc === lc && !c.done && !c.abandoned);
-      if (open && !confirm('You have an unfinished grill on this problem. Start a new one? The old one stops and stays saved.')) return;
-    }
-    const b = $('#agentGo');
-    b.disabled = true;
-    if (!(await agentStart(mode, lc, text))) b.disabled = false;
-    return;
-  }
-  if (e.target.id !== 'agentForm') return;
-  e.preventDefault();
-  const box = $('#agentInput');
-  const text = box.value.trim();
-  const id = agentId();
-  if (!text || !id || !agentNow || isBusy(id)) return;
-  box.value = '';
-  try { localStorage.removeItem(ADRAFT + id); } catch { /* ignore */ }
-  agentSend('message', text);
-});
-document.addEventListener('keydown', (e) => {
-  if (e.target.id !== 'agentInput' && e.target.id !== 'agentAsk') return;
-  if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) {
-    e.preventDefault();
-    e.target.form.requestSubmit();
-  }
-  if (e.key === 'Tab' && !e.shiftKey && e.target.id === 'agentInput') {   // indent code instead of leaving the box
-    e.preventDefault();
-    const box = e.target;
-    box.setRangeText('  ', box.selectionStart, box.selectionEnd, 'end');
-  }
-});
-document.addEventListener('input', (e) => {
-  if (e.target.id === 'agentInput' && agentId()) {
-    try { localStorage.setItem(ADRAFT + agentId(), e.target.value); } catch { /* ignore */ }
-  }
-  if (e.target.id === 'agentAsk') {
-    try { localStorage.setItem(ADRAFT + 'new', e.target.value); } catch { /* ignore */ }
-  }
-  if (e.target.id === 'agentSearch') {
-    agentFilter.q = e.target.value;
-    refreshAgentList();
-  }
-});
-// after the view is drawn: restore a half-typed message, start the clock, show the latest message
+function agentId() { const m = location.hash.match(/^#\/agent\/c\/([^/]+)/); return m ? decodeURIComponent(m[1]) : null; }
 function afterAgentRender() {
   if ($('#agentNewForm')) {
     updateNewForm();
@@ -1830,15 +1810,13 @@ function afterAgentRender() {
   }
   const id = agentId();
   if (!id || !$('#agentChat') || !agentNow) return;
-  let draft = '';
-  try { draft = localStorage.getItem(ADRAFT + id) || ''; } catch { /* ignore */ }
-  if (draft && $('#agentInput')) $('#agentInput').value = draft;
+  try { const d = localStorage.getItem(ADRAFT + id) || ''; if (d && $('#agentInput')) $('#agentInput').value = d; } catch {}
   updateAgentClock();
   if (agentNow.mode === 'grill' && !agentNow.done && !agentNow.endedAt) startAgentTick();
   scrollChatToEnd();
 }
 
-// ===================================================================== timer
+// ===================================================================== Timer bar
 const TKEY = 'grind.timer';
 let tick = null;
 function timerState() { try { return JSON.parse(localStorage.getItem(TKEY)); } catch { return null; } }
@@ -1846,7 +1824,7 @@ function elapsedMs(t) { return t.accum + (t.running ? Date.now() - t.startedAt :
 function fmt(ms) { const s = Math.floor(ms / 1000); return `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`; }
 function startTimer(p) {
   const cur = timerState();
-  if (cur && (cur.running || cur.accum > 0) && !confirm(`A timer is already going for ${cur.p.lc}. ${cur.p.name}. Replace it? Its notes are already saved.`)) return;
+  if (cur && (cur.running || cur.accum > 0) && !confirm(`A timer is already running for ${cur.p.lc}. ${cur.p.name}. Replace it?`)) return;
   const date = localDate();
   localStorage.setItem(TKEY, JSON.stringify({ p, date, startedAt: Date.now(), accum: 0, running: true, notesOpen: true, notes: noteText(date, 'lc-' + p.lc) }));
   renderTimer();
@@ -1861,12 +1839,11 @@ function renderTimer() {
   const date = t.date || localDate();
   const nid = `${date}|lc-${t.p.lc}`, title = `${t.p.lc}. ${t.p.name}`;
   const text = t.notes ?? noteText(date, 'lc-' + t.p.lc);
-  // Built once; the 1-second tick only updates the clock, so typing in the notes box is never interrupted.
   el.innerHTML = `${t.notesOpen ? `<div class="wrap tnotes">
-      <div class="nhead"><span><b>Notes</b> · what you're trying, what clicked, what tripped you up. Goes into <a href="#/journal/${date}">${esc(dayTitle(date))}</a>.</span>
+      <div class="nhead"><span><b>Notes</b> · saved to <a href="#/journal/${date}">${esc(niceDate(date))}</a></span>
         <span class="nstatus" data-nstatus="${esc(nid)}">${text ? 'Saved' : ''}</span></div>
       <textarea id="t-notes" data-note="${esc(nid)}" data-title="${esc(title)}" aria-label="Notes for ${esc(title)}"
-        placeholder="First idea: brute force O(n²)… then: sort + two pointers? Edge case: empty array.">${esc(text)}</textarea></div>` : ''}
+        placeholder="First idea, edge cases, complexity...">${esc(text)}</textarea></div>` : ''}
     <div class="wrap">
       <span class="clock" role="timer" aria-live="off"></span>
       <span class="what"><b>${esc(title)}</b><small class="cap"></small></span>
@@ -1877,9 +1854,9 @@ function renderTimer() {
   const clock = $('.clock', el), cap = $('.cap', el);
   const draw = () => {
     const ms = elapsedMs(t), min = ms / 60000;
-    cap.textContent = min >= total ? `Past the ${total}-minute cap. Read the approach, close it, write it yourself, log red.`
-      : min >= approach ? `Past ${approach} minutes. If you still have no approach, read a hint.`
-      : `Caps: approach by ${approach} min, done by ${total} min.`;
+    cap.textContent = min >= total ? `Past ${total} min cap. Read the approach, close it, write it yourself, log red.`
+      : min >= approach ? `Past ${approach} min. If stuck, reveal hint.`
+      : `Caps: approach ${approach} min, total ${total} min.`;
     clock.textContent = fmt(ms);
     el.classList.toggle('past-cap', min >= total);
   };
@@ -1887,95 +1864,27 @@ function renderTimer() {
   if (t.running) tick = setInterval(draw, 1000);
   document.body.style.paddingBottom = (el.offsetHeight + 20) + 'px';
 }
-document.addEventListener('click', (e) => {
-  if (e.target.id === 't-pause') {
-    const t = timerState();
-    if (t.running) { t.accum = elapsedMs(t); t.running = false; } else { t.startedAt = Date.now(); t.running = true; }
-    saveTimer(t); renderTimer();
-  }
-  if (e.target.id === 't-notes-toggle') {
-    const t = timerState(); t.notesOpen = !t.notesOpen; saveTimer(t); renderTimer();
-    if (t.notesOpen) $('#t-notes').focus();
-  }
-  if (e.target.id === 't-discard') { if (confirm('Discard this timer? The time won\'t be logged. Your notes stay in the journal.')) { localStorage.removeItem(TKEY); renderTimer(); } }
-  if (e.target.id === 't-log') {
-    const t = timerState();
-    t.accum = elapsedMs(t); t.running = false; localStorage.setItem(TKEY, JSON.stringify(t)); renderTimer();
-    openLog(t.p, Math.max(1, Math.round(t.accum / 60000)), true);
-  }
-});
 
-// ===================================================================== log dialog
+// ===================================================================== Log dialog
 const dlg = $('#logDlg'), form = $('#logForm');
 let fromTimer = false;
 function openLog(p = {}, minutes = '', viaTimer = false) {
   fromTimer = viaTimer;
   form.reset();
   $('#logErr').hidden = true;
-  $('#f-pattern').innerHTML = S.patternList.map((x) => `<option>${x}</option>`).join('');
+  const blankOpt = p.blind ? '<option value="">-- Pick the pattern you used --</option>' : '';
+  $('#f-pattern').innerHTML = blankOpt + S.patternList.map((x) => `<option value="${x}">${x}</option>`).join('');
   $('#f-lc').value = p.lc || '';
   $('#f-name').value = p.name || '';
-  $('#f-pattern').value = p.pattern || dayOf(clampDay(S.day))?.pattern || 'hashing';
+  $('#f-pattern').value = p.blind ? '' : (p.pattern || 'hashing');
   if (p.diff) form.querySelector(`#d-${p.diff}`).checked = true;
   $('#f-min').value = minutes;
   const prev = S.byLc.get(String(p.lc));
-  $('#logSub').textContent = prev ? `You've tried this ${prev.attempts} time${prev.attempts > 1 ? 's' : ''} before. Last result: ${{ G: 'green', Y: 'yellow', R: 'red' }[prev.last]}.`
-    : 'Be honest. The result decides when this problem comes back for review.';
-  if (viaTimer) {
-    const t = timerState();
-    if (t && (t.notes || '').trim()) $('#logSub').textContent += ` Your notes are saved in the journal; keep the insight below to one line.`;
-  }
+  $('#logSub').textContent = prev ? `Tried ${prev.attempts}× before. Last result: ${{ G: 'green', Y: 'yellow', R: 'red' }[prev.last]}.`
+    : 'Be honest. The result drives your spaced-repetition review queue.';
   dlg.showModal();
   (p.lc ? (minutes ? $('#r-G') : $('#f-min')) : $('#f-lc')).focus();
 }
-// ---- start date dialog (the "Day 1: ... · change" button in the header area)
-const startDlg = $('#startDlg');
-function startPreview() {
-  const v = $('#f-start').value;
-  if (!v) {
-    $('#startPreview').textContent = '';
-    return;
-  }
-  const today = localDate();
-  const n = Math.round((ymdToDate(today) - ymdToDate(v)) / 86400000) + 1;   // today's day number with this start
-  let when = `Today would be Day ${n}.`;
-  if (n < 0) when = `Today is before Day 0: the plan begins on ${niceDate(addDaysYmd(v, -1))} (Day 0).`;
-  if (n > 14) when = `Today would be past Day 14.`;
-  $('#startPreview').textContent = `Day 1 is ${niceDate(v)}, Day 14 is ${niceDate(addDaysYmd(v, 13))}. ${when}`;
-}
-function openStart() {
-  $('#f-start').value = S.start;
-  $('#startErr').hidden = true;
-  startPreview();
-  startDlg.showModal();
-  $('#f-start').focus();
-}
-document.addEventListener('click', (e) => {
-  if (e.target.closest('#startBtn')) openStart();
-  const q = e.target.closest('[data-start-quick]');
-  if (q) {
-    // "Today is Day 1" -> start today; "Today is Day 0" -> start tomorrow
-    $('#f-start').value = addDaysYmd(localDate(), q.dataset.startQuick === '1' ? 0 : 1);
-    startPreview();
-  }
-});
-$('#f-start').addEventListener('input', startPreview);
-$('#startCancel').addEventListener('click', () => startDlg.close());
-$('#startForm').addEventListener('submit', async (e) => {
-  e.preventDefault();
-  const r = await fetch('/api/config', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ start: $('#f-start').value }) });
-  const j = await r.json();
-  if (!r.ok) {
-    $('#startErr').innerHTML = (j.errors || ['Could not save.']).map((x) => `<li>${esc(x)}</li>`).join('');
-    $('#startErr').hidden = false;
-    return;
-  }
-  startDlg.close();
-  await load();
-  await route();
-  toast(`Start date saved. Today is Day ${S.day}.`);
-});
-
 $('#logCancel').addEventListener('click', () => dlg.close());
 $('#logAny').addEventListener('click', () => openLog());
 form.addEventListener('submit', async (e) => {
@@ -1996,93 +1905,215 @@ function toast(msg) {
   document.body.appendChild(t); setTimeout(() => t.remove(), 2600);
 }
 
-document.addEventListener('click', (e) => {
-  const back = e.target.closest('a[data-back]');
-  if (back && !e.ctrlKey && !e.metaKey && !e.shiftKey && e.button === 0) history.replaceState(null, '', back.dataset.back);
-  const lg = e.target.closest('[data-logs]');
-  if (lg) {
-    // open/close the history panel in place (no re-render, so the page doesn't jump)
-    const lc = lg.dataset.logs;
-    const row = lg.closest('.row');
-    const panel = row.querySelector(':scope > .logpanel');
-    if (panel) {
-      panel.remove();
-      openLogs.delete(lc);
-      lg.setAttribute('aria-expanded', 'false');
-    } else {
-      row.insertAdjacentHTML('beforeend', logPanel(lc));
-      openLogs.add(lc);
-      lg.setAttribute('aria-expanded', 'true');
-    }
+// ===================================================================== Event delegation
+document.addEventListener('click', async (e) => {
+  const t = e.target;
+  // Timer controls
+  if (t.id === 't-pause') { const tm = timerState(); if (tm.running) { tm.accum = elapsedMs(tm); tm.running = false; } else { tm.startedAt = Date.now(); tm.running = true; } saveTimer(tm); renderTimer(); return; }
+  if (t.id === 't-notes-toggle') { const tm = timerState(); tm.notesOpen = !tm.notesOpen; saveTimer(tm); renderTimer(); if (tm.notesOpen) $('#t-notes').focus(); return; }
+  if (t.id === 't-discard') { if (confirm('Discard this timer? Notes stay in your journal.')) { localStorage.removeItem(TKEY); renderTimer(); } return; }
+  if (t.id === 't-log') { const tm = timerState(); tm.accum = elapsedMs(tm); tm.running = false; saveTimer(tm); renderTimer(); openLog(tm.p, Math.max(1, Math.round(tm.accum / 60000)), true); return; }
+
+  // Problems view controls
+  const pv = t.closest('[data-pview]');
+  if (pv) { probState.view = pv.dataset.pview; try { localStorage.setItem('prep.probView', probState.view); } catch {} route(); return; }
+  const pt = t.closest('[data-ptier]');
+  if (pt) { probState.tier = pt.dataset.ptier; route(); return; }
+  if (t.id === 'p-shuffle') { shuffleBlind(); route(); toast('Shuffled within Must Do & Good to Do'); return; }
+  if (t.id === 'p-reset-order') { probState.shuffledIds = null; route(); toast('Restored priority order'); return; }
+  const rev = t.closest('[data-reveal]');
+  if (rev) {
+    const lc = rev.dataset.reveal;
+    if (revealedHints.has(lc)) revealedHints.delete(lc); else revealedHints.add(lc);
+    const y = scrollY; await route(); scrollTo(0, y); return;
   }
-  const s = e.target.closest('[data-start]'); if (s) startTimer(JSON.parse(s.dataset.start));
-  const l = e.target.closest('[data-log]'); if (l) openLog(JSON.parse(l.dataset.log));
-  const je = e.target.closest('[data-jedit]');
+
+  // Interview Prep controls
+  const ptr = t.closest('[data-ptrack]');
+  if (ptr) { prepUi.track = ptr.dataset.ptrack; history.replaceState(null, '', '#/prep/' + prepUi.track); route(); return; }
+  const pti = t.closest('[data-preptier]');
+  if (pti) { prepUi.tier = pti.dataset.preptier; route(); return; }
+  const pnt = t.closest('[data-prep-notes-toggle]');
+  if (pnt) {
+    const id = pnt.dataset.prepNotesToggle;
+    if (prepUi.openNotes.has(id)) prepUi.openNotes.delete(id); else prepUi.openNotes.add(id);
+    const y = scrollY; await route(); scrollTo(0, y); return;
+  }
+
+  // Back-link history preservation & row actions
+  const back = t.closest('a[data-back]');
+  if (back && !e.ctrlKey && !e.metaKey && !e.shiftKey && e.button === 0) history.replaceState(null, '', back.dataset.back);
+  const lg = t.closest('[data-logs]');
+  if (lg) {
+    const lc = lg.dataset.logs, row = lg.closest('.row'), panel = row.querySelector(':scope > .logpanel');
+    if (panel) { panel.remove(); openLogs.delete(lc); lg.setAttribute('aria-expanded', 'false'); }
+    else { row.insertAdjacentHTML('beforeend', logPanel(lc)); openLogs.add(lc); lg.setAttribute('aria-expanded', 'true'); }
+    return;
+  }
+  const s = t.closest('[data-start]'); if (s) { startTimer(JSON.parse(s.dataset.start)); return; }
+  const l = t.closest('[data-log]'); if (l) { openLog(JSON.parse(l.dataset.log)); return; }
+  const je = t.closest('[data-jedit]');
   if (je) {
     const id = je.dataset.jedit;
     if (je.textContent.trim() === 'Done') { flushNote(id).then(() => { jEditing.delete(id); const y = scrollY; route().then(() => scrollTo(0, y)); }); }
-    else {
-      jEditing.set(id, je.dataset.jtitle);
-      const y = scrollY;
-      route().then(() => { scrollTo(0, y); const ta = [...document.querySelectorAll('textarea[data-note]')].find((x) => x.dataset.note === id); if (ta) ta.focus(); });
+    else { jEditing.set(id, je.dataset.jtitle); const y = scrollY; route().then(() => { scrollTo(0, y); const ta = [...document.querySelectorAll('textarea[data-note]')].find((x) => x.dataset.note === id); if (ta) ta.focus(); }); }
+    return;
+  }
+  const jn = t.closest('[data-jnew]'); if (jn) { openJournalSection(jn.dataset.jnew, jn.dataset.jname); return; }
+
+  // Agent controls
+  if (t.closest('[data-agent-login]')) {
+    const r = await fetch('/api/agent/login', { method: 'POST' }).then((x) => x.json()).catch(() => ({ opened: false }));
+    $('#agentLoginMsg').innerHTML = r.opened ? 'Terminal opened. Finish signing in, then click <b>Check again</b>.' : 'Run <code>npm run login</code> in your terminal, then click <b>Check again</b>.';
+    return;
+  }
+  if (t.closest('[data-agent-check]')) {
+    await fetchAgentStatus(true);
+    toast(agentStatus.signedIn ? `Signed in (${agentStatus.method}).` : 'Still not signed in.');
+    route(); return;
+  }
+  const filter = t.closest('[data-agent-filter]');
+  if (filter) {
+    agentFilter.mode = filter.dataset.agentFilter;
+    document.querySelectorAll('[data-agent-filter]').forEach((b) => b.setAttribute('aria-pressed', String(b === filter)));
+    refreshAgentList(); return;
+  }
+  const go = t.closest('[data-agent-go]');
+  if (go) {
+    const [mode, lc] = go.dataset.agentGo.split('|');
+    if (mode === 'grill') {
+      const open = agentChats.find((c) => c.mode === 'grill' && c.lc === lc && !c.done && !c.abandoned);
+      if (open) { location.hash = '#/agent/c/' + open.id; return; }
     }
+    if (!agentStatus || !agentStatus.signedIn) { location.hash = `#/agent/new/${mode}/lc-${lc}`; return; }
+    go.disabled = true;
+    if (!(await agentStart(mode, lc, ''))) go.disabled = false;
+    return;
   }
-  const jn = e.target.closest('[data-jnew]'); if (jn) openJournalSection(jn.dataset.jnew, jn.dataset.jname);
+  const c = agentNow;
+  if (!c || agentId() !== c.id) return;
+  if (t.closest('[data-agent-hint]')) agentSend('hint', '');
+  if (t.closest('[data-agent-giveup]') && confirm('Give up? This counts as red.')) agentSend('give_up', '');
+  if (t.closest('[data-agent-retry]')) agentSend('continue', '');
+  if (t.closest('[data-agent-delete]')) {
+    if (!confirm(`Delete “${c.title}”?`)) return;
+    const r = await postJson('/api/agent/delete', { id: c.id }).catch(() => null);
+    if (!r || !r.ok) { toast('Could not delete.'); return; }
+    agentInflight.delete(c.id);
+    toast('Chat deleted.'); location.hash = '#/agent';
+  }
+  if (t.closest('[data-agent-log]')) {
+    openLog({ lc: c.lc, name: c.name, diff: c.diff, pattern: c.pattern }, String(Math.max(1, Math.round(chatElapsedSec(c) / 60))));
+    $('#r-' + c.result).checked = true;
+    if (c.insight) $('#f-ins').value = c.insight;
+  }
 });
-document.addEventListener('submit', (e) => {
-  if (e.target.id !== 'jaddForm') return;
-  e.preventDefault();
-  const f = e.target.elements, lc = f.lc.value.trim(), name = f.name.value.trim();
-  if (!/^\d+$/.test(lc)) { toast('Enter the problem number, like 49'); f.lc.focus(); return; }
-  openJournalSection(lc, name);
-});
+
 document.addEventListener('change', async (e) => {
-  if (e.target.dataset.task) {
-    const r = await fetch('/api/progress', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id: e.target.dataset.task, done: e.target.checked }) });
-    if (r.ok) { await load(); const y = scrollY; await route(); scrollTo(0, y); toast(e.target.checked ? 'Marked done' : 'Marked not done'); }
+  const t = e.target;
+  if (t.id === 'p-status') { probState.status = t.value; route(); return; }
+  if (t.id === 'p-company') { probState.company = t.value; route(); return; }
+  if (t.id === 'prep-status-filter') { prepUi.status = t.value; route(); return; }
+  if (t.id === 'prep-company-filter') { prepUi.company = t.value; route(); return; }
+  if (t.id === 'nb-p') { nbFilter.pattern = t.value; route(); return; }
+  if (t.name === 'amode' || t.id === 'agentProblem') { updateNewForm(); return; }
+
+  if (t.dataset.prepStatus) {
+    const id = t.dataset.prepStatus;
+    await savePrepUpdate(id, { status: t.value });
+    const y = scrollY; await route(); scrollTo(0, y);
+    toast('Progress saved');
+    return;
   }
-  if (e.target.id === 'nb-p') { nbFilter.pattern = e.target.value; route(); }
+  if (t.dataset.prepCheck) {
+    const [id, idxStr] = t.dataset.prepCheck.split('|');
+    const idx = Number(idxStr);
+    const cur = prepItemState(id);
+    const set = new Set(cur.checks || []);
+    if (t.checked) set.add(idx); else set.delete(idx);
+    const patch = { checks: [...set] };
+    if (cur.status === 'todo' && set.size > 0) patch.status = 'in_progress';
+    await savePrepUpdate(id, patch);
+    const y = scrollY; await route(); scrollTo(0, y);
+  }
 });
+
 document.addEventListener('input', (e) => {
-  const nid = e.target.dataset && e.target.dataset.note;
+  const t = e.target;
+  if (t.id === 'p-q') { probState.q = t.value; const pos = t.selectionStart; route().then(() => { const q = $('#p-q'); if (q) { q.focus(); q.setSelectionRange(pos, pos); } }); return; }
+  if (t.dataset && t.dataset.prepNote) { queuePrepNote(t.dataset.prepNote, t.value); return; }
+  const nid = t.dataset && t.dataset.note;
   if (nid) {
-    if (e.target.id === 't-notes') { const t = timerState(); if (t) { t.notes = e.target.value; saveTimer(t); } }
-    else jEditing.set(nid, e.target.dataset.title);   // keep it open in an editor if the page re-renders
-    queueNoteSave(nid, e.target.dataset.title, e.target.value);
+    if (t.id === 't-notes') { const tm = timerState(); if (tm) { tm.notes = t.value; saveTimer(tm); } }
+    else jEditing.set(nid, t.dataset.title);
+    queueNoteSave(nid, t.dataset.title, t.value);
   }
-  if (e.target.id === 'j-q') { jq = e.target.value; const pos = e.target.selectionStart; route().then(() => { const q = $('#j-q'); q.focus(); q.setSelectionRange(pos, pos); }); }
-  if (e.target.id === 'nb-q') { nbFilter.q = e.target.value; const pos = e.target.selectionStart; route().then(() => { const q = $('#nb-q'); q.focus(); q.setSelectionRange(pos, pos); }); }
+  if (t.id === 'j-q') { jq = t.value; const pos = t.selectionStart; route().then(() => { const q = $('#j-q'); if (q) { q.focus(); q.setSelectionRange(pos, pos); } }); }
+  if (t.id === 'nb-q') { nbFilter.q = t.value; const pos = t.selectionStart; route().then(() => { const q = $('#nb-q'); if (q) { q.focus(); q.setSelectionRange(pos, pos); } }); }
+  if (t.id === 'agentInput' && agentId()) { try { localStorage.setItem(ADRAFT + agentId(), t.value); } catch {} }
+  if (t.id === 'agentAsk') { try { localStorage.setItem(ADRAFT + 'new', t.value); } catch {} }
+  if (t.id === 'agentSearch') { agentFilter.q = t.value; refreshAgentList(); }
 });
 
-// ===================================================================== checkpoints (from README table)
-async function loadCheckpoints() {
-  try {
-    const r = await fetch('/api/doc/README'); const txt = await r.text(); docCache.README = txt;
-    S.checkpoints = [...txt.matchAll(/^\|\s*(Day\s+(\d+)[^|]*)\|([^|]+)\|([^|]+)\|/gm)].map((m) => ({ when: m[1].trim(), day: Number(m[2]), target: m[3].trim(), miss: m[4].trim() }));
-  } catch { S.checkpoints = []; }
-}
+document.addEventListener('submit', async (e) => {
+  if (e.target.id === 'jaddForm') {
+    e.preventDefault();
+    const f = e.target.elements, lc = f.lc.value.trim(), name = f.name.value.trim();
+    if (!/^\d+$/.test(lc)) { toast('Enter the problem number, like 49'); f.lc.focus(); return; }
+    openJournalSection(lc, name);
+    return;
+  }
+  if (e.target.id === 'agentNewForm') {
+    e.preventDefault();
+    const mode = (document.querySelector('input[name="amode"]:checked') || {}).value || 'understand';
+    const lc = $('#agentProblem').value;
+    const text = mode === 'grill' ? '' : $('#agentAsk').value.trim();
+    if (mode === 'grill' && !lc) { toast('Pick a problem for the Grill.'); return; }
+    if (!lc && !text) { toast('Ask something, or pick a problem.'); return; }
+    const b = $('#agentGo'); b.disabled = true;
+    if (!(await agentStart(mode, lc, text))) b.disabled = false;
+    return;
+  }
+  if (e.target.id === 'agentForm') {
+    e.preventDefault();
+    const box = $('#agentInput'), text = box.value.trim(), id = agentId();
+    if (!text || !id || !agentNow || isBusy(id)) return;
+    box.value = '';
+    try { localStorage.removeItem(ADRAFT + id); } catch {}
+    agentSend('message', text);
+  }
+});
 
-// ===================================================================== boot
-// ===================================================================== code language (JS / Python)
+document.addEventListener('keydown', (e) => {
+  if (e.target.id !== 'agentInput' && e.target.id !== 'agentAsk') return;
+  if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); e.target.form.requestSubmit(); }
+  if (e.key === 'Tab' && !e.shiftKey && e.target.id === 'agentInput') {
+    e.preventDefault();
+    const box = e.target;
+    box.setRangeText('  ', box.selectionStart, box.selectionEnd, 'end');
+  }
+});
+
+// ===================================================================== code language & boot
 const LKEY = 'grind.lang';
 function setLang(l) {
   const lang = l === 'py' ? 'py' : 'js';
   document.body.dataset.lang = lang;
   document.querySelectorAll('[data-setlang]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.setlang === lang)));
-  try { localStorage.setItem(LKEY, lang); } catch { /* private mode */ }
+  try { localStorage.setItem(LKEY, lang); } catch {}
 }
 document.querySelectorAll('[data-setlang]').forEach((b) => b.addEventListener('click', () => setLang(b.dataset.setlang)));
 setLang(localStorage.getItem(LKEY) || 'js');
 
 (async () => {
   try {
-    await load(); await loadCheckpoints();
+    await load();
     if (!localStorage.getItem(LKEY + '.chosen') && S.language) { setLang(S.language); localStorage.setItem(LKEY + '.chosen', '1'); }
-    await route(true);
+    await route();
     renderTimer();
   } catch (e) {
-    $('#view').innerHTML = `<div class="err-screen"><h2 class="sec">Can't reach the grind board server</h2>
-      <p>Start it from the project folder with <code>node app/server.js</code>, then reload this page.</p><p class="sub">${esc(e.message)}</p></div>`;
+    $('#view').innerHTML = `<div class="err-screen"><h2 class="sec">Can't reach the server</h2>
+      <p>Start it with <code>node app/server.js</code>, then reload.</p><p class="sub">${esc(e.message)}</p></div>`;
   }
 })();
 </script>

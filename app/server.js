@@ -1,27 +1,36 @@
-// Grind board: local web app for the 14-day system. No dependencies, except the optional Agent (npm install).
+// Technical Interview Prep Board: local web app for self-paced Big Tech prep.
 //
 //   node app/server.js            -> http://localhost:4321
 //   PORT=5000 node app/server.js  -> custom port
 //
-// Reads ROADMAP.md, the other guides and tracker.csv LIVE on every request, so edits to the
-// markdown or logging from the terminal show up on refresh. Logging from the app appends to
-// the same tracker.csv as tools/log.js. Journal notes are written to notes/YYYY-MM-DD.md (tools/notes.js).
+// Reads tracker.csv, progress.json, and all markdown guides LIVE on every request.
+// Logging from the app appends to the exact same tracker.csv as tools/log.js.
 const http = require('http');
 const fs = require('fs');
 const path = require('path');
 const { ROOT, readRows, appendRow, today, dayNumber, readConfig, saveConfig } = require('../tools/csv');
 const { analyze } = require('../tools/schedule');
 const { parseRoadmap, parseSolved } = require('./roadmap');
+const { getCatalog } = require('./catalog');
+const { getTracks } = require('./interview_tracks');
 const notes = require('../tools/notes');
 const agent = require('./agent');   // the Agent: Understand and Grill chats (Claude Agent SDK); optional: needs npm install
 
 const PORT = Number(process.env.PORT || 4321);
 const PROGRESS = path.join(ROOT, 'progress.json');
 const DOCS = {
-  README: 'README.md', ROADMAP: 'ROADMAP.md', PATTERNS: 'PATTERNS.md', JS_SURVIVAL_KIT: 'JS_SURVIVAL_KIT.md',
+  README: 'README.md',
+  INTERVIEW_PREP: 'INTERVIEW_PREP.md',
+  PATTERNS: 'PATTERNS.md',
+  COMPANY_INTEL: 'COMPANY_INTEL.md',
+  INTERVIEW_PLAYBOOK: 'INTERVIEW_PLAYBOOK.md',
+  JS_SURVIVAL_KIT: 'JS_SURVIVAL_KIT.md',
   PYTHON_SURVIVAL_KIT: 'PYTHON_SURVIVAL_KIT.md',
-  INTERVIEW_PLAYBOOK: 'INTERVIEW_PLAYBOOK.md', COMPANY_INTEL: 'COMPANY_INTEL.md', RESEARCH: 'RESEARCH.md',
-  P1: 'practicals/p1-dasher-payout/README.md', P2: 'practicals/p2-inmemory-db/README.md', P3: 'practicals/p3-banking-system/README.md',
+  RESEARCH: 'RESEARCH.md',
+  ROADMAP: 'ROADMAP.md',
+  P1: 'practicals/p1-dasher-payout/README.md',
+  P2: 'practicals/p2-inmemory-db/README.md',
+  P3: 'practicals/p3-banking-system/README.md',
 };
 const PATTERNS = ['hashing', 'two-pointers', 'sliding-window', 'prefix-sum', 'stack', 'binary-search', 'linked-list',
   'tree-dfs', 'tree-bfs', 'bst', 'heap', 'intervals', 'graph-grid', 'graph-bfs', 'topo-sort', 'union-find', 'dijkstra',
@@ -35,9 +44,24 @@ function state() {
   const now = today();
   const rows = readRows();
   const { start, language } = readConfig();
+  const catalog = getCatalog();
+  const prepTracks = getTracks();
+  let legacy = { days: [], phases: [] };
+  try { legacy = parseRoadmap(ROOT); } catch { /* optional */ }
   return {
-    now, start, day: dayNumber(now), language: language === 'py' ? 'py' : 'js',
-    ...parseRoadmap(ROOT),
+    now,
+    start,
+    day: dayNumber(now),
+    language: language === 'py' ? 'py' : 'js',
+    catalog: {
+      categories: catalog.categories,
+      problems: catalog.problems,
+      companies: catalog.companies,
+      counts: catalog.counts,
+    },
+    prepTracks,
+    days: legacy.days,
+    phases: legacy.phases,
     solved: parseSolved(ROOT),          // lc -> PATTERNS.md section that holds its worked solution
     rows,
     ...analyze(rows, now),
@@ -99,17 +123,20 @@ const server = http.createServer(async (req, res) => {
     }
 
     if (req.method === 'POST' && url.pathname === '/api/config') {
-      // set the start date (Day 1) from the app; the language setting is kept as it is
       const b = await readBody(req);
-      const start = String(b.start || '');
-      const m = start.match(/^(\d{4})-(\d{2})-(\d{2})$/);
-      const real = m && new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3])).getDate() === Number(m[3]);
-      if (!real) return send(res, 400, { errors: ['Pick a valid date.'] });
       const cfg = readConfig();
-      cfg.start = start;
+      if (b.start) {
+        const start = String(b.start);
+        const m = start.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+        const real = m && new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3])).getDate() === Number(m[3]);
+        if (!real) return send(res, 400, { errors: ['Pick a valid date.'] });
+        cfg.start = start;
+      }
+      if (b.language === 'js' || b.language === 'py') cfg.language = b.language;
       saveConfig(cfg);
       return send(res, 200, state());
     }
+
     if (req.method === 'POST' && url.pathname === '/api/progress') {
       const b = await readBody(req);
       if (!/^d\d+-[a-z0-9]+$/.test(String(b.id || ''))) return send(res, 400, { errors: ['Unknown task id.'] });
@@ -117,6 +144,26 @@ const server = http.createServer(async (req, res) => {
       if (b.done) p[b.id] = today(); else delete p[b.id];
       fs.writeFileSync(PROGRESS, JSON.stringify(p, null, 2));
       return send(res, 200, state());
+    }
+
+    // Non-DSA Interview Prep item progress (status, checked takeaways, personal notes)
+    if (req.method === 'POST' && url.pathname === '/api/prep') {
+      const b = await readBody(req);
+      const id = String(b.id || '');
+      if (!/^[a-z]{2,4}-\d{2}$/.test(id)) return send(res, 400, { errors: ['Unknown prep item id.'] });
+      const p = readProgress();
+      if (!p.prep || typeof p.prep !== 'object') p.prep = {};
+      const cur = p.prep[id] && typeof p.prep[id] === 'object' ? { ...p.prep[id] } : { status: 'todo', checks: [], notes: '' };
+      if (b.status && ['todo', 'in_progress', 'done'].includes(b.status)) cur.status = b.status;
+      if (Array.isArray(b.checks)) cur.checks = [...new Set(b.checks.map(Number).filter((n) => Number.isInteger(n) && n >= 0 && n < 30))].sort((a, b2) => a - b2);
+      if (typeof b.notes === 'string') {
+        if (b.notes.length > 100000) return send(res, 400, { errors: ['Note is too long.'] });
+        cur.notes = b.notes;
+      }
+      cur.updatedAt = today();
+      p.prep[id] = cur;
+      fs.writeFileSync(PROGRESS, JSON.stringify(p, null, 2));
+      return send(res, 200, { id, item: cur, progress: p });
     }
 
     if (req.method === 'GET' && url.pathname === '/api/agent/status') {
@@ -155,6 +202,6 @@ const server = http.createServer(async (req, res) => {
 });
 
 server.listen(PORT, '127.0.0.1', () => {
-  console.log(`Grind board running at http://localhost:${PORT}`);
-  console.log('Reads ROADMAP.md and tracker.csv live. Ctrl+C to stop.');
+  console.log(`Big Tech Prep board running at http://localhost:${PORT}`);
+  console.log('Reads catalog, tracker.csv, progress.json, and guides live. Ctrl+C to stop.');
 });

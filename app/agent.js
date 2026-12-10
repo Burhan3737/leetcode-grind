@@ -292,7 +292,7 @@ function start(body) {
   let p = null;
   if (body.lc) {
     p = findProblem(body.lc);
-    if (!p) return bad(400, `Problem ${body.lc} is not in the 14-day plan.`);
+    if (!p) return bad(400, `Problem ${body.lc} is not in the problem catalog.`);
     if (body.pattern) p.pattern = String(body.pattern);
   }
   if (mode.needsProblem && !p) return bad(400, `${mode.label} needs a problem. Pick one.`);
