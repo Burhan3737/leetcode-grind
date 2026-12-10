@@ -1,10 +1,6 @@
 # Company intel: what each target actually asks
 
-Built from your research in `resume_coverletter_creator/_bigtech_coop_2027/companies/*.md` (sections 3 and 8,
-researched 2026-11-22), fresh web checks for DoorDash and Lyft (2026-12-02), and a **GitHub deep-dive (2026-12-02)**:
-LeetCode company-frequency data (snapshot 2026-10-20) plus dated 2025-26 OA reports. Full evidence and every decision
-are in [RESEARCH.md](RESEARCH.md). Almost all of this comes from **candidate self-reports**. Treat it as a strong
-signal of style, not a fixed script.
+Compiled from LeetCode company-frequency data, dated 2025-26 online-assessment reports, and public candidate interview reports. Full evidence and methodology are in [RESEARCH.md](RESEARCH.md). Treat this as a strong signal of style and high-frequency topics, not a fixed script.
 
 ## Summary: one table
 
@@ -66,7 +62,7 @@ you already did in the roadmap are marked ✓ and go first as **re-solves from b
 statement, underline every tie-break rule, and write them as comments before coding.
 - ✓ re-solve: 42 Trapping Rain Water, 3 Longest Substring, 49 Group Anagrams, 56 Merge Intervals, 146 LRU Cache, 994 Rotting Oranges, 973 K Closest Points, 692 Top K Frequent Words
 - New: [3413. Maximum Coins From K Consecutive Bags](https://leetcode.com/problems/maximum-coins-from-k-consecutive-bags/) (M; **Amazon's #2 problem this quarter**, reported in an Amazon OA Oct 2026: sort + prefix sum + sliding window), [767. Reorganize String](https://leetcode.com/problems/reorganize-string/) (M, heap-greedy), [621. Task Scheduler](https://leetcode.com/problems/task-scheduler/) (M, greedy), [1268. Search Suggestions System](https://leetcode.com/problems/search-suggestions-system/) (M, sort + binary search, or your Day 10 trie), [763. Partition Labels](https://leetcode.com/problems/partition-labels/) (M, greedy), [23. Merge k Sorted Lists](https://leetcode.com/problems/merge-k-sorted-lists/) (H, heap)
-- Plus: 2 Leadership Principle stories out loud (company file section 8 has them mapped).
+- Plus: practice 2 Leadership Principle stories out loud (see the Behavioral track in [INTERVIEW_PREP.md](INTERVIEW_PREP.md)).
 
 ### Google pack (also Pinterest)
 Google's raw frequency list is mostly popularity noise (it includes SQL and trivial Easys), so this pack leans on
@@ -109,7 +105,7 @@ problems that are distinctive to Google or common across several companies.
 ---
 
 ## Sources
-- Your research: `resume_coverletter_creator/_bigtech_coop_2027/companies/{amazon,shopify,google,microsoft,meta,uber,stripe,pinterest,databricks,instacart,nvidia,wealthsimple,faire,cohere,intuit,scotiabank,rbc,td}.md` (sections 3 and 8)
+- Public LeetCode company-frequency datasets and 2025-26 OA reports (summarized in [RESEARCH.md](RESEARCH.md))
 - DoorDash (Glassdoor self-reports, mixed years and roles, found via web search 2026-12-02; the CodeSignal 4-Q intern report is from 2023, the HackerRank payout report from Nov 2025):
   [report](https://www.glassdoor.co.in/Interview/DoorDash-Interview-E813073-RVW73563276.htm),
   [report](https://www.glassdoor.co.in/Interview/DoorDash-Interview-E813073-RVW81683277.htm),

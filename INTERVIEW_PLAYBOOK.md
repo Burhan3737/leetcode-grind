@@ -97,15 +97,14 @@ signal. Silence is the only real failure mode.
 well. Discuss trade-offs; you don't always need to code it.
 
 ### AI-allowed rounds (Shopify "AI optional / AI required", Meta pilot)
-Your EyraTech story *is* the answer here: you **own and verify every line**. Prompt with a clear spec, read the output
+The rule here is simple: you **own and verify every line**. Prompt with a clear spec, read the output
 critically, write tests, catch the model's mistake out loud. Never paste and submit. (Shopify's VP Eng: "AI cannot
-merge code on its own.") Practise this once on Day 13 with an assistant on a medium you've already solved: can you
+merge code on its own.") Practise this once with an assistant on a medium you've already solved: can you
 catch its bugs?
 
 ---
 
-## Behavioral (outside this repo's scope, but don't skip it)
+## Behavioral (don't skip it)
 Every live loop has behavioral questions (Amazon: Leadership Principles in every round; Shopify: Life Story round
-decides offers). Your stories already exist in
-`resume_coverletter_creator/interview_prep/swe_resume_deep_dive.md` and in section 8 of each company file in
-`resume_coverletter_creator/_bigtech_coop_2027/companies/`. Spend 20 minutes on them on Days 7, 11 and 13, out loud.
+decides offers). Use the **Behavioral & Leadership** track in the **Interview Prep** tab and
+[INTERVIEW_PREP.md](INTERVIEW_PREP.md) to build and rehearse your 7-Story Master Bank out loud.
