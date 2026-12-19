@@ -1,10 +1,44 @@
 @echo off
-rem Double-click to open the Grind board in your browser.
+rem Double-click to open the Grind board and choose where to access it.
 cd /d "%~dp0"
 rem First run: install the Claude Agent SDK that the Agent tab uses (everything else works without it).
 if not exist "node_modules\@anthropic-ai\claude-agent-sdk" (
   echo Installing the Agent tab's one dependency. This happens once.
   call npm install --no-fund --no-audit
 )
+
+echo.
+echo ============================================================
+echo   Big Tech Prep - Choose how to start the server
+echo ============================================================
+echo.
+echo   1. PC only            (localhost - safest on public Wi-Fi)
+echo   2. PC + Phone         (same Wi-Fi / home network)
+echo   3. PC + Phone         (anywhere / outside home Wi-Fi)
+echo.
+choice /c 123 /n /m "Press 1, 2, or 3: "
+
+if errorlevel 3 goto remote
+if errorlevel 2 goto mobile
+goto local
+
+:local
+echo.
 start "" http://localhost:4321
 node app\server.js
+goto end
+
+:mobile
+echo.
+start "" http://localhost:4321
+node app\server.js --mobile
+goto end
+
+:remote
+echo.
+start "" http://localhost:4321
+node app\server.js --remote
+goto end
+
+:end
+pause
