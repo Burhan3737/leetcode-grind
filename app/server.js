@@ -1,12 +1,17 @@
 // Technical Interview Prep Board: local web app for self-paced Big Tech prep.
 //
-//   node app/server.js            -> http://localhost:4321
+//   node app/server.js            -> http://localhost:4321 (this PC only)
+//   node app/server.js --mobile   -> also reachable from your phone on the same Wi-Fi
+//   node app/server.js --remote   -> reachable anywhere via a passcode-protected Cloudflare Tunnel
 //   PORT=5000 node app/server.js  -> custom port
 //
 // Reads tracker.csv, progress.json, and all markdown guides LIVE on every request.
 // Logging from the app appends to the exact same tracker.csv as tools/log.js.
 const http = require('http');
+const crypto = require('crypto');
+const { spawn } = require('child_process');
 const fs = require('fs');
+const os = require('os');
 const path = require('path');
 const { ROOT, readRows, appendRow, today, dayNumber, readConfig, saveConfig } = require('../tools/csv');
 const { analyze } = require('../tools/schedule');
@@ -17,6 +22,98 @@ const notes = require('../tools/notes');
 const agent = require('./agent');   // the Agent: Understand and Grill chats (Claude Agent SDK); optional: needs npm install
 
 const PORT = Number(process.env.PORT || 4321);
+const LAN_MODE = process.argv.includes('--lan') || process.argv.includes('--mobile');
+const REMOTE_MODE = process.argv.includes('--remote') || process.argv.includes('--tunnel');
+const HOST = process.env.HOST || (LAN_MODE ? '0.0.0.0' : '127.0.0.1');
+const REMOTE_TOKEN = REMOTE_MODE ? (process.env.GRIND_KEY || crypto.randomBytes(6).toString('hex')) : null;
+
+function isLocalDirect(req) {
+  const host = String(req.headers.host || '').toLowerCase();
+  const forwarded = Boolean(req.headers['cf-connecting-ip'] || req.headers['cf-ray'] || req.headers['x-forwarded-for']);
+  return !forwarded && (host === `localhost:${PORT}` || host === `127.0.0.1:${PORT}`);
+}
+
+function parseCookies(req) {
+  const out = {};
+  for (const part of String(req.headers.cookie || '').split(';')) {
+    const i = part.indexOf('=');
+    if (i > 0) out[part.slice(0, i).trim()] = decodeURIComponent(part.slice(i + 1).trim());
+  }
+  return out;
+}
+
+const UNLOCK_HTML = `<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Unlock Grind Board</title>
+<style>body{font-family:system-ui,sans-serif;background:#EEF1F4;color:#172033;display:grid;place-items:center;min-height:100vh;margin:0;padding:16px}
+form{background:#FBFCFD;border:1.5px solid #C3CBD6;border-radius:8px;padding:24px;max-width:340px;width:100%}
+h1{font-size:18px;margin:0 0 8px}p{font-size:14px;color:#4D5A70;margin:0 0 14px}
+input{width:100%;box-sizing:border-box;padding:10px;font-size:16px;border:1.5px solid #172033;border-radius:5px;margin-bottom:10px}
+button{width:100%;padding:10px;font-size:15px;font-weight:700;background:#172033;color:#FBFCFD;border:0;border-radius:5px;cursor:pointer}</style>
+</head><body><form method="GET" action="/"><h1>Big Tech Prep</h1>
+<p>Enter the passcode shown in your PC terminal.</p>
+<input name="key" type="password" placeholder="Passcode" autocomplete="off" required autofocus>
+<button type="submit">Unlock</button></form></body></html>`;
+
+function startCloudflareTunnel() {
+  console.log('Starting Cloudflare Tunnel (waiting for public URL)...');
+  const child = spawn('cloudflared', ['tunnel', '--url', `http://127.0.0.1:${PORT}`], {
+    stdio: ['ignore', 'pipe', 'pipe'],
+    windowsHide: true,
+  });
+  let printed = false;
+  const scan = (chunk) => {
+    const text = chunk.toString('utf8');
+    const m = text.match(/https:\/\/[a-z0-9-]+\.trycloudflare\.com/i);
+    if (m && !printed) {
+      printed = true;
+      console.log('');
+      console.log('============================================================');
+      console.log('Open on your phone (works anywhere, even outside home Wi-Fi):');
+      console.log(`  ${m[0]}/?key=${REMOTE_TOKEN}`);
+      console.log(`  Passcode (if prompted): ${REMOTE_TOKEN}`);
+      console.log('============================================================');
+      console.log('');
+    }
+  };
+  child.stdout.on('data', scan);
+  child.stderr.on('data', scan);
+  child.on('error', (err) => {
+    if (err.code === 'ENOENT') {
+      console.error('cloudflared is not installed. Install it with: winget install Cloudflare.cloudflared');
+    } else {
+      console.error('Could not start Cloudflare Tunnel:', err.message);
+    }
+  });
+  child.on('exit', (code) => {
+    if (!printed && code !== 0 && code !== null) {
+      console.error(`cloudflared exited with code ${code}. Check your internet connection.`);
+    }
+  });
+  const cleanup = () => { try { child.kill(); } catch {} };
+  process.on('exit', cleanup);
+  process.on('SIGINT', () => { cleanup(); process.exit(0); });
+  process.on('SIGTERM', () => { cleanup(); process.exit(0); });
+}
+
+function lanAddresses() {
+  const out = [];
+  for (const [name, list] of Object.entries(os.networkInterfaces())) {
+    for (const info of list || []) {
+      if (info.family !== 'IPv4' || info.internal) continue;
+      if (info.address.startsWith('169.254.')) continue;
+      out.push({ name, address: info.address });
+    }
+  }
+  const rank = (n) => {
+    const s = n.toLowerCase();
+    if (/wi-?fi|wlan|en0/.test(s)) return 0;
+    if (/ethernet|eth\d/.test(s) && !/vethernet/.test(s)) return 1;
+    if (/vethernet|wsl|docker|virtual|vmware|vbox|loopback/.test(s)) return 3;
+    return 2;
+  };
+  return out.sort((a, b) => rank(a.name) - rank(b.name));
+}
 const PROGRESS = path.join(ROOT, 'progress.json');
 const DOCS = {
   README: 'README.md',
@@ -96,8 +193,26 @@ function validateLog(b) {
 }
 
 const server = http.createServer(async (req, res) => {
-  const url = new URL(req.url, `http://${req.headers.host}`);
+  const url = new URL(req.url, `http://${req.headers.host || `localhost:${PORT}`}`);
   try {
+    if (REMOTE_MODE && !isLocalDirect(req)) {
+      const provided = url.searchParams.get('key');
+      if (provided && provided === REMOTE_TOKEN) {
+        const cleanPath = url.pathname + (url.searchParams.toString() ? '' : '');
+        res.writeHead(302, {
+          'Set-Cookie': `grind_key=${REMOTE_TOKEN}; Path=/; HttpOnly; SameSite=Lax; Secure`,
+          Location: cleanPath || '/',
+          'Cache-Control': 'no-store',
+        });
+        return res.end();
+      }
+      if (parseCookies(req).grind_key !== REMOTE_TOKEN) {
+        if (url.pathname.startsWith('/api/')) {
+          return send(res, 401, { error: 'Unauthorized. Open the remote link with ?key=... first.' });
+        }
+        return send(res, 401, UNLOCK_HTML, 'text/html; charset=utf-8');
+      }
+    }
     if (req.method === 'GET' && (url.pathname === '/' || url.pathname === '/index.html')) {
       return send(res, 200, fs.readFileSync(path.join(__dirname, 'index.html')), 'text/html; charset=utf-8');
     }
@@ -201,7 +316,23 @@ const server = http.createServer(async (req, res) => {
   }
 });
 
-server.listen(PORT, '127.0.0.1', () => {
+server.listen(PORT, HOST, () => {
   console.log(`Big Tech Prep board running at http://localhost:${PORT}`);
+  if (REMOTE_MODE) {
+    startCloudflareTunnel();
+  } else if (HOST === '0.0.0.0' || HOST === '::') {
+    const addrs = lanAddresses();
+    if (addrs.length) {
+      console.log('Open on your phone (same Wi-Fi):');
+      for (const a of addrs) {
+        console.log(`  http://${a.address}:${PORT}  (${a.name})`);
+      }
+    } else {
+      console.log(`Listening on all interfaces (${HOST}:${PORT}). Use your PC's Wi-Fi IP on your phone.`);
+    }
+    console.log('Note: Only use mobile/LAN mode on trusted networks (e.g. home Wi-Fi).');
+  } else {
+    console.log('Local only. Run grind.bat to choose PC-only, same Wi-Fi, or remote access.');
+  }
   console.log('Reads catalog, tracker.csv, progress.json, and guides live. Ctrl+C to stop.');
 });

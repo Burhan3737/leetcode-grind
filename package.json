@@ -6,6 +6,8 @@
   "type": "commonjs",
   "scripts": {
     "start": "node app/server.js",
+    "mobile": "node app/server.js --mobile",
+    "remote": "node app/server.js --remote",
     "login": "node app/agent.js login",
     "agent-status": "node app/agent.js status",
     "test": "node toolkit/ds.test.js"
