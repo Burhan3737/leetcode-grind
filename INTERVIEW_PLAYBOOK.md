@@ -44,7 +44,7 @@ queue does this automatically) is how patterns actually stick.
 ### Platform-specific tactics
 
 **CodeSignal GCA** (Uber, Databricks, Pinterest, Meta, Instacart, DoorDash, Faire practice): 4 questions / 70 min.
-- Q1 is easy (~5 min), Q2 easy-implementation (~10 min), **Q3 is usually a matrix / simulation** (long, careful),
+- Q1 is easy (~5 min), Q2 easy-implementation (~10 min), **Q3 is a long, careful implementation** (string processing, command or rule simulation, records, sometimes a matrix),
   Q4 is the hardest (needs an O(n log n) or hashing insight).
 - Do Q1 → Q2 fast. Then **read both Q3 and Q4** and do the one you see a path for first.
 - Partial credit counts: if a full solution isn't coming, get a brute force passing the small tests, then improve.

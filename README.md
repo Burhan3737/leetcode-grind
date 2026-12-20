@@ -25,7 +25,7 @@ Double-click **`grind.bat`**, or run `node app/server.js` and open **http://loca
   The search covers all your days.
 - **14-day plan**, **Notebook** (every attempt + your insight lines, searchable), and every guide in this repo, rendered.
 - **Agent**: chats with Claude about your prep, listed in a sidebar like any chat app (search them, filter by mode,
-  reopen and continue them). Two modes:
+  reopen and continue them). Six modes:
   - **Understand**: a tutor. Pick a problem (or click **Understand** on any problem row) or just ask anything: a
     pattern, a data structure, "what should I work on today?". It teaches in small steps with traced examples, then
     makes you explain it back, and ticks off the same checklist the Grill uses, but only when *you* show it.
@@ -34,12 +34,35 @@ Double-click **`grind.bat`**, or run `node app/server.js` and open **http://loca
     insight, optimal approach, complexity, edge cases, dry run, code. It never gives you the answer, it knows your log
     history, and it is brutal when you miss the target (every checkpoint, inside the time cap, no hints). At the end,
     **Log this attempt** fills in the result for you.
+  - **Patterns**: **Learn a pattern** from zero (the signals in a problem statement, the template you write from
+    memory, then a ladder of catalog problems), or a **Recognition drill**: 10 original problem statements where you
+    name the pattern, the reason and your first step. This trains the step that fails on unseen OA questions.
+  - **OA Sim**: a CodeSignal-style assessment with 4 original questions on one 70-minute clock (Q3 a long, careful
+    implementation, Q4 needing an optimisation; each question's topic is drawn at random from a varied pool and does
+    not repeat your last few assessments), or a 20-minute **implementation rep**. The questions are general, the same
+    for anyone, not tailored to your log. Pick the question above the editor and paste code: it is **run against real
+    tests** like CodeSignal's (the examples, 10-14 locked hidden cases and maximum-size inputs with a 4-second limit),
+    in a sandboxed process on your machine, JavaScript or Python. While you read the questions, Claude writes the hidden
+    tests and a reference solution in the background; the app computes the expected outputs by running that reference,
+    after checking it reproduces the examples in the statement. You get a debrief on the real results at the end.
+  - **Rescue**: repairs your red and yellow problems. Run it with no problem to triage your log by *why* each one
+    failed. On one problem it diagnoses, makes you re-derive the insight, solve a near-variant it writes, code it from
+    blank, and then sends you to the Grill.
+  - **Rounds**: the non-coding rounds (behavioral, system design, LLD, fundamentals). For any Interview Prep item,
+    **Learn** (a coach that teaches from the item's Learn page and grades you against the round's rubric; behavioral
+    stories you finish are saved and reused) or **Mock** (an interviewer on the clock, then a scorecard). Pick
+    **General** at the top of a track for an open chat (or a general mock) about that whole round, no specific item.
 
   The loop that gets you through interviews: **Understand** a problem until every checkpoint is green, then
   **Grill me on this** to prove it under the clock. A new chat also lists what's up next (reviews due, today's problems).
+  Replies stream in as they are written. Effort is `medium` for the teaching modes and `high` for Grill and OA Sim;
+  set `agentEffort` (or `agentModel`) in `tools/config.json` to override it for every mode.
   Runs on the Claude Agent SDK with your Claude account: `grind.bat` installs it on first run (or run `npm install`), then
   the Agent tab has a **Sign in to Claude** button (or run `npm run login`, or set `ANTHROPIC_API_KEY`). Your login stays
   in your user profile, not in this folder. Every chat is saved as a readable markdown file in `chats/`.
+- **Interview Prep**: every behavioral, system design, LLD and fundamentals item has a **Learn page** (what the
+  interviewer scores, the material, a worked example, common mistakes, the follow-ups you will get, an exercise). They
+  live in `rounds/*.md`, and each item has buttons to learn it with the coach or run a mock.
 - It reads `ROADMAP.md` and `tracker.csv` live: edit the markdown or log from the terminal, refresh, and it's there.
 
 **Your data stays on your machine.** The first run creates `tools/config.json`, which sets your start date: today is
