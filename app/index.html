@@ -410,12 +410,39 @@ input.w100, select.w100 { width: 100%; }
 .amodes input:checked + label { border-color: var(--ink); box-shadow: inset 0 0 0 1px var(--ink); }
 .amodes input:checked + label.grill { background: var(--ink); color: var(--white); }
 .amodes input:checked + label.grill span { color: rgba(255, 255, 255, .8); }
-.afield { display: grid; gap: 4px; font-weight: 600; margin: 0 0 6px; max-width: 100%; }
-.afield select { font: inherit; font-weight: 400; padding: 6px 8px; height: 36px; border: 1.5px solid var(--ink); border-radius: 4px; background: var(--white); }
+.afield { display: grid; grid-template-columns: minmax(0, 1fr); gap: 4px; font-weight: 600; margin: 0 0 6px; max-width: 100%; }
+.afield select { width: 100%; min-width: 0; max-width: 100%; font: inherit; font-weight: 400; padding: 6px 8px; height: 36px; border: 1.5px solid var(--ink); border-radius: 4px; background: var(--white); }
 #agentNewInfo .sub { margin: 4px 0; font-size: 13.5px; }
 #agentNewInfo .banner { margin: 8px 0; }
 #agentAskWrap { margin-top: 10px; }
 .acompose { width: 100%; font: 14.5px/1.55 var(--mono); padding: 10px 12px; border: 2px solid var(--ink); border-radius: 6px; background: var(--white); resize: vertical; min-height: 140px; }
+.amodes6 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.akinds label b { font-size: 14.5px; }
+.amodes input:checked + label.oa, .amodes input:checked + label.rounds { background: var(--panel); }
+.mchip.oa { border-style: dashed; }
+.mchip.rescue { border-color: var(--r); color: var(--r); }
+.gside .ladder { list-style: none; padding: 0; margin: 0 0 8px; font-size: 13px; }
+.gside .ladder li { display: grid; grid-template-columns: 12px minmax(0, 1fr); gap: 4px 7px; align-items: center; padding: 5px 0; border-bottom: 1px solid var(--rule); }
+.gside .ladder li:not(:has(.dot)) { grid-template-columns: minmax(0, 1fr); }
+.gside .ladder .gacts { grid-column: 2; margin: 0; gap: 4px; }
+.gside .ladder li:not(:has(.dot)) .gacts { grid-column: 1; }
+.gside .ladder .sub { margin-left: 4px; }
+.dot { width: 10px; height: 10px; border-radius: 50%; border: 1.5px solid var(--rule); display: inline-block; }
+.dot.G { background: var(--g); border-color: var(--g); } .dot.Y { background: var(--y); border-color: var(--y); } .dot.R { background: var(--r); border-color: var(--r); }
+.gside .oaq { list-style: none; padding: 0; margin: 0 0 8px; font-size: 13px; }
+.gside .oaq li { display: flex; justify-content: space-between; gap: 8px; align-items: baseline; padding: 5px 0; border-bottom: 1px solid var(--rule); }
+.gside .plainlist { margin: 0 0 8px; padding-left: 18px; font-size: 13px; }
+.dscore .gtag { margin: 0 4px 0 0; }
+.gstory { border-top: 1px solid var(--rule); margin-top: 8px; padding-top: 4px; font-size: 13px; }
+.gstory .body { max-height: 260px; overflow: auto; }
+.oasel { margin-bottom: 6px; }
+.learnpage { max-width: 860px; }
+.learnpage .lhead { padding-bottom: 4px; }
+.learnpage .lhead h1 { font-size: 30px; margin: 4px 0 6px; }
+.learnpage .lacts { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0 4px; }
+.learnpage .lhist { font-size: 13.5px; }
+.prep-agent { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin: 8px 0 0; }
+.prep-agent .sub { margin: 0; font-size: 12.5px; }
 .anext { margin-top: 18px; border-top: 1px solid var(--rule); padding-top: 8px; }
 .anext h3 { font-size: 14.5px; margin: 0 0 6px; }
 .anext ul { list-style: none; margin: 0; padding: 0; }
@@ -474,6 +501,21 @@ input.w100, select.w100 { width: 100%; }
 .gmsg .body th { border-bottom: 2px solid var(--ink); font-weight: 700; }
 .gmsg.bot { align-self: flex-start; }
 .gmsg.bot.grill { background: var(--ink); color: var(--white); }
+.gmsg.run { align-self: stretch; max-width: 100%; background: var(--white); border: 1px solid var(--rule); border-left: 3px solid var(--ink); }
+.runhead { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; margin-bottom: 6px; }
+.runrows { list-style: none; padding: 0; margin: 0 0 8px; }
+.runrows li { display: grid; grid-template-columns: 18px minmax(0, 1fr); gap: 6px; padding: 6px 0; border-bottom: 1px solid var(--rule); font-size: 13.5px; }
+.runrows .rs { font-weight: 700; }
+.runrows li.pass .rs { color: var(--g, #15803D); }
+.runrows li:not(.pass) .rs { color: var(--r, #B91C1C); }
+.rio { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 2px 10px; margin-top: 4px; font-size: 12.5px; }
+.rio span { color: var(--muted, #64748B); }
+.rio code { overflow-wrap: anywhere; }
+.runlocked { display: flex; flex-wrap: wrap; gap: 5px; margin: 4px 0; }
+.runlocked .lk { width: 26px; height: 26px; display: inline-grid; place-items: center; border-radius: 4px; font-size: 11.5px; font-weight: 700; border: 1.5px solid var(--rule); }
+.runlocked .lk.pass { border-color: var(--g, #15803D); color: var(--g, #15803D); }
+.runlocked .lk:not(.pass) { border-color: var(--r, #B91C1C); color: var(--r, #B91C1C); background: rgba(185, 28, 28, .06); }
+.gside .oatests { font-size: 12.5px; margin: 0 0 10px; }
 .gmsg.bot.grill .who { color: var(--signal); }
 .gmsg.bot.grill a { color: var(--white); }
 .gmsg.bot.grill .body code { background: rgba(255, 255, 255, .14); border-color: rgba(255, 255, 255, .22); color: var(--signal); }
@@ -508,6 +550,7 @@ input.w100, select.w100 { width: 100%; }
 .gresult { border-radius: 6px; padding: 10px 12px; color: var(--white); margin: 10px 0 4px; }
 .gresult b { display: block; font-size: 20px; font-variation-settings: "wdth" 115; }
 .gresult span { font-size: 13px; }
+.gresult { background: var(--ink); }
 .gresult.G { background: var(--g); }
 .gresult.Y { background: var(--y); }
 .gresult.R { background: var(--r); }
@@ -547,7 +590,7 @@ input.w100, select.w100 { width: 100%; }
   .agent, .agent.haspanel { grid-template-columns: minmax(0, 1fr); grid-template-areas: "sb" "panel" "chat"; }
   .asb { position: static; max-height: none; grid-row: auto; }
   .alist { max-height: 220px; }
-  .amodes { grid-template-columns: 1fr; }
+  .amodes, .amodes6 { grid-template-columns: 1fr; }
   .gmsg { max-width: 100%; }
 }
 .banner { background: var(--white); border-left: 6px solid var(--signal); padding: 12px 16px; margin: 0 0 18px; max-width: var(--measure); }
@@ -675,7 +718,7 @@ function docHref(href) {
 
 function inline(src) {
   const codes = [];
-  let s = esc(src).replace(/`([^`]+)`/g, (_, c) => { codes.push(c); return '\u0000' + (codes.length - 1) + '\u0000'; });
+  let s = esc(src).replace(/``\s?(.+?)\s?``|`([^`]+)`/g, (_, a, b) => { codes.push(a !== undefined ? a : b); return '\u0000' + (codes.length - 1) + '\u0000'; });
   s = s.replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, (_, text, href) => {
     const raw = href.replace(/&amp;/g, '&');
     if (/^https?:/.test(raw)) {
@@ -717,7 +760,7 @@ function md(src, brk = false) {
       out.push(`<details${id ? ` id="${esc(id)}"` : ''}><summary>${inline(summary)}</summary><div class="det">${back}${md(buf.join('\n'), brk)}</div></details>`);
       i = j + 1; continue;
     }
-    if (/^<\/details>|^<summary>/.test(l.trim())) { i++; continue; }
+    if (/^<\/?(details|summary)\b/.test(l.trim())) { i++; continue; }   // stray tags outside a <details> block
     if (/^```/.test(l)) {
       const lang = (l.match(/^```(\w+)/) || [])[1] || '';
       const buf = []; i++;
@@ -745,7 +788,7 @@ function md(src, brk = false) {
       const items = [];
       while (i < lines.length) {
         const m = lines[i].match(listRe);
-        if (m) { items.push({ indent: m[1].length, ordered: /\d/.test(m[2]), text: m[3] }); i++; continue; }
+        if (m) { items.push({ indent: m[1].length, ordered: /\d/.test(m[2]), num: parseInt(m[2], 10) || 1, text: m[3] }); i++; continue; }
         if (/^\s+\S/.test(lines[i]) && items.length) { items[items.length - 1].text += ' ' + lines[i].trim(); i++; continue; }
         break;
       }
@@ -754,6 +797,9 @@ function md(src, brk = false) {
     if (!l.trim()) { i++; continue; }
     const buf = [];
     while (i < lines.length && lines[i].trim() && !/^(#{1,6}\s|```|>|\s*\||\s*---+\s*$|\s*<\/?(details|summary)\b)/.test(lines[i]) && !listRe.test(lines[i])) buf.push(lines[i++].trim());
+    // always consume at least one line: a "|" line that is not a table (no separator under it, e.g. "|x - y|" or a
+    // table header still streaming in) would otherwise match nothing and loop forever
+    if (!buf.length) buf.push(lines[i++].trim());
     out.push(`<p>${brk ? buf.map(inline).join('<br>') : inline(buf.join(' '))}</p>`);
   }
   return out.join('\n');
@@ -761,7 +807,7 @@ function md(src, brk = false) {
 
 function renderList(items) {
   let html = '', stack = [];
-  const open = (it) => { const tag = it.ordered ? 'ol' : 'ul'; stack.push({ indent: it.indent, tag }); html += `<${tag}>`; };
+  const open = (it) => { const tag = it.ordered ? 'ol' : 'ul'; stack.push({ indent: it.indent, tag }); html += it.ordered && it.num > 1 ? `<ol start="${it.num}">` : `<${tag}>`; };
   for (const it of items) {
     if (!stack.length) open(it);
     else if (it.indent > stack[stack.length - 1].indent) { html = html.replace(/<\/li>$/, ''); open(it); }
@@ -1037,6 +1083,7 @@ function viewProblems() {
           <div class="cat-meta">
             <span>${green} / ${items.length} green</span>
             <a href="${guideAnchor}">Pattern guide →</a>
+            <a href="#/agent/new/patterns/t-${esc(cat.id)}/k-learn">Learn with the coach →</a>
           </div>
         </div>
         <ul class="rows">${items.map((it) => problemRow(it, { blind: false })).join('')}</ul>
@@ -1056,7 +1103,17 @@ function sidePanel() {
   const t = S.totals;
   const pats = S.patterns;
   const todayNotes = notesFor(localDate()).length;
+  const reds = (S.problems || []).filter((p) => p.last === 'R').length;
+  const yellows = (S.problems || []).filter((p) => p.last === 'Y').length;
   return `
+    <section><h3>Practise with the Agent</h3>
+      <p class="sub" style="margin:0 0 6px">${reds} red · ${yellows} yellow in your log</p>
+      <p class="gacts" style="margin:0;flex-wrap:wrap">
+        <a class="btn small ${reds ? 'solid' : ''}" href="#/agent/new/rescue">Rescue my reds</a>
+        <a class="btn small" href="#/agent/new/patterns/k-drill">Recognition drill</a>
+        <a class="btn small" href="#/agent/new/oa/k-full">OA simulation</a>
+      </p>
+    </section>
     <section><h3>Today so far</h3>
       <div class="kv">
         <div><div class="big">${t.todayAttempts}</div><span>attempts</span></div>
@@ -1126,6 +1183,57 @@ function queuePrepNote(id, text) {
   pendingPrepNotes.set(id, entry);
 }
 
+// the Agent on one interview item: Learn page, coach, mock, and how your last sessions went
+function itemChats(id) { return agentChats.filter((c) => c.mode === 'rounds' && c.topic === id); }
+function prepAgentHtml(it) {
+  const has = (S.learnIds || []).includes(it.id);
+  const chats = itemChats(it.id);
+  const mock = chats.find((c) => c.kind === 'mock' && c.done);
+  const stories = chats.reduce((n, c) => n + (c.stories || (c.story ? 1 : 0)), 0);
+  const bits = [];
+  if (mock) bits.push(`last mock: <a href="#/agent/c/${esc(mock.id)}">${esc(VERDICT_LABEL[mock.result] || mock.result)}</a>`);
+  else if (chats.length) bits.push(`${chats.length} agent session${chats.length > 1 ? 's' : ''}`);
+  if (stories) bits.push(`${stories} stor${stories > 1 ? 'ies' : 'y'} saved`);
+  return `<div class="prep-agent">
+    ${has ? `<a class="btn small solid" href="#/learn/${esc(it.id)}">Learn page</a>` : ''}
+    <button type="button" class="btn small" data-agent-go="rounds||${esc(it.id)}|learn">Learn with the coach</button>
+    <button type="button" class="btn small" data-agent-go="rounds||${esc(it.id)}|mock">Mock round</button>
+    ${bits.length ? `<span class="sub">${bits.join(' · ')}</span>` : ''}
+  </div>`;
+}
+
+async function viewLearn(id) {
+  const f = prepItemById(id);
+  if (!f) { location.hash = '#/prep'; return null; }
+  await fetchChats();
+  const j = await getJson('/api/learn?id=' + encodeURIComponent(id)).catch(() => null);
+  const it = f.item;
+  const ps = prepItemState(it.id);
+  const checks = new Set(ps.checks || []);
+  const chats = itemChats(it.id);
+  const hist = chats.length ? `<h2>Your agent sessions</h2><ul class="lhist">${chats.slice(0, 10).map((c) =>
+    `<li><a href="#/agent/c/${esc(c.id)}">${esc(chatWhen(c.startedAt))}</a> <span class="mchip ${c.mode}">${esc(c.kind)}</span>${chatTag(c)}${c.story ? ` <span class="sub">story: ${esc(c.story)}</span>` : ''}</li>`).join('')}</ul>` : '';
+  return `<div class="learnpage md">
+    <div class="lhead">
+      <p class="sub"><a href="#/prep/${esc(f.track.id)}">← ${esc(f.track.title)}</a></p>
+      <h1>${esc(it.title)}</h1>
+      <div class="prep-meta"><span class="tier-tag ${it.tier}">${it.tier === 'must' ? 'Must Do' : 'Good to Do'}</span>
+        ${(it.companies || []).map((c) => `<span class="co-tag">${esc(c)}</span>`).join('')}</div>
+      <p>${inline(it.summary)}</p>
+      <div class="lacts">
+        <button type="button" class="btn solid" data-agent-go="rounds||${esc(it.id)}|learn">Learn it with the coach</button>
+        <button type="button" class="btn" data-agent-go="rounds||${esc(it.id)}|mock">Run a mock round</button>
+        ${it.docLink ? `<a class="btn" href="#/doc/${esc(it.docLink)}">Open the practical</a>` : ''}
+      </div>
+    </div>
+    <h2>Checklist</h2>
+    <ul class="prep-checks">${it.checklist.map((c, idx) => `<li class="${checks.has(idx) ? 'checked' : ''}"><label>
+      <input type="checkbox" data-prep-check="${esc(it.id)}|${idx}" ${checks.has(idx) ? 'checked' : ''}> <span>${inline(c)}</span></label></li>`).join('')}</ul>
+    ${j && j.md ? md(j.md.replace(/^## .*\r?\n/, '')) : '<p class="sub">No Learn page for this item yet. The coach can still teach it.</p>'}
+    ${hist}
+  </div>`;
+}
+
 function viewPrep(trackParam) {
   if (trackParam && S.prepTracks.tracks.some((t) => t.id === trackParam)) prepUi.track = trackParam;
   const tracks = S.prepTracks.tracks;
@@ -1176,6 +1284,7 @@ function viewPrep(trackParam) {
           <span>${inline(c)}</span>
         </label></li>`).join('')}
       </ul>
+      ${prepAgentHtml(it)}
       <div class="prep-foot">
         <span class="sub" style="margin:0;font-size:13px">${checks.size} of ${it.checklist.length} checklist items done</span>
         <button type="button" class="btn small ghost" data-prep-notes-toggle="${esc(it.id)}">
@@ -1397,12 +1506,19 @@ async function route() {
     const target = a.getAttribute('href');
     let on = hash === target || hash.startsWith(target + '/');
     if (target === '#/problems' && (normView === 'problems')) on = true;
+    if (target === '#/prep' && normView === 'learn') on = true;
     if (target === '#/doc/INTERVIEW_PREP' && first === 'doc' && !['PATTERNS', 'COMPANY_INTEL'].includes(parts[1])) on = true;
     if (on) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
   });
 
   if (normView === 'prep') {
+    await fetchChats();
     v.innerHTML = viewPrep(parts[1]);
+    window.scrollTo(0, 0);
+  } else if (normView === 'learn') {
+    const html = await viewLearn(decodeURIComponent(parts[1] || ''));
+    if (html === null) return;
+    v.innerHTML = html;
     window.scrollTo(0, 0);
   } else if (normView === 'journal') {
     v.innerHTML = viewJournal(parts[1]);
@@ -1457,9 +1573,16 @@ $('#btt').addEventListener('click', () => window.scrollTo({ top: 0, behavior: 's
 // ===================================================================== the Agent (preserved & wired to catalog)
 const ADRAFT = 'grind.agent.draft.';
 const MODE_INFO = {
-  understand: ['Learn a problem, a pattern or anything else until you can explain it back. No clock. Ask anything.', 'Tutor'],
-  grill: ['Prove it: a timed mock interview on one problem. Every checkpoint, inside the cap, no hints. It never gives the answer, and it is not nice.', 'The Grill'],
+  understand: 'Learn a problem or anything else until you can explain it back. No clock. Ask anything.',
+  grill: 'Prove it: a timed mock on one problem. Every checkpoint, inside the cap, no hints. It is not nice.',
+  patterns: 'Learn a pattern from zero, or drill recognising patterns in problems you have never seen.',
+  oa: 'Rehearse an online assessment: 4 questions in 70 minutes, CodeSignal-style, or one 20-minute implementation rep.',
+  rescue: 'Fix your reds: find why each one failed, rebuild it, beat a near-variant, then Grill it.',
+  rounds: 'Behavioral, system design, LLD and fundamentals: learn an item with a coach, or run a mock round.',
 };
+const FAILURE_LABEL = { pattern: 'missed the pattern', insight: 'missed the insight', implementation: 'implementation', 'edge-cases': 'edge cases', complexity: 'complexity', speed: 'too slow' };
+const VERDICT_LABEL = { strong: 'Strong', pass: 'Pass', borderline: 'Borderline', fail: 'Not yet', scored: 'Scored' };
+const newSel = { mode: 'understand', lc: '', topic: '', kind: '' };   // the new-chat form
 let agentStatus = null;
 let agentChats = [];
 let agentNow = null;
@@ -1468,6 +1591,23 @@ const agentInflight = new Map();
 const agentFilter = { mode: 'all', q: '' };
 let agentTick = null;
 let agentStarting = '';
+const agentLive = new Map();   // chat id -> the reply so far, while it streams in
+let liveFrame = 0;
+function showLive(id, text) {
+  agentLive.set(id, text);
+  if (liveFrame || !agentNow || agentNow.id !== id) return;
+  liveFrame = setTimeout(() => {
+    liveFrame = 0;
+    if (!agentNow || !agentLive.has(agentNow.id)) return;
+    const msgs = $('#agentMessages');
+    if (!msgs) return;
+    const nearEnd = msgs.scrollHeight - msgs.scrollTop - msgs.clientHeight < 80;
+    const live = $('#agentLiveBody');
+    if (live) live.innerHTML = md(agentLive.get(agentNow.id), true);
+    else msgs.innerHTML = agentMessagesHtml(agentNow);
+    if (nearEnd) msgs.scrollTop = msgs.scrollHeight;
+  }, 80);
+}
 function isBusy(id) { return agentInflight.has(id) || agentStarting === id; }
 
 async function fetchAgentStatus(fresh) {
@@ -1488,7 +1628,7 @@ async function fetchChats() {
 }
 const postJson = (url, body) => fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
 
-function modeOf(id) { return agentStatus.modes.find((m) => m.id === id) || { id, label: id, speaker: 'Agent', needsProblem: false, timed: false }; }
+function modeOf(id) { return agentStatus.modes.find((m) => m.id === id) || { id, label: id, speaker: 'Agent', picks: 'none', kinds: [], events: [] }; }
 function chatElapsedSec(c) { const end = c.endedAt ? c.endedAt : Date.now(); return Math.max(0, Math.floor((end - c.startedAt) / 1000)); }
 const GRILL_RESULT = {
   G: ['Target hit', 'Every checkpoint, inside the cap, no hints.'],
@@ -1504,15 +1644,21 @@ function nTargets() { return (agentStatus && agentStatus.targets && agentStatus.
 
 function chatTag(sum) {
   const met = Array.isArray(sum.met) ? sum.met.length : sum.met;
+  const total = Array.isArray(sum.targets) ? sum.targets.length : (sum.total ?? (sum.lc ? nTargets() : 0));
+  if (sum.abandoned) return '<span class="gtag">abandoned</span>';
   if (sum.mode === 'grill') {
-    if (sum.abandoned) return '<span class="gtag">abandoned</span>';
-    if (!sum.done) return `<span class="gtag">in progress · ${met} of ${nTargets()}</span>`;
+    if (!sum.done) return `<span class="gtag">in progress · ${met} of ${total}</span>`;
     return `<span class="gtag ${sum.result}">${GRILL_RESULT[sum.result][0].toLowerCase()}</span>`;
   }
-  if (!sum.lc) return '';
-  if (met >= nTargets()) return '<span class="gtag G">understood</span>';
-  return met ? `<span class="gtag">${met} of ${nTargets()}</span>` : '';
+  if (sum.done) {
+    const cls = { strong: 'G', pass: 'G', borderline: 'Y', fail: 'R' }[sum.result] || '';
+    return `<span class="gtag ${cls}">${esc(VERDICT_LABEL[sum.result] || sum.result || 'done')}</span>`;
+  }
+  if (!total) return '';
+  if (met >= total) return `<span class="gtag G">${sum.mode === 'understand' ? 'understood' : 'all checkpoints'}</span>`;
+  return met ? `<span class="gtag">${met} of ${total}</span>` : '';
 }
+function speakerOf(c) { return c.speaker || modeOf(c.mode).speaker; }
 function sinceLabel(ms) {
   const days = Math.round((new Date(dateToYmd(new Date())) - new Date(dateToYmd(new Date(ms)))) / 86400000);
   if (days <= 0) return 'Today';
@@ -1572,8 +1718,9 @@ function agentSidebar(activeId) {
 }
 function refreshAgentList() { const el = $('#agentList'); if (el) el.innerHTML = agentListHtml(agentNow ? agentNow.id : ''); }
 
-function problemOptions(selected) {
-  let html = `<option value="">None: ask about anything</option>`;
+function problemOptions(selected, required) {
+  const known = !!(selected && problemOf(selected));
+  let html = required ? `<option value="" disabled ${known ? '' : 'selected'}>Pick a problem</option>` : `<option value="" ${known ? '' : 'selected'}>None: ask about anything</option>`;
   for (const cat of S.catalog.categories) {
     html += `<optgroup label="${cat.num}. ${esc(cat.title)}">`;
     for (const p of cat.items) {
@@ -1583,6 +1730,57 @@ function problemOptions(selected) {
   }
   return html;
 }
+
+function weakOptions(selected) {
+  const weak = (S.problems || []).filter((p) => p.last === 'R' || p.last === 'Y')
+    .sort((a, b) => (a.last === b.last ? 0 : a.last === 'R' ? -1 : 1));
+  let html = `<option value="">None: triage all my reds and yellows</option>`;
+  const p = selected && problemOf(selected);
+  if (p && !weak.some((w) => String(w.lc) === String(selected))) {
+    html += `<option value="${esc(p.lc)}" selected>${esc(p.lc)}. ${esc(p.name)} (not red or yellow in your log)</option>`;
+  }
+  for (const w of weak) {
+    if (!problemOf(w.lc)) continue;
+    html += `<option value="${esc(w.lc)}" ${String(w.lc) === selected ? 'selected' : ''}>${w.last === 'R' ? 'Red' : 'Yellow'} · ${esc(w.lc)}. ${esc(w.name)}</option>`;
+  }
+  return html;
+}
+function patternStats(cat) {
+  const green = cat.items.filter((x) => statusOf(x.lc) === 'G').length;
+  const tried = cat.items.filter((x) => statusOf(x.lc)).length;
+  return { green, tried, total: cat.items.length };
+}
+// the first pattern, in plan order, where under half of the Must Do problems are green
+function suggestedPattern() {
+  const cats = [...S.catalog.categories].sort((a, b) => a.num - b.num);
+  for (const cat of cats) {
+    const must = cat.items.filter((x) => x.tier === 'must');
+    const g = must.filter((x) => statusOf(x.lc) === 'G').length;
+    if (g * 2 < must.length) return cat.id;
+  }
+  return cats[0].id;
+}
+function patternOptions(selected) {
+  const sug = suggestedPattern();
+  return [...S.catalog.categories].sort((a, b) => a.num - b.num).map((cat) => {
+    const st = patternStats(cat);
+    return `<option value="${esc(cat.id)}" ${cat.id === selected ? 'selected' : ''}>${cat.num}. ${esc(cat.title)} (${st.green} of ${st.total} green)${cat.id === sug ? ' · suggested next' : ''}</option>`;
+  }).join('');
+}
+// withGeneral: also the Rounds agent's "General <track>" topics (gen-<track id>: an open chat about the whole round)
+function prepItemById(id, withGeneral) {
+  for (const t of S.prepTracks.tracks) for (const it of t.items) if (it.id === id) return { track: t, item: it };
+  const m = withGeneral && String(id).match(/^gen-([a-z-]+)$/);
+  const t = m && S.prepTracks.tracks.find((x) => x.id === m[1]);
+  if (t) return { track: t, item: { id, general: true, title: `General ${t.shortTitle}`, tier: '', summary: `No single item: an open conversation about the ${t.title} round. Bring any question, story or worry.` } };
+  return null;
+}
+function itemOptions(selected) {
+  return S.prepTracks.tracks.map((t) => `<optgroup label="${esc(t.title)}">` +
+    `<option value="gen-${esc(t.id)}" ${'gen-' + t.id === selected ? 'selected' : ''}>General: anything ${esc(t.shortTitle)}, no specific item</option>` +
+    t.items.map((it) => `<option value="${esc(it.id)}" ${it.id === selected ? 'selected' : ''}>${esc(it.title)}${it.tier === 'must' ? ' ★' : ''}</option>`).join('') + '</optgroup>').join('');
+}
+function categoryById(id) { return S.catalog.categories.find((c) => c.id === id) || null; }
 
 function upNext() {
   const out = [], seen = new Set();
@@ -1624,19 +1822,97 @@ function newInfoHtml(mode, lc) {
   return html;
 }
 
-function agentNewHtml(mode, lc) {
+function newInfoFor() {
+  const m = newSel.mode;
+  if (m === 'understand' || m === 'grill' || (m === 'rescue' && newSel.lc)) {
+    const html = newInfoHtml(m === 'rescue' ? 'understand' : m, newSel.lc);
+    const ft = m === 'rescue' ? '<p class="sub">Diagnose why it failed, re-derive the insight, solve a near-variant, write it from blank. Then Grill it.</p>' : '';
+    return ft + html;
+  }
+  if (m === 'rescue') {
+    const reds = (S.problems || []).filter((p) => p.last === 'R').length;
+    const yellows = (S.problems || []).filter((p) => p.last === 'Y').length;
+    return `<p class="sub">${reds} red and ${yellows} yellow in your log. The coach groups them by why they failed and gives you a repair order.</p>`;
+  }
+  if (m === 'patterns' && newSel.kind === 'learn') {
+    const cat = categoryById(newSel.topic);
+    if (!cat) return '';
+    const st = patternStats(cat);
+    return `<p class="sub">${st.total} problems in its ladder · ${st.tried} tried · ${st.green} green · <a href="#/doc/PATTERNS/${slug(cat.patternsHeading)}">Pattern guide</a></p>`;
+  }
+  if (m === 'rounds') {
+    const f = prepItemById(newSel.topic, true);
+    if (!f) return '';
+    const page = (S.learnIds || []).includes(f.item.id) ? ` · <a href="#/learn/${esc(f.item.id)}">Read the Learn page</a>` : '';
+    if (f.item.general && newSel.kind === 'mock') f.item = { ...f.item, summary: `A typical full ${f.track.shortTitle} round, with questions drawn from across the track, then a scorecard.` };
+    const earlier = agentChats.filter((c) => c.mode === 'rounds' && c.topic === f.item.id);
+    let html = `<p class="sub">${esc(f.track.shortTitle)}${page}</p><p class="sub">${inline(f.item.summary)}</p>`;
+    if (earlier.length) {
+      html += `<div class="gpast"><h3>Your chats on this ${f.item.general ? 'round' : 'item'}</h3><ul>${earlier.slice(0, 6).map((c) =>
+        `<li><a href="#/agent/c/${esc(c.id)}">${esc(chatWhen(c.startedAt))}</a> <span class="mchip ${c.mode}">${esc(c.kind || '')}</span>${chatTag(c)}</li>`).join('')}</ul></div>`;
+    }
+    return html;
+  }
+  if (m === 'oa') return `<p class="sub">The clock starts when you press Start. Pick the question above the editor before you paste code, like on the real platform.</p>`;
+  return '';
+}
+
+function pickHtml() {
+  const m = modeOf(newSel.mode);
+  const kinds = m.kinds || [];
+  let html = '';
+  if (kinds.length) {
+    if (!kinds.some((k) => k.id === newSel.kind)) newSel.kind = kinds[0].id;
+    html += `<fieldset class="amodes akinds"><legend class="vh">Kind</legend>${kinds.map((k) => `<input type="radio" name="akind" id="ak-${k.id}" value="${k.id}" ${k.id === newSel.kind ? 'checked' : ''}>
+      <label for="ak-${k.id}"><b>${esc(k.label)}</b><span>${esc(k.desc)}</span></label>`).join('')}</fieldset>`;
+  } else newSel.kind = '';
+  if (m.picks === 'problem') html += `<label class="afield"><span>Problem</span><select id="agentProblem">${problemOptions(newSel.lc, newSel.mode === 'grill')}</select></label>`;
+  if (m.picks === 'weak') html += `<label class="afield"><span>Problem</span><select id="agentProblem">${weakOptions(newSel.lc)}</select></label>`;
+  if (m.picks === 'pattern' && newSel.kind === 'learn') {
+    if (!categoryById(newSel.topic)) newSel.topic = suggestedPattern();
+    html += `<label class="afield"><span>Pattern</span><select id="agentTopic">${patternOptions(newSel.topic)}</select></label>`;
+  }
+  if (m.picks === 'item') {
+    if (!prepItemById(newSel.topic, true)) newSel.topic = S.prepTracks.tracks[0].items[0].id;
+    html += `<label class="afield"><span>Interview item</span><select id="agentTopic">${itemOptions(newSel.topic)}</select></label>`;
+  }
+  html += `<div id="agentNewInfo">${newInfoFor()}</div>`;
+  if (newSel.mode === 'understand' || newSel.mode === 'rescue') {
+    let draft = '';
+    try { draft = localStorage.getItem(ADRAFT + 'new') || ''; } catch {}
+    const ph = newSel.mode === 'rescue' ? 'Optional: what you remember, or where it went wrong.'
+      : (newSel.lc ? 'Optional: what confuses you, or what you tried.' : 'Ask anything about patterns, problems, or interview strategy.');
+    html += `<div id="agentAskWrap"><label class="vh" for="agentAsk">Your question</label>
+      <textarea id="agentAsk" class="acompose" rows="4" placeholder="${esc(ph)}">${esc(draft)}</textarea></div>`;
+  }
+  return html;
+}
+function goLabel() {
+  if (newSel.mode === 'grill') return 'Start the clock';
+  if (newSel.mode === 'oa') return newSel.kind === 'rep' ? 'Start the rep' : 'Start the assessment';
+  if (newSel.mode === 'rounds' && newSel.kind === 'mock') return 'Start the mock';
+  if (newSel.mode === 'patterns' && newSel.kind === 'drill') return 'Start the drill';
+  return 'Start';
+}
+function newHash(sel) {
+  const x = sel || newSel;
+  const m = modeOf(x.mode);
+  let h = `#/agent/new/${x.mode}`;
+  if (x.lc && (m.picks === 'problem' || m.picks === 'weak')) h += `/lc-${x.lc}`;
+  if (x.topic && (m.picks === 'item' || (m.picks === 'pattern' && x.kind !== 'drill'))) h += `/t-${x.topic}`;
+  if (x.kind) h += `/k-${x.kind}`;
+  return h;
+}
+
+function agentNewHtml() {
   let cards = '';
   for (const m of agentStatus.modes) {
-    const info = MODE_INFO[m.id] || ['', ''];
-    cards += `<input type="radio" name="amode" id="am-${m.id}" value="${m.id}" ${m.id === mode ? 'checked' : ''}>
-      <label for="am-${m.id}" class="${m.id}"><b>${esc(m.label)}</b><span>${esc(info[0])}</span></label>`;
+    cards += `<input type="radio" name="amode" id="am-${m.id}" value="${m.id}" ${m.id === newSel.mode ? 'checked' : ''}>
+      <label for="am-${m.id}" class="${m.id}"><b>${esc(m.label)}</b><span>${esc(MODE_INFO[m.id] || '')}</span></label>`;
   }
   const next = upNext().map((n) => `<li><span class="num">${esc(n.p.lc)}</span><span class="t">${esc(n.p.name)} <span class="sub">${esc(n.why)}</span></span>
       <span class="gacts"><button class="btn small" type="button" data-agent-go="understand|${esc(n.p.lc)}">Understand</button>
       <button class="btn small" type="button" data-agent-go="grill|${esc(n.p.lc)}">Grill</button></span></li>`).join('');
-  const isGrill = mode === 'grill';
-  let draft = '';
-  try { draft = localStorage.getItem(ADRAFT + 'new') || ''; } catch {}
   return `<div class="achat anew">
     <div class="ahead">
       <h2 class="atitle">What do you want to work on?</h2>
@@ -1644,36 +1920,64 @@ function agentNewHtml(mode, lc) {
     </div>
     ${agentStatus.signedIn ? '' : agentSignIn()}
     <form id="agentNewForm" class="anewform">
-      <fieldset class="amodes"><legend class="vh">Mode</legend>${cards}</fieldset>
-      <label class="afield"><span>Problem</span><select id="agentProblem">${problemOptions(lc)}</select></label>
-      <div id="agentNewInfo">${newInfoHtml(mode, lc)}</div>
-      <div id="agentAskWrap" ${isGrill ? 'hidden' : ''}>
-        <label class="vh" for="agentAsk">Your question</label>
-        <textarea id="agentAsk" class="acompose" rows="4" placeholder="${lc ? 'Optional: what confuses you, or what you tried.' : 'Ask anything about patterns, problems, or interview strategy.'}">${esc(draft)}</textarea>
-      </div>
-      <p class="gacts"><button class="btn solid" type="submit" id="agentGo" ${agentStatus.signedIn ? '' : 'disabled'}>${isGrill ? 'Start the clock' : 'Start'}</button>
-        <span class="sub" id="agentGoHint">${isGrill ? '' : 'Ctrl+Enter to start'}</span></p>
+      <fieldset class="amodes amodes6"><legend class="vh">Mode</legend>${cards}</fieldset>
+      <div id="agentPick">${pickHtml()}</div>
+      <p class="gacts"><button class="btn solid" type="submit" id="agentGo" ${agentStatus.signedIn ? '' : 'disabled'}>${goLabel()}</button>
+        <span class="sub" id="agentGoHint"></span></p>
     </form>
     ${next ? `<div class="anext"><h3>Up next</h3><ul>${next}</ul></div>` : ''}
   </div>`;
 }
 
-function updateNewForm() {
-  const mode = (document.querySelector('input[name="amode"]:checked') || {}).value || 'understand';
-  const lc = $('#agentProblem').value;
-  const isGrill = mode === 'grill';
-  const none = $('#agentProblem').querySelector('option[value=""]');
-  none.disabled = isGrill;
-  none.textContent = (isGrill && !lc) ? 'Pick a problem for the Grill' : 'None: ask about anything';
-  $('#agentNewInfo').innerHTML = newInfoHtml(mode, lc);
-  $('#agentAskWrap').hidden = isGrill;
-  $('#agentGo').textContent = isGrill ? 'Start the clock' : 'Start';
-  $('#agentGoHint').textContent = isGrill ? '' : 'Ctrl+Enter to start';
-  history.replaceState(null, '', `#/agent/new/${mode}${lc ? '/lc-' + lc : ''}`);
+function readNewForm() {
+  const m = document.querySelector('input[name="amode"]:checked');
+  if (m) newSel.mode = m.value;
+  const k = document.querySelector('input[name="akind"]:checked');
+  if (k) newSel.kind = k.value;
+  const pr = $('#agentProblem');
+  if (pr) newSel.lc = pr.value;
+  const tp = $('#agentTopic');
+  if (tp) newSel.topic = tp.value;
+}
+function updateNewForm(rerender) {
+  readNewForm();
+  if (rerender) {
+    $('#agentPick').innerHTML = pickHtml();
+    readNewForm();   // a choice from the previous mode may not exist in this one: take what the form now shows
+  }
+  $('#agentNewInfo').innerHTML = newInfoFor();
+  $('#agentGo').textContent = goLabel();
+  $('#agentGoHint').textContent = $('#agentAsk') ? 'Ctrl+Enter to start' : '';
+  history.replaceState(null, '', newHash());
+}
+
+const RUN_WORD = { pass: 'Passed', wrong: 'Wrong answer', error: 'Error', tle: 'Time limit exceeded' };
+function runCardHtml(m) {
+  const r = m.run;
+  if (!r) return `<div class="gmsg run"><span class="who">Tests</span><div class="body">${esc(m.text)}</div></div>`;
+  const ex = r.rows.filter((x) => x.kind === 'example');
+  const rest = r.rows.filter((x) => x.kind !== 'example');
+  let html = `<div class="runhead"><b>${esc(r.q.toUpperCase())}: ${r.passed}/${r.total} tests passed</b><span class="gtag ${r.score >= 100 ? 'G' : r.score >= 50 ? 'Y' : 'R'}">${r.score}%</span></div>`;
+  html += '<ol class="runrows">';
+  ex.forEach((x, i) => {
+    html += `<li class="${x.status}"><span class="rs">${x.status === 'pass' ? '✓' : '✗'}</span><div><b>Example ${i + 1}</b> · ${esc(RUN_WORD[x.status])}${x.ms ? ` · ${x.ms} ms` : ''}
+      <div class="rio"><span>Input</span><code>${esc(x.args)}</code><span>Expected</span><code>${esc(x.want)}</code>${x.got !== undefined ? `<span>Your output</span><code>${esc(x.got)}</code>` : ''}</div>
+      ${x.error ? `<pre class="plain">${esc(x.error)}</pre>` : ''}${x.logs && x.logs.length ? `<pre class="plain">${esc(x.logs.join('\n'))}</pre>` : ''}</div></li>`;
+  });
+  html += '</ol><div class="runlocked">';
+  rest.forEach((x, i) => {
+    html += `<span class="lk ${x.status}" title="${x.kind === 'big' ? 'Large input' : 'Hidden test'} ${i + 1}: ${esc(RUN_WORD[x.status])}">${x.kind === 'big' ? 'L' : i + 1}</span>`;
+  });
+  const tle = rest.filter((x) => x.status === 'tle').length;
+  const err = rest.find((x) => x.status === 'error' && x.error);
+  html += `</div><p class="sub">Hidden tests are locked, as on CodeSignal${rest.some((x) => x.kind === 'big') ? ' (L = maximum-size input)' : ''}.${tle ? ` ${tle} hit the 4-second time limit.` : ''}</p>`;
+  if (err && !ex.some((x) => x.error === err.error)) html += `<pre class="plain">${esc(err.error)}</pre>`;
+  return `<div class="gmsg run"><span class="who">Tests</span><div class="body">${html}</div></div>`;
 }
 
 function agentMessageHtml(c, m) {
-  if (m.role === 'agent') return `<div class="gmsg bot ${c.mode}"><span class="who">${esc(modeOf(c.mode).speaker)}</span><div class="body">${md(m.text, true)}</div></div>`;
+  if (m.role === 'run') return runCardHtml(m);
+  if (m.role === 'agent') return `<div class="gmsg bot ${c.mode}"><span class="who">${esc(speakerOf(c))}</span><div class="body">${md(m.text, true)}</div></div>`;
   const body = /```/.test(m.text) ? md(m.text, true) : `<pre class="plain">${esc(m.text)}</pre>`;
   return `<div class="gmsg you"><span class="who">You</span><div class="body">${body}</div></div>`;
 }
@@ -1681,8 +1985,15 @@ function agentMessagesHtml(c) {
   let html = '';
   for (const m of c.messages) html += agentMessageHtml(c, m);
   const busy = isBusy(c.id);
-  if (busy) html += `<div class="gmsg bot ${c.mode} typing"><span class="who">${esc(modeOf(c.mode).speaker)}</span><div class="body"><p>…</p></div></div>`;
-  if (agentError && !busy) html += `<div class="gerr" role="alert">${esc(agentError)} <button class="btn small" type="button" data-agent-retry>Try again</button></div>`;
+  if (busy) {
+    const live = agentLive.get(c.id);
+    html += live
+      ? `<div class="gmsg bot ${c.mode}"><span class="who">${esc(speakerOf(c))}</span><div class="body" id="agentLiveBody">${md(live, true)}</div></div>`
+      : `<div class="gmsg bot ${c.mode} typing"><span class="who">${esc(speakerOf(c))}</span><div class="body"><p>…</p></div></div>`;
+  }
+  if (!busy && c.busy) {   // a reply is being written for this chat elsewhere (another tab or device): wait for it
+    html += `<div class="gmsg bot ${c.mode} typing"><span class="who">${esc(speakerOf(c))}</span><div class="body"><p>… a reply is on its way</p></div></div>`;
+  } else if (agentError && !busy) html += `<div class="gerr" role="alert">${esc(agentError)} <button class="btn small" type="button" data-agent-retry>Try again</button></div>`;
   else if (!busy && c.pending && agentStatus.signedIn && !c.done && !c.abandoned) {
     html += `<div class="gerr" role="alert">The reply to your last message never arrived. <button class="btn small" type="button" data-agent-retry>Get it now</button></div>`;
   }
@@ -1694,36 +2005,127 @@ let agentChecksOpen = null;
 function checksOpen() { return agentChecksOpen === null ? matchMedia('(min-width: 1150px)').matches : agentChecksOpen; }
 document.addEventListener('click', (e) => { const sum = e.target.closest('.achecks > summary'); if (sum) agentChecksOpen = !sum.parentElement.open; });
 
-function agentPanelHtml(c) {
-  const p = problemOf(c.lc);
-  if (!p) return '';
-  const busy = isBusy(c.id);
-  const targets = agentStatus.targets.map((t) => {
+function checksHtml(c, title) {
+  const targets = c.targets || [];
+  if (!targets.length) return '';
+  const items = targets.map((t) => {
     const ok = c.met.includes(t.id);
     return `<li class="${ok ? 'met' : ''}"><span class="tick" aria-hidden="true">${ok ? '✓' : ''}</span>${esc(t.label)}</li>`;
   }).join('');
-  const links = `<p class="sub"><a href="https://leetcode.com/problems/${esc(p.slug)}/" target="_blank" rel="noopener">Open on LeetCode</a>${solutionHref(p.lc) ? ` · <a href="${solutionHref(p.lc)}" data-back="#/agent/c/${esc(c.id)}">Worked solution</a>` : ''}</p>`;
+  return `<details class="achecks" ${checksOpen() ? 'open' : ''}><summary><h3>${esc(title)} · ${c.met.length} of ${targets.length}</h3></summary>
+    <ol class="gtargets">${items}</ol></details>`;
+}
+function ladderHtml(cat) {   // easiest first, Must Do first inside each difficulty (the coach uses the same order)
+  const rank = { E: 0, M: 1, H: 2 };
+  const items = [...cat.items].sort((a, b) => rank[a.diff] - rank[b.diff] || (a.tier === b.tier ? 0 : a.tier === 'must' ? -1 : 1));
+  const res = { G: 'G', Y: 'Y', R: 'R' };
+  return `<ol class="ladder">${items.map((it) => {
+    const st = statusOf(it.lc);
+    return `<li><span class="dot ${res[st] || ''}" aria-label="${st ? ({ G: 'green', Y: 'yellow', R: 'red' })[st] : 'not tried'}"></span>
+      <span class="t">${esc(it.lc)}. ${esc(it.title)} <span class="sub">${DIFF[it.diff]}</span></span>
+      <span class="gacts"><button class="btn small" type="button" data-agent-go="understand|${esc(it.lc)}">Learn</button><button class="btn small" type="button" data-agent-go="grill|${esc(it.lc)}">Grill</button></span></li>`;
+  }).join('')}</ol>`;
+}
+function agentPanelHtml(c) {
+  const p = problemOf(c.lc);
+  const busy = isBusy(c.id);
+  const live = !c.done && !c.abandoned && agentStatus.signedIn;
+  const clock = c.caps ? `<div class="gclock" id="agentClock" role="timer">00:00</div><p class="sub" id="agentCap"></p>` : '';
+  const endBtn = (label, ask) => live ? `<p class="gacts"><button class="btn small ghost" type="button" data-agent-finish="${esc(ask)}" ${busy ? 'disabled' : ''}>${esc(label)}</button></p>` : '';
+  const links = p ? `<p class="sub"><a href="https://leetcode.com/problems/${esc(p.slug)}/" target="_blank" rel="noopener">Open on LeetCode</a>${solutionHref(p.lc) ? ` · <a href="${solutionHref(p.lc)}" data-back="#/agent/c/${esc(c.id)}">Worked solution</a>` : ''}</p>` : '';
+
   if (c.mode === 'understand') {
-    const all = c.met.length >= agentStatus.targets.length;
-    return `<details class="achecks" ${checksOpen() ? 'open' : ''}><summary><h3>Shown in your own words · ${c.met.length} of ${agentStatus.targets.length}</h3></summary>
-      <ol class="gtargets">${targets}</ol></details>
+    if (!p) return '';
+    const all = c.met.length >= (c.targets || []).length;
+    return `${checksHtml(c, 'Shown in your own words')}
       <p class="gacts"><button class="btn ${all ? 'solid' : 'small'}" type="button" data-agent-go="grill|${esc(p.lc)}">Grill me on this</button></p>${links}`;
   }
-  let end = '';
-  if (c.done) {
-    end = `<div class="gresult ${c.result}"><b>${GRILL_RESULT[c.result][0]}</b><span>${GRILL_RESULT[c.result][1]}</span></div>
-      <p class="gacts"><button class="btn solid" type="button" data-agent-log>Log this attempt</button>
-      ${c.result !== 'G' ? `<button class="btn" type="button" data-agent-go="understand|${esc(p.lc)}">Understand it</button>` : ''}
-      <button class="btn" type="button" data-agent-go="grill|${esc(p.lc)}">Grill me again</button></p>`;
-  } else if (!c.abandoned && agentStatus.signedIn) {
-    end = `<p class="gacts"><button class="btn small" type="button" data-agent-hint ${busy ? 'disabled' : ''}>Ask for a hint</button>
-      <button class="btn small ghost" type="button" data-agent-giveup ${busy ? 'disabled' : ''}>Give up</button></p>`;
+  if (c.mode === 'grill') {
+    if (!p) return '';
+    let end = '';
+    if (c.done) {
+      end = `<div class="gresult ${c.result}"><b>${GRILL_RESULT[c.result][0]}</b><span>${GRILL_RESULT[c.result][1]}</span></div>
+        <p class="gacts"><button class="btn solid" type="button" data-agent-log>Log this attempt</button>
+        ${c.result !== 'G' ? `<button class="btn" type="button" data-agent-go="rescue|${esc(p.lc)}">Rescue it</button>` : ''}
+        <button class="btn" type="button" data-agent-go="grill|${esc(p.lc)}">Grill me again</button></p>`;
+    } else if (live) {
+      end = `<p class="gacts"><button class="btn small" type="button" data-agent-hint ${busy ? 'disabled' : ''}>Ask for a hint</button>
+        <button class="btn small ghost" type="button" data-agent-giveup ${busy ? 'disabled' : ''}>Give up</button></p>`;
+    }
+    return `${clock}<p class="sub">Hints used: <b>${c.hints}</b></p>${checksHtml(c, 'Checkpoints')}${end}${links}`;
   }
-  return `<div class="gclock" id="agentClock" role="timer">00:00</div>
-    <p class="sub" id="agentCap"></p>
-    <p class="sub">Hints used: <b>${c.hints}</b></p>
-    <details class="achecks" ${checksOpen() ? 'open' : ''}><summary><h3>Checkpoints · ${c.met.length} of ${agentStatus.targets.length}</h3></summary>
-    <ol class="gtargets">${targets}</ol></details>${end}${links}`;
+  if (c.mode === 'patterns') {
+    if (c.kind === 'drill') {
+      const s = c.score || { right: 0, partial: 0, wrong: 0, asked: 0, misses: {} };
+      const misses = Object.entries(s.misses || {}).sort((a, b) => b[1] - a[1]).map(([id, n]) => {
+        const cat = categoryById(id);
+        return `<li>${cat ? `<a href="${newHash({ mode: 'patterns', kind: 'learn', topic: id, lc: '' })}">${esc(cat.title)}</a>` : esc(id)} <span class="sub">× ${n}</span></li>`;
+      }).join('');
+      return `<h3>Recognition drill</h3>
+        <p class="dscore"><span class="gtag G">${s.right} right</span><span class="gtag Y">${s.partial} partial</span><span class="gtag R">${s.wrong} wrong</span></p>
+        <p class="sub">${c.done ? `Finished · ${esc(c.result || '')}` : `Question ${Math.max(1, s.asked)} of ${(c.blueprint && c.blueprint.length) || 10}`}</p>
+        ${misses ? `<h3>Missed or partial</h3><ul class="plainlist">${misses}</ul>` : ''}
+        ${c.done ? `<p class="gacts"><a class="btn" href="${newHash({ mode: 'patterns', kind: 'drill', topic: '', lc: '' })}">Drill again</a></p>` : endBtn('End the drill and debrief', 'End the drill now and get the debrief?')}`;
+    }
+    const cat = categoryById(c.topic);
+    return `${checksHtml(c, 'Shown in your own words')}
+      ${cat ? `<h3>Ladder</h3>${ladderHtml(cat)}<p class="sub"><a href="#/doc/PATTERNS/${slug(cat.patternsHeading)}">Pattern guide</a></p>` : ''}`;
+  }
+  if (c.mode === 'oa') {
+    const n = c.kind === 'rep' ? 1 : 4;
+    let rows = '';
+    for (let i = 0; i < n; i++) {
+      const q = 'q' + (i + 1);
+      const sc = c.scores && q in c.scores ? c.scores[q] : null;
+      const cls = sc === null ? '' : sc >= 100 ? 'G' : sc >= 50 ? 'Y' : 'R';
+      rows += `<li><span class="t"><b>Q${i + 1}</b> ${esc((c.questions || [])[i] || '')}</span><span class="gtag ${cls}">${sc === null ? 'no submission' : sc + '%'}</span></li>`;
+    }
+    const done = c.done ? `<div class="gresult"><b>Score ${esc(c.result || '')}</b><span>Read the debrief, then drill what it names.</span></div>
+      <p class="gacts"><a class="btn" href="${newHash({ mode: 'oa', kind: c.kind, topic: '', lc: '' })}">Take another</a></p>` : endBtn('Submit and end the test', 'End the assessment now and get the debrief?');
+    const TESTS = {
+      building: 'Writing the hidden tests… you can start; a submission waits for them.',
+      ready: 'Real tests: your code runs against examples, hidden cases and maximum-size inputs (4 s limit).',
+      partial: 'Real tests for most questions; the proctor estimates the rest.',
+      failed: 'Hidden tests could not be built this time: the proctor estimates scores.',
+      none: c.messages.some((m) => m.role === 'agent') ? 'Hidden tests are written on your first submission.' : 'Hidden tests are written once the questions are out.',
+    };
+    const tests = c.done ? '' : `<p class="sub oatests">${esc(TESTS[c.tests] || '')}</p>`;
+    return `${clock}<h3>${n > 1 ? 'Questions' : 'Question'}</h3><ol class="oaq">${rows}</ol>${tests}${done}`;
+  }
+  if (c.mode === 'rescue') {
+    if (c.kind === 'triage') {
+      const q = (c.queue || []).map((lc) => {
+        const pp = problemOf(lc);
+        if (!pp) return '';
+        const ft = (c.failures || {})[lc];
+        return `<li><span class="t">${esc(lc)}. ${esc(pp.name)}${ft ? ` <span class="sub">${esc(FAILURE_LABEL[ft] || ft)}</span>` : ''}</span>
+          <span class="gacts"><button class="btn small" type="button" data-agent-go="rescue|${esc(lc)}">Rescue</button></span></li>`;
+      }).join('');
+      return `<h3>Repair order</h3>${q ? `<ol class="ladder">${q}</ol>` : '<p class="sub">The coach fills this in once it has diagnosed your log.</p>'}`;
+    }
+    const all = c.met.length >= (c.targets || []).length;
+    const ft = (c.failures || {})[c.lc];
+    return `${ft ? `<p class="sub">Why it failed: <b>${esc(FAILURE_LABEL[ft] || ft)}</b></p>` : ''}${checksHtml(c, 'Repair')}
+      <p class="gacts"><button class="btn ${all ? 'solid' : 'small'}" type="button" data-agent-go="grill|${esc(c.lc)}">Grill me on this</button></p>${links}`;
+  }
+  if (c.mode === 'rounds') {
+    const f = prepItemById(c.topic, true);
+    const page = (S.learnIds || []).includes(c.topic) ? `<a href="#/learn/${esc(c.topic)}">Learn page</a>` : '';
+    const ilinks = `<p class="sub">${[f ? esc(f.track.shortTitle) : '', page].filter(Boolean).join(' · ')}</p>`;
+    if (c.kind === 'mock') {
+      const done = c.done ? `<div class="gresult ${({ strong: 'G', pass: 'G', borderline: 'Y', fail: 'R' })[c.result] || ''}"><b>${esc(VERDICT_LABEL[c.result] || c.result || '')}</b><span>Read the scorecard in the chat.</span></div>
+        <p class="gacts"><button class="btn" type="button" data-agent-go="rounds||${esc(c.topic)}|learn">${/^gen-/.test(c.topic) ? 'Talk it through' : 'Learn it'}</button>
+        <button class="btn" type="button" data-agent-go="rounds||${esc(c.topic)}|mock">Mock again</button></p>` : endBtn('End and get the scorecard', 'End the round now and get the scorecard?');
+      return `${clock}${checksHtml(c, 'Rubric')}${done}${ilinks}`;
+    }
+    const all = c.met.length >= (c.targets || []).length;
+    const list = Array.isArray(c.stories) && c.stories.length ? c.stories : (c.story ? [c.story] : []);
+    const story = list.map((st, i) => `<div class="gstory"><h3>Story: ${esc(st.title)}</h3>${i === list.length - 1
+      ? `<div class="body">${md(st.text, true)}</div>` : `<details><summary>Show it</summary><div class="body">${md(st.text, true)}</div></details>`}</div>`).join('');
+    return `${checksHtml(c, 'Rubric')}${story}
+      <p class="gacts"><button class="btn ${all ? 'solid' : 'small'}" type="button" data-agent-go="rounds||${esc(c.topic)}|mock">Run a mock</button></p>${ilinks}`;
+  }
+  return '';
 }
 
 const agentLayout = (() => {
@@ -1742,27 +2144,39 @@ function applyAgentLayout() {
   const bSb = $('[data-agent-toggle="sb"]');
   if (bSb) bSb.textContent = agentLayout.hideSb ? 'Show chats' : 'Hide chats';
   const bPn = $('[data-agent-toggle="panel"]');
-  if (bPn) bPn.textContent = agentLayout.hidePanel ? 'Show checklist' : 'Hide checklist';
+  if (bPn) bPn.textContent = agentLayout.hidePanel ? 'Show panel' : 'Hide panel';
   const bTl = $('[data-agent-toggle="tall"]');
   if (bTl) bTl.textContent = agentLayout.tall ? 'Compact editor' : 'Expand editor';
 }
 
+const oaTarget = new Map();   // chat id -> which question the next message is for ('q1'.., or '' for a spec question)
+function oaSelectHtml(c) {
+  if (c.mode !== 'oa' || c.done || c.abandoned) return '';
+  const n = c.kind === 'rep' ? 1 : 4;
+  if (!oaTarget.has(c.id)) oaTarget.set(c.id, '');
+  const cur = oaTarget.get(c.id);
+  let b = '';
+  for (let i = 1; i <= n; i++) b += `<button type="button" class="fchip" data-oa-q="q${i}" aria-pressed="${cur === 'q' + i}">Submit Q${i}</button>`;
+  b += `<button type="button" class="fchip" data-oa-q="" aria-pressed="${cur === ''}">A question about the spec</button>`;
+  return `<div class="fchips oasel" role="group" aria-label="This message is">${b}</div>`;
+}
 function agentChatHtml(c) {
   const talk = canTalk(c);
   const sub = `${modeOf(c.mode).label} · started ${chatWhen(c.startedAt)}${c.lc ? ` · LC ${c.lc}` : ''}`;
-  const hasPanel = !!problemOf(c.lc);
+  const hasPanel = !!agentPanelHtml(c);
   return `<div class="achat" id="agentChat">
     <div class="ahead">
       <div><h2 class="atitle">${esc(c.title)}</h2><p class="sub">${esc(sub)}</p></div>
       <div class="acts">
         <button class="btn small" type="button" data-agent-toggle="sb">${agentLayout.hideSb ? 'Show chats' : 'Hide chats'}</button>
-        ${hasPanel ? `<button class="btn small" type="button" data-agent-toggle="panel">${agentLayout.hidePanel ? 'Show checklist' : 'Hide checklist'}</button>` : ''}
+        ${hasPanel ? `<button class="btn small" type="button" data-agent-toggle="panel">${agentLayout.hidePanel ? 'Show panel' : 'Hide panel'}</button>` : ''}
         <button class="btn small ghost" type="button" data-agent-delete>Delete</button>
       </div>
     </div>
     ${agentStatus.signedIn ? '' : agentSignIn()}
     <div class="gchat" id="agentMessages">${agentMessagesHtml(c)}</div>
     <form class="gcompose ${agentLayout.tall ? 'tall' : ''}" id="agentForm">
+      ${oaSelectHtml(c)}
       <textarea id="agentInput" class="acompose" rows="5" placeholder="${c.done || c.abandoned ? 'This session is finished.' : 'Write your explanation or paste your code here… (Ctrl+Enter to send, Tab indents)'}" ${talk ? '' : 'disabled'}></textarea>
       <div class="gacts">
         <span class="sub">Ctrl+Enter to send · Tab indents</span>
@@ -1791,27 +2205,61 @@ async function viewAgent(sub) {
       agentNow = j ? j.chat : null;
     }
     if (!agentNow) { location.hash = '#/agent'; return null; }
+    setTimeout(pollOaTests, 0);
     const panel = agentPanelHtml(agentNow);
     const cls = ['agent', panel ? 'haspanel' : '', agentLayout.hideSb ? 'hide-sb' : '', agentLayout.hidePanel ? 'hide-panel' : ''].filter(Boolean).join(' ');
     return `<div class="${cls}">${agentSidebar(agentNow.id)}${agentChatHtml(agentNow)}${panel ? `<aside class="apanel"><div class="gside" id="agentPanel">${panel}</div></aside>` : ''}</div>`;
   }
   agentNow = null;
-  const mode = (sub[0] === 'new' && sub[1] === 'grill') ? 'grill' : 'understand';
-  const m = (sub[2] || '').match(/^lc-(\d+)$/);
+  newSel.mode = (sub[0] === 'new' && agentStatus.modes.some((x) => x.id === sub[1])) ? sub[1] : 'understand';
+  newSel.lc = ''; newSel.topic = ''; newSel.kind = '';
+  for (const part of sub.slice(2)) {
+    let m;
+    if ((m = part.match(/^lc-(\d+)$/))) newSel.lc = m[1];
+    else if ((m = part.match(/^t-([a-z0-9-]+)$/))) newSel.topic = m[1];
+    else if ((m = part.match(/^k-([a-z]+)$/))) newSel.kind = m[1];
+  }
   const cls = ['agent', agentLayout.hideSb ? 'hide-sb' : ''].filter(Boolean).join(' ');
-  return `<div class="${cls}">${agentSidebar('')}${agentNewHtml(mode, m ? m[1] : '')}</div>`;
+  return `<div class="${cls}">${agentSidebar('')}${agentNewHtml()}</div>`;
 }
 
 function scrollChatToEnd() {
   const el = $('#agentMessages');
   if (el) el.scrollTop = el.scrollHeight;
 }
+let oaPoll = null;
+// check back on the open chat while something is happening on the server that this page did not start: an OA's hidden
+// tests being written (the panel updates), or a reply being written from another tab or device (the chat updates)
+function pollOaTests() {
+  clearTimeout(oaPoll);
+  if (!agentNow) return;
+  const building = agentNow.mode === 'oa' && agentNow.tests === 'building';
+  const elsewhere = agentNow.busy && !isBusy(agentNow.id);
+  if (!building && !elsewhere) return;
+  const id = agentNow.id;
+  oaPoll = setTimeout(async () => {
+    if (!agentNow || agentNow.id !== id || isBusy(id)) return pollOaTests();
+    const g = await getJson('/api/agent/chat?id=' + encodeURIComponent(id)).catch(() => null);
+    if (!g || !g.chat || !agentNow || agentNow.id !== id || isBusy(id)) return pollOaTests();
+    if (elsewhere && !g.chat.busy) { agentNow = g.chat; refreshAgent(); return; }   // that reply has arrived
+    agentNow.tests = g.chat.tests;
+    agentNow.busy = g.chat.busy;
+    const pan = $('#agentPanel'); if (pan) pan.innerHTML = agentPanelHtml(agentNow);
+    updateAgentClock();
+    pollOaTests();
+  }, elsewhere ? 3000 : 8000);
+}
 function refreshAgent() {
   if (!agentNow) return;
+  pollOaTests();
   const msgs = $('#agentMessages'); if (msgs) msgs.innerHTML = agentMessagesHtml(agentNow);
   const pan = $('#agentPanel'); if (pan) pan.innerHTML = agentPanelHtml(agentNow);
   const talk = canTalk(agentNow);
   const inp = $('#agentInput'); if (inp) inp.disabled = !talk;
+  if (agentNow.done || agentNow.abandoned) {    // the session just ended: no question chips, and say so in the box
+    const sel = $('#agentForm .oasel'); if (sel) sel.remove();
+    if (inp) inp.placeholder = 'This session is finished.';
+  }
   const subBtn = $('#agentForm button[type="submit"]'); if (subBtn) subBtn.disabled = !talk;
   refreshAgentList();
   updateAgentClock();
@@ -1819,15 +2267,20 @@ function refreshAgent() {
 }
 function updateAgentClock() {
   const el = $('#agentClock');
-  if (!el || !agentNow || agentNow.mode !== 'grill') return;
+  if (!el || !agentNow || !agentNow.caps) return;
   const sec = chatElapsedSec(agentNow);
   el.textContent = `${String(Math.floor(sec / 60)).padStart(2, '0')}:${String(sec % 60).padStart(2, '0')}`;
-  const caps = CAPS[agentNow.diff] || CAPS.M;
+  const caps = agentNow.caps;
   const min = sec / 60;
   el.classList.toggle('past', min >= caps[1]);
-  let note = `Approach by ${caps[0]} min, done by ${caps[1]} min.`;
-  if (min >= caps[0] && !agentNow.met.includes('complexity')) note = `Past the ${caps[0]}-min approach cap.`;
-  if (min >= caps[1]) note = `Past the ${caps[1]}-min cap. Target missed.`;
+  let note;
+  if (agentNow.mode === 'grill') {
+    note = `Approach by ${caps[0]} min, done by ${caps[1]} min.`;
+    if (min >= caps[0] && !agentNow.met.includes('complexity')) note = `Past the ${caps[0]}-min approach cap.`;
+    if (min >= caps[1]) note = `Past the ${caps[1]}-min cap. Target missed.`;
+  } else {
+    note = min >= caps[1] ? 'Time is up. Send what you have, or end it.' : `${Math.ceil(caps[1] - min)} of ${caps[1]} min left.`;
+  }
   if (agentNow.done || agentNow.endedAt) note = agentNow.abandoned ? 'Stopped.' : 'Clock stopped.';
   if ($('#agentCap')) $('#agentCap').textContent = note;
 }
@@ -1847,32 +2300,60 @@ async function agentSend(event, text) {
   if (event === 'message') c.messages.push({ role: 'you', text });
   if (event === 'hint') c.messages.push({ role: 'you', text: '(asks for a hint)' });
   if (event === 'give_up') c.messages.push({ role: 'you', text: '(gives up)' });
+  if (event === 'finish') c.messages.push({ role: 'you', text: '(ends the session)' });
   agentError = '';
   agentInflight.set(c.id, c);
   refreshAgent();
   let j = null, status = 0;
   try {
-    const r = await postJson('/api/agent/turn', { id: c.id, event, text });
-    status = r.status; j = await r.json();
+    // the reply streams in as newline-delimited JSON: {text} while it is written, then {status, body} once saved
+    const r = await postJson('/api/agent/turn', { id: c.id, event, text, stream: true });
+    if (!r.body || !(r.headers.get('content-type') || '').includes('ndjson')) {
+      status = r.status; j = await r.json();
+    } else {
+      const reader = r.body.getReader();
+      const dec = new TextDecoder();
+      let buf = '';
+      for (;;) {
+        const { value, done } = await reader.read();
+        if (value) buf += dec.decode(value, { stream: true });
+        let nl;
+        while ((nl = buf.indexOf('\n')) !== -1) {
+          const lineText = buf.slice(0, nl); buf = buf.slice(nl + 1);
+          if (!lineText.trim()) continue;
+          const o = JSON.parse(lineText);
+          if (typeof o.d === 'string') showLive(c.id, (agentLive.get(c.id) || '') + o.d);
+          else if (o.status) { status = o.status; j = o.body; }
+        }
+        if (done) break;
+      }
+      if (!j) j = { error: 'The connection closed before the reply was saved.' };
+    }
   } catch { j = { error: 'Could not reach server.' }; }
+  if (!j.chat && status !== 401) {   // the stream broke: the server may still have saved the reply, so show what it has
+    const g = await getJson('/api/agent/chat?id=' + encodeURIComponent(c.id)).catch(() => null);
+    if (g && g.chat) j.chat = g.chat;
+  }
+  agentLive.delete(c.id);
   agentInflight.delete(c.id);
   const here = agentNow && agentNow.id === c.id;
   if (status === 200) {
     const i = agentChats.findIndex((x) => x.id === c.id);
-    if (i !== -1) agentChats[i] = { ...agentChats[i], title: j.chat.title, updatedAt: j.chat.updatedAt, done: j.chat.done, result: j.chat.result, met: j.chat.met.length, hints: j.chat.hints };
+    if (i !== -1) agentChats[i] = { ...agentChats[i], title: j.chat.title, updatedAt: j.chat.updatedAt, done: j.chat.done, result: j.chat.result, met: j.chat.met.length, total: (j.chat.targets || []).length, hints: j.chat.hints };
   }
   if (!here) { refreshAgentList(); return; }
   agentNow = j.chat || before;
   if (status === 401 && j.needLogin) { agentStatus.signedIn = false; agentError = ''; route(); return; }
+  if (status === 409) { agentError = ''; refreshAgent(); return; }   // a reply was already on its way: wait for that one
   if (status === 410) { location.hash = '#/agent'; return; }
   agentError = status === 200 ? '' : (j.error || 'Something went wrong.');
   refreshAgent();
   if (canTalk(agentNow) && $('#agentInput')) $('#agentInput').focus();
 }
 
-async function agentStart(mode, lc, text) {
+async function agentStart(mode, lc, text, topic, kind) {
   const p = problemOf(lc);
-  const r = await postJson('/api/agent/start', { mode, lc: lc || '', pattern: p ? p.pattern : '', text: text || '' }).catch(() => null);
+  const r = await postJson('/api/agent/start', { mode, lc: lc || '', pattern: p ? p.pattern : '', text: text || '', topic: topic || '', kind: kind || '' }).catch(() => null);
   const j = r ? await r.json() : { error: 'Could not reach server.' };
   if (!r || !r.ok) { toast(j.error || 'Could not start chat.'); return false; }
   try { localStorage.removeItem(ADRAFT + 'new'); } catch {}
@@ -1887,15 +2368,15 @@ async function agentStart(mode, lc, text) {
 function agentId() { const m = location.hash.match(/^#\/agent\/c\/([^/]+)/); return m ? decodeURIComponent(m[1]) : null; }
 function afterAgentRender() {
   if ($('#agentNewForm')) {
-    updateNewForm();
-    if (agentStatus.signedIn && !$('#agentAskWrap').hidden) $('#agentAsk').focus({ preventScroll: true });
+    updateNewForm(false);
+    if (agentStatus.signedIn && $('#agentAsk')) $('#agentAsk').focus({ preventScroll: true });
     return;
   }
   const id = agentId();
   if (!id || !$('#agentChat') || !agentNow) return;
   try { const d = localStorage.getItem(ADRAFT + id) || ''; if (d && $('#agentInput')) $('#agentInput').value = d; } catch {}
   updateAgentClock();
-  if (agentNow.mode === 'grill' && !agentNow.done && !agentNow.endedAt) startAgentTick();
+  if (agentNow.caps && !agentNow.done && !agentNow.endedAt) startAgentTick();
   scrollChatToEnd();
 }
 
@@ -2056,7 +2537,7 @@ document.addEventListener('click', async (e) => {
     return;
   }
   if (t.closest('[data-agent-login]')) {
-    const r = await fetch('/api/agent/login', { method: 'POST' }).then((x) => x.json()).catch(() => ({ opened: false }));
+    const r = await postJson('/api/agent/login', {}).then((x) => x.json()).catch(() => ({ opened: false }));
     $('#agentLoginMsg').innerHTML = r.opened ? 'Terminal opened. Finish signing in, then click <b>Check again</b>.' : 'Run <code>npm run login</code> in your terminal, then click <b>Check again</b>.';
     return;
   }
@@ -2072,20 +2553,30 @@ document.addEventListener('click', async (e) => {
     refreshAgentList(); return;
   }
   const go = t.closest('[data-agent-go]');
-  if (go) {
-    const [mode, lc] = go.dataset.agentGo.split('|');
+  if (go) {   // "mode|lc|topic|kind": start that chat now (or open the form when you are not signed in)
+    const [mode, lc = '', topic = '', kind = ''] = go.dataset.agentGo.split('|');
     if (mode === 'grill') {
       const open = agentChats.find((c) => c.mode === 'grill' && c.lc === lc && !c.done && !c.abandoned);
       if (open) { location.hash = '#/agent/c/' + open.id; return; }
     }
-    if (!agentStatus || !agentStatus.signedIn) { location.hash = `#/agent/new/${mode}/lc-${lc}`; return; }
+    if (!agentStatus) await fetchAgentStatus(false);
+    if (!agentStatus.signedIn) { location.hash = newHash({ mode, lc, topic, kind }); return; }
     go.disabled = true;
-    if (!(await agentStart(mode, lc, ''))) go.disabled = false;
+    if (!(await agentStart(mode, lc, '', topic, kind))) go.disabled = false;
+    return;
+  }
+  const oq = t.closest('[data-oa-q]');
+  if (oq && agentNow) {
+    oaTarget.set(agentNow.id, oq.dataset.oaQ);
+    document.querySelectorAll('[data-oa-q]').forEach((b) => b.setAttribute('aria-pressed', String(b === oq)));
+    if ($('#agentInput')) $('#agentInput').focus();
     return;
   }
   const c = agentNow;
   if (!c || agentId() !== c.id) return;
   if (t.closest('[data-agent-hint]')) agentSend('hint', '');
+  const fin = t.closest('[data-agent-finish]');
+  if (fin && confirm(fin.dataset.agentFinish)) agentSend('finish', '');
   if (t.closest('[data-agent-giveup]') && confirm('Give up? This counts as red.')) agentSend('give_up', '');
   if (t.closest('[data-agent-retry]')) agentSend('continue', '');
   if (t.closest('[data-agent-delete]')) {
@@ -2093,6 +2584,7 @@ document.addEventListener('click', async (e) => {
     const r = await postJson('/api/agent/delete', { id: c.id }).catch(() => null);
     if (!r || !r.ok) { toast('Could not delete.'); return; }
     agentInflight.delete(c.id);
+    try { localStorage.removeItem(ADRAFT + c.id); } catch {}
     toast('Chat deleted.'); location.hash = '#/agent';
   }
   if (t.closest('[data-agent-log]')) {
@@ -2109,7 +2601,8 @@ document.addEventListener('change', async (e) => {
   if (t.id === 'prep-status-filter') { prepUi.status = t.value; route(); return; }
   if (t.id === 'prep-company-filter') { prepUi.company = t.value; route(); return; }
   if (t.id === 'nb-p') { nbFilter.pattern = t.value; route(); return; }
-  if (t.name === 'amode' || t.id === 'agentProblem') { updateNewForm(); return; }
+  if (t.name === 'amode' || t.name === 'akind') { updateNewForm(true); return; }
+  if (t.id === 'agentProblem' || t.id === 'agentTopic') { updateNewForm(false); return; }
 
   if (t.dataset.prepStatus) {
     const id = t.dataset.prepStatus;
@@ -2158,13 +2651,16 @@ document.addEventListener('submit', async (e) => {
   }
   if (e.target.id === 'agentNewForm') {
     e.preventDefault();
-    const mode = (document.querySelector('input[name="amode"]:checked') || {}).value || 'understand';
-    const lc = $('#agentProblem').value;
-    const text = mode === 'grill' ? '' : $('#agentAsk').value.trim();
+    readNewForm();
+    const { mode, kind } = newSel;
+    const picks = modeOf(mode).picks;
+    const lc = picks === 'problem' || picks === 'weak' ? newSel.lc : '';
+    const topic = picks === 'item' || (picks === 'pattern' && kind === 'learn') ? newSel.topic : '';
+    const text = $('#agentAsk') ? $('#agentAsk').value.trim() : '';
     if (mode === 'grill' && !lc) { toast('Pick a problem for the Grill.'); return; }
-    if (!lc && !text) { toast('Ask something, or pick a problem.'); return; }
+    if (mode === 'understand' && !lc && !text) { toast('Ask something, or pick a problem.'); return; }
     const b = $('#agentGo'); b.disabled = true;
-    if (!(await agentStart(mode, lc, text))) b.disabled = false;
+    if (!(await agentStart(mode, lc, text, topic, kind))) b.disabled = false;
     return;
   }
   if (e.target.id === 'agentForm') {
@@ -2173,7 +2669,9 @@ document.addEventListener('submit', async (e) => {
     if (!text || !id || !agentNow || isBusy(id)) return;
     box.value = '';
     try { localStorage.removeItem(ADRAFT + id); } catch {}
-    agentSend('message', text);
+    const q = agentNow.mode === 'oa' ? (oaTarget.get(id) || '') : '';
+    if (q) oaTarget.set(id, '');               // the next message is a spec question unless you pick a question again
+    agentSend('message', q ? `[Submission for ${q.toUpperCase()}]\n${text}` : text);
   }
 });
 
