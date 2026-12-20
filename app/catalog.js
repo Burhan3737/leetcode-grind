@@ -180,6 +180,12 @@ const PROBLEMS = [
   p(399, 'Evaluate Division', 'evaluate-division', 'M', 'graph-grid', 'good', 78, ['Google', 'Uber', 'Amazon', 'Meta'], 'Weighted directed graph ratio traversal; Google classic'),
   p(417, 'Pacific Atlantic Water Flow', 'pacific-atlantic-water-flow', 'M', 'graph-grid', 'good', 75, ['Google', 'Amazon', 'Meta'], 'Reverse flow from both ocean borders'),
   p(130, 'Surrounded Regions', 'surrounded-regions', 'M', 'graph-grid', 'good', 68, ['Google', 'Amazon', 'Uber'], 'Flood-fill safe regions starting from border cells'),
+  // Grid traversal reps: no company tags, picked for the skill they drill
+  p(733, 'Flood Fill', 'flood-fill', 'E', 'graph-grid', 'good', 66, [], 'The base grid DFS / BFS template'),
+  p(463, 'Island Perimeter', 'island-perimeter', 'E', 'graph-grid', 'good', 64, [], 'Count edges that touch water or the border'),
+  p(1020, 'Number of Enclaves', 'number-of-enclaves', 'M', 'graph-grid', 'good', 62, [], 'Flood from the border first, count what is left'),
+  p(542, '01 Matrix', '01-matrix', 'M', 'graph-grid', 'good', 60, [], 'Multi-source BFS from every 0'),
+  p(1254, 'Number of Closed Islands', 'number-of-closed-islands', 'M', 'graph-grid', 'good', 58, [], 'Remove border-touching islands, then count'),
 
   // ==================== 14. Topological Sort ====================
   p(207, 'Course Schedule', 'course-schedule', 'M', 'topo-sort', 'must', 92, ['Google', 'Amazon', 'Meta', 'Uber', 'Microsoft', 'DoorDash'], 'Cycle detection via Kahn\'s BFS or 3-color DFS'),
@@ -211,6 +217,17 @@ const PROBLEMS = [
   p(874, 'Walking Robot Simulation', 'walking-robot-simulation', 'M', 'simulation', 'must', 82, ['Shopify', 'Databricks'], 'Shopify\'s #1 most repeated intern coding problem'),
   p(68, 'Text Justification', 'text-justification', 'H', 'simulation', 'good', 76, ['Google', 'Uber', 'Amazon', 'Airbnb'], 'Careful edge-case implementation; Faire/Google classic'),
   p(289, 'Game of Life', 'game-of-life', 'M', 'simulation', 'good', 72, ['Databricks', 'Amazon', 'Google', 'Microsoft'], 'In-place state-transition encoding'),
+  // Matrix implementation reps (careful indexing under a clock): no company tags, picked for the skill they drill
+  p(73, 'Set Matrix Zeroes', 'set-matrix-zeroes', 'M', 'simulation', 'good', 69, [], 'Mark rows and columns first, then write: never mutate while scanning'),
+  p(1861, 'Rotating the Box', 'rotating-the-box', 'M', 'simulation', 'good', 66, [], 'Gravity per row, then rotate: the falling-blocks grid shape'),
+  p(498, 'Diagonal Traverse', 'diagonal-traverse', 'M', 'simulation', 'good', 65, [], 'Walk diagonals by r + c; the direction flips every diagonal'),
+  p(59, 'Spiral Matrix II', 'spiral-matrix-ii', 'M', 'simulation', 'good', 64, [], 'Spiral fill with four shrinking bounds'),
+  p(1260, 'Shift 2D Grid', 'shift-2d-grid', 'E', 'simulation', 'good', 62, [], 'Flat index i maps to (floor(i / n), i % n)'),
+  p(2257, 'Count Unguarded Cells in the Grid', 'count-unguarded-cells-in-the-grid', 'M', 'simulation', 'good', 60, [], 'Ray-walk from each guard in 4 directions, stop at walls'),
+  p(1914, 'Cyclically Rotating a Grid', 'cyclically-rotating-a-grid', 'M', 'simulation', 'good', 58, [], 'Peel each layer into a list, rotate it, write it back'),
+  p(1275, 'Find Winner on a Tic Tac Toe Game', 'find-winner-on-a-tic-tac-toe-game', 'E', 'simulation', 'good', 56, [], 'Row, column and diagonal counters per player'),
+  p(885, 'Spiral Matrix III', 'spiral-matrix-iii', 'M', 'simulation', 'good', 54, [], 'Step lengths 1,1,2,2,3,3...; skip cells outside the grid'),
+  p(657, 'Robot Return to Origin', 'robot-return-to-origin', 'E', 'simulation', 'good', 52, [], 'Direction vectors warm-up'),
 
   // ==================== 19. Dynamic Programming (1-D) ====================
   p(53, 'Maximum Subarray', 'maximum-subarray', 'M', 'dp-1d', 'must', 93, ['Amazon', 'Google', 'Microsoft', 'Meta', 'Uber'], 'Kadane\'s algorithm: extend current or start fresh'),

@@ -2,7 +2,7 @@
   "name": "leetcode-grind",
   "version": "1.0.0",
   "private": true,
-  "description": "A 14-day coding-interview plan with a local web app: plan, timer, notebook, worked solutions and the Agent (Understand and Grill chats).",
+  "description": "A 14-day coding-interview plan with a local web app: plan, timer, notebook, worked solutions, the Agent (six coaching and mock-interview modes) and Learn pages for the non-coding rounds.",
   "type": "commonjs",
   "scripts": {
     "start": "node app/server.js",

@@ -18,6 +18,7 @@ const { analyze } = require('../tools/schedule');
 const { parseRoadmap, parseSolved } = require('./roadmap');
 const { getCatalog } = require('./catalog');
 const { getTracks } = require('./interview_tracks');
+const rounds = require('./rounds_learn');   // Learn pages for the interview-prep items (rounds/*.md)
 const notes = require('../tools/notes');
 const agent = require('./agent');   // the Agent: Understand and Grill chats (Claude Agent SDK); optional: needs npm install
 
@@ -157,6 +158,7 @@ function state() {
       counts: catalog.counts,
     },
     prepTracks,
+    learnIds: [...rounds.allPages().keys()],
     days: legacy.days,
     phases: legacy.phases,
     solved: parseSolved(ROOT),          // lc -> PATTERNS.md section that holds its worked solution
@@ -174,11 +176,40 @@ const send = (res, code, body, type = 'application/json; charset=utf-8') => {
   res.end(typeof body === 'string' || Buffer.isBuffer(body) ? body : JSON.stringify(body));
 };
 
+// a JSON object body, at most 1 MB. A bad body rejects with { status } so the caller answers 400 / 413, not 500.
 const readBody = (req) => new Promise((resolve, reject) => {
   let data = '';
-  req.on('data', (c) => { data += c; if (data.length > 1e6) req.destroy(); });
-  req.on('end', () => { try { resolve(JSON.parse(data || '{}')); } catch (e) { reject(e); } });
+  let over = false;
+  req.on('data', (c) => {
+    if (over) return;
+    data += c;
+    if (data.length > 1e6) { over = true; data = ''; reject(Object.assign(new Error('That request is too large.'), { status: 413 })); }
+  });
+  req.on('end', () => {
+    if (over) return;
+    let v;
+    try { v = JSON.parse(data || '{}'); } catch { return reject(Object.assign(new Error('The request body is not valid JSON.'), { status: 400 })); }
+    if (!v || typeof v !== 'object' || Array.isArray(v)) return reject(Object.assign(new Error('The request body must be a JSON object.'), { status: 400 }));
+    resolve(v);
+  });
+  req.on('error', reject);
 });
+
+// Writes only come from this app's own page. A web page on another site can send a "simple" cross-site POST (no
+// preflight) with a text/plain body; requiring a JSON content type and a same-origin Origin header refuses those, so
+// no other site you visit can start chats, change settings or submit OA code through this server.
+function crossSite(req) {
+  const type = String(req.headers['content-type'] || '').split(';')[0].trim().toLowerCase();
+  if (type !== 'application/json') return true;
+  if (req.headers['sec-fetch-site'] === 'cross-site') return true;
+  const origin = req.headers.origin;
+  if (origin && origin !== 'null') {
+    let host = '';
+    try { host = new URL(origin).host; } catch { return true; }
+    if (host !== req.headers.host) return true;
+  }
+  return false;
+}
 
 function validateLog(b) {
   const errors = [];
@@ -213,6 +244,7 @@ const server = http.createServer(async (req, res) => {
         return send(res, 401, UNLOCK_HTML, 'text/html; charset=utf-8');
       }
     }
+    if (req.method === 'POST' && crossSite(req)) return send(res, 403, { error: 'Requests must come from the app itself.' });
     if (req.method === 'GET' && (url.pathname === '/' || url.pathname === '/index.html')) {
       return send(res, 200, fs.readFileSync(path.join(__dirname, 'index.html')), 'text/html; charset=utf-8');
     }
@@ -281,6 +313,11 @@ const server = http.createServer(async (req, res) => {
       return send(res, 200, { id, item: cur, progress: p });
     }
 
+    if (req.method === 'GET' && url.pathname === '/api/learn') {
+      const id = String(url.searchParams.get('id') || '');
+      const md = /^[a-z]{2,4}-\d{2}$/.test(id) ? rounds.learnPage(id) : '';
+      return md ? send(res, 200, { id, md }) : send(res, 404, { error: 'No Learn page for that item yet.' });
+    }
     if (req.method === 'GET' && url.pathname === '/api/agent/status') {
       return send(res, 200, await agent.status(url.searchParams.has('fresh')));
     }
@@ -297,7 +334,19 @@ const server = http.createServer(async (req, res) => {
       const action = url.pathname.slice('/api/agent/'.length);
       const handlers = { start: agent.start, turn: agent.turn, delete: agent.remove, import: agent.importLegacy };
       if (!handlers[action]) return send(res, 404, { error: 'Not found' });
-      const r = await handlers[action](await readBody(req));
+      const body = await readBody(req);
+      if (action === 'turn' && body.stream) {
+        // newline-delimited JSON: {"d": moreText} while Claude writes (append them), then {"status", "body"} once saved
+        res.writeHead(200, { 'Content-Type': 'application/x-ndjson; charset=utf-8', 'Cache-Control': 'no-store', 'X-Accel-Buffering': 'no' });
+        const line = (o) => { if (!res.writableEnded && !res.destroyed) res.write(JSON.stringify(o) + '\n'); };
+        let sent = 0;
+        const onText = (text) => { if (text.length > sent) { line({ d: text.slice(sent) }); sent = text.length; } };
+        let r;
+        try { r = await agent.turn(body, onText); } catch (e) { r = { status: 500, body: { error: e.message } }; }
+        line({ status: r.status, body: r.body });
+        return res.end();
+      }
+      const r = await handlers[action](body);
       return send(res, r.status, r.body);
     }
     if (req.method === 'POST' && url.pathname === '/api/notes') {
@@ -312,7 +361,8 @@ const server = http.createServer(async (req, res) => {
 
     send(res, 404, { error: 'Not found' });
   } catch (e) {
-    send(res, 500, { error: e.message });
+    if (!res.headersSent) send(res, e && e.status ? e.status : 500, { error: e.message });
+    else res.end();
   }
 });
 

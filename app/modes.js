@@ -2,141 +2,37 @@
 //
 //   understand  a tutor that teaches you a problem (or any topic) and checks you can explain it back
 //   grill       a brutal, timed interviewer that never gives the answer
+//   patterns    a coach that teaches one pattern from zero, or drills recognising patterns in unseen problems
+//   oa          an online-assessment simulator (CodeSignal-style 4 questions / 70 min, or one implementation rep)
+//   rescue      repairs your red and yellow problems: why it failed, re-derive, a near-variant, then the Grill
+//   rounds      the non-coding rounds (behavioral, system design, LLD, fundamentals): learn an item, or a mock
 //
-// A mode is: what it needs to start, its instructions (system prompt), the shape of its replies (JSON schema),
-// the prompt for one turn, and how a reply changes the chat. app/agent.js does the rest (SDK, files, API).
-const fs = require('fs');
-const path = require('path');
-const { ROOT, readRows, readConfig, today, dayNumber } = require('../tools/csv');
-const { analyze } = require('../tools/schedule');
-const { parseRoadmap } = require('./roadmap');
-const { getCatalog, findCatalogProblem } = require('./catalog');
-
-// what "understanding the problem completely" means: every one of these, in your own words
-const TARGETS = [
-  { id: 'restate', label: 'Restate the problem: input, output, constraints' },
-  { id: 'brute', label: 'Brute force and its complexity' },
-  { id: 'insight', label: 'The key insight and the pattern it belongs to' },
-  { id: 'optimal', label: 'Optimal approach, step by step' },
-  { id: 'complexity', label: 'Time and space complexity of the optimal approach, with reasons' },
-  { id: 'edges', label: 'Edge cases' },
-  { id: 'dryrun', label: 'Dry run on an example' },
-  { id: 'code', label: 'Correct code' },
-];
-const TARGET_IDS = [];
-for (const t of TARGETS) TARGET_IDS.push(t.id);
-
-const CAPS = { E: [10, 20], M: [20, 40], H: [25, 50] };   // [approach cap, total cap] in minutes, same as the timer
-const DIFF = { E: 'Easy', M: 'Medium', H: 'Hard' };
-const RESULT_WORDS = { G: 'green (solved alone in time)', Y: 'yellow (slow or hinted)', R: 'red (needed the solution)' };
-
-// ---------------------------------------------------------------- what the agent knows about you and the problem
-function findProblem(lc) {
-  const cat = findCatalogProblem(lc);
-  if (cat) return { lc: String(cat.lc), name: cat.title, diff: cat.diff || 'M', slug: cat.slug, pattern: cat.pattern || '' };
-  const { days } = parseRoadmap(ROOT);
-  for (const d of days) {
-    for (const it of d.items) {
-      if (it.kind === 'problem' && String(it.lc) === String(lc)) {
-        return { lc: String(lc), name: it.title, diff: it.diff || 'M', slug: it.slug, pattern: d.pattern || '' };
-      }
-    }
-  }
-  return null;
-}
-
-// the worked solution from PATTERNS.md
-function answerKey(lc) {
-  let text = '';
-  try { text = fs.readFileSync(path.join(ROOT, 'PATTERNS.md'), 'utf8'); } catch { return ''; }
-  const start = text.indexOf(`<details id="lc-${lc}">`);
-  if (start === -1) return '';
-  const end = text.indexOf('</details>', start);
-  let block = text.slice(start, end === -1 ? undefined : end);
-  if (block.length > 12000) block = block.slice(0, 12000) + '\n[...]';
-  return block;
-}
-
-// your log on one problem
-function history(lc) {
-  const lines = [];
-  for (const r of readRows()) {
-    if (r.lc !== String(lc)) continue;
-    const insight = String(r.insight || '').split('\n')[0].slice(0, 160);
-    lines.push(`- ${r.date}: ${RESULT_WORDS[r.result] || r.result}, ${r.minutes} min${insight ? `, wrote: "${insight}"` : ''}`);
-  }
-  return lines.join('\n');
-}
-
-function language() {
-  try { return readConfig().language === 'py' ? 'Python' : 'JavaScript'; } catch { return 'JavaScript'; }
-}
-
-// where you are overall: results, weak patterns, reviews due
-function progress() {
-  const rows = readRows();
-  const now = today();
-  const a = analyze(rows, now);
-  const lines = [];
-  lines.push(`Self-paced Big Tech technical interview prep.`);
-  lines.push(`Problems tried: ${a.totals.unique} (green ${a.totals.G}, yellow ${a.totals.Y}, red ${a.totals.R}).`);
-  const weak = [];
-  for (const p of a.patterns) if (p.pct < 100) weak.push(`${p.pattern} (${p.G} of ${p.total} green)`);
-  if (weak.length) lines.push(`Weakest patterns first: ${weak.slice(0, 8).join(', ')}.`);
-  const notGreen = [];
-  for (const p of a.problems) if (p.last !== 'G') notGreen.push(`${p.lc}. ${p.name} [${p.pattern}, last ${p.last}]`);
-  if (notGreen.length) lines.push(`Not green yet: ${notGreen.slice(0, 20).join('; ')}.`);
-  const due = [];
-  for (const p of a.due) due.push(`${p.lc}. ${p.name}`);
-  if (due.length) lines.push(`Due for review today: ${due.slice(0, 12).join('; ')}.`);
-  return lines.join('\n');
-}
-
-// every problem in the catalog, grouped by pattern, so a free chat can point you at the right ones
-function planList() {
-  const { categories } = getCatalog();
-  const lines = [];
-  for (const cat of categories) {
-    const probs = cat.items.map((it) => `${it.lc}. ${it.title}${it.tier === 'must' ? ' [Must]' : ''}`);
-    if (probs.length) lines.push(`${cat.title} (${cat.id}): ${probs.join('; ')}`);
-  }
-  return lines.join('\n');
-}
-
-function targetList() {
-  const out = [];
-  for (const t of TARGETS) out.push(`- ${t.id}: ${t.label}`);
-  return out.join('\n');
-}
-
-function fmtElapsed(sec) {
-  return `${Math.floor(sec / 60)} min ${sec % 60} s`;
-}
-
-function transcript(chat, youLabel, agentLabel) {
-  const lines = [];
-  for (const m of chat.messages.slice(-60)) {
-    lines.push(`${m.role === 'you' ? youLabel : agentLabel}: ${String(m.text).slice(0, 20000)}`);
-  }
-  return lines.length ? lines.join('\n\n') : '(empty)';
-}
-
-// keep every checkpoint that was ever met, add the new ones, in checklist order
-function mergeMet(chat, out) {
-  const met = [];
-  for (const id of TARGET_IDS) {
-    if (chat.met.includes(id) || (Array.isArray(out.met) && out.met.includes(id))) met.push(id);
-  }
-  return met;
-}
+// A mode is: what it needs to start (prepare), its checklist (targets), its instructions (system prompt), the facts each
+// reply carries (meta), the prompt for one turn, and how a reply changes the chat. app/agent.js does the rest.
+const {
+  TARGETS, TARGET_IDS, CAPS, DIFF,
+  findProblem, answerKey, history, language, progress, planList, targetList, fmtElapsed, transcript, mergeMet,
+} = require('./mode_kit');
 
 // ================================================================ understand: the tutor
 const UNDERSTAND = {
   id: 'understand',
   label: 'Understand',
   speaker: 'Tutor',
-  needsProblem: false,
-  timed: false,
+  picks: 'problem',          // optional: a free chat when none is picked
+  kinds: [],
+  events: [],
+
+  prepare(body) {
+    if (!body.lc) {
+      if (!String(body.text || '').trim()) return { error: 'Ask something first.' };
+      return { kind: '', slug: 'chat' };
+    }
+    const p = findProblem(body.lc);
+    if (!p) return { error: `Problem ${body.lc} is not in the problem catalog.` };
+    return { kind: '', p };
+  },
+  targets(chat) { return chat.lc ? TARGETS : []; },
 
   system(chat) {
     const common = `You are the TUTOR in the candidate's coding-interview prep app. Their goal: pass LeetCode-style coding
@@ -195,18 +91,11 @@ WORKED SOLUTION (from their notes: use it to teach and to check them)
 ${key || '(none in PATTERNS.md: rely on your own knowledge of this LeetCode problem)'}`;
   },
 
-  schema() {
-    return {
-      type: 'object',
-      properties: {
-        reply: { type: 'string', description: 'What you say to the candidate.' },
-        title: { type: 'string', description: 'A short name for this chat, at most 6 words.' },
-        met: { type: 'array', items: { type: 'string', enum: TARGET_IDS }, description: 'Every checkpoint they have demonstrated so far, including earlier ones.' },
-        key_insight: { type: 'string', description: 'One line, the insight in their own words, or empty.' },
-      },
-      required: ['reply', 'title', 'met', 'key_insight'],
-      additionalProperties: false,
-    };
+  // the facts that ride along with each reply (app/agent.js asks for them on a <meta> line after the reply)
+  meta: {
+    title: 'string: a short name for this chat, at most 6 words',
+    met: `array: every checkpoint id they have demonstrated so far, including earlier ones (ids: ${TARGET_IDS.join(', ')})`,
+    key_insight: 'string: one line, the insight in their own words, or ""',
   },
 
   turn(chat, event) {
@@ -225,7 +114,7 @@ ${what}`;
 
   apply(chat, out) {
     chat.messages.push({ role: 'agent', text: String(out.reply || '') });
-    if (chat.lc) chat.met = mergeMet(chat, out);
+    if (chat.lc) chat.met = mergeMet(chat, out, TARGETS);
     const title = String(out.title || '').trim();
     if (title && !chat.titleSet) {   // a free chat gets its name from the first reply; a problem chat keeps the problem's
       chat.title = title.slice(0, 80);
@@ -240,8 +129,19 @@ const GRILL = {
   id: 'grill',
   label: 'Grill',
   speaker: 'The Grill',
-  needsProblem: true,
-  timed: true,
+  picks: 'problem',          // required
+  kinds: [],
+  events: ['hint', 'give_up'],
+  effort: 'high',   // judges your reasoning and code against the answer key: worth the extra seconds
+
+  prepare(body) {
+    if (!body.lc) return { error: 'Grill needs a problem. Pick one.' };
+    const p = findProblem(body.lc);
+    if (!p) return { error: `Problem ${body.lc} is not in the problem catalog.` };
+    return { kind: '', p };
+  },
+  targets() { return TARGETS; },
+  caps(chat) { return CAPS[chat.diff] || CAPS.M; },
 
   system(chat) {
     const caps = CAPS[chat.diff] || CAPS.M;
@@ -292,19 +192,11 @@ ANSWER KEY (private: never quote it, never reveal it, use it only to judge)
 ${key || '(no worked solution in PATTERNS.md for this problem: rely on your own knowledge of the LeetCode problem)'}`;
   },
 
-  schema() {
-    return {
-      type: 'object',
-      properties: {
-        reply: { type: 'string', description: 'What you say to the candidate.' },
-        met: { type: 'array', items: { type: 'string', enum: TARGET_IDS }, description: 'Every checkpoint met so far, including earlier ones.' },
-        hint_given: { type: 'boolean', description: 'True only if this reply gives a hint.' },
-        done: { type: 'boolean', description: 'True when every checkpoint is met, or the candidate gave up.' },
-        key_insight: { type: 'string', description: 'One line, the insight in the candidate\'s own words, or empty.' },
-      },
-      required: ['reply', 'met', 'hint_given', 'done', 'key_insight'],
-      additionalProperties: false,
-    };
+  meta: {
+    met: `array: every checkpoint id met so far, including earlier ones (ids: ${TARGET_IDS.join(', ')})`,
+    hint_given: 'boolean: true only if this reply gives a hint',
+    done: 'boolean: true when every checkpoint is met, or the candidate gave up',
+    key_insight: 'string: one line, the insight in the candidate\'s own words, or ""',
   },
 
   turn(chat, event, elapsedSec) {
@@ -319,7 +211,7 @@ Hints used so far: ${chat.hints}.
 Checkpoints already met: ${chat.met.length ? chat.met.join(', ') : 'none'}.
 
 TRANSCRIPT
-${transcript(chat, 'CANDIDATE', 'GRILL')}
+${transcript(chat, 'CANDIDATE', 'GRILL', true)}
 
 EVENT
 ${what}`;
@@ -327,14 +219,18 @@ ${what}`;
 
   apply(chat, out, event) {
     chat.messages.push({ role: 'agent', text: String(out.reply || '') });
-    chat.met = mergeMet(chat, out);
-    if (out.hint_given) chat.hints += 1;
+    chat.met = mergeMet(chat, out, TARGETS);
+    if (event === 'hint' || out.hint_given) chat.hints += 1;   // a hint you asked for counts even if the flag is missing
     if (out.key_insight) chat.insight = String(out.key_insight);
     if (event === 'give_up') chat.gaveUp = true;
-    if (out.done || event === 'give_up' || chat.met.length === TARGET_IDS.length) chat.done = true;
+    // the session ends when you give up or every checkpoint is met, not on the model's word alone
+    if (event === 'give_up' || chat.met.length === TARGET_IDS.length) chat.done = true;
   },
 };
 
-const MODES = { understand: UNDERSTAND, grill: GRILL };
+const { PATTERNS_MODE, OA, RESCUE } = require('./modes_practice');
+const { ROUNDS } = require('./modes_rounds');
+
+const MODES = { understand: UNDERSTAND, grill: GRILL, patterns: PATTERNS_MODE, oa: OA, rescue: RESCUE, rounds: ROUNDS };
 
 module.exports = { MODES, TARGETS, TARGET_IDS, CAPS, DIFF, findProblem };
