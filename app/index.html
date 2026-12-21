@@ -108,6 +108,17 @@ h2.sec:first-child { margin-top: 0; }
 .vswitch button:hover:not([aria-pressed="true"]) { background: var(--panel); color: var(--ink); }
 
 .tier-chips { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+
+/* Problems page sub-tabs: Problems | Review queue (inside the page, not the top bar) */
+.ptabs { display: flex; gap: 2px; border-bottom: 2px solid var(--rule); margin: 4px 0 14px; }
+.ptabs a {
+  display: inline-flex; align-items: center; gap: 8px; padding: 8px 14px; margin-bottom: -2px;
+  font-weight: 700; font-size: 14px; color: var(--ink-2); text-decoration: none; border-bottom: 3px solid transparent;
+}
+.ptabs a:hover { color: var(--ink); }
+.ptabs a[aria-current="page"] { color: var(--ink); border-bottom-color: var(--ink); }
+.ptabs .count { font-size: 12px; font-weight: 700; padding: 1px 8px; border-radius: 10px; background: var(--panel); color: var(--ink-2); }
+.ptabs .count.due { background: var(--r); color: var(--white); }
 .chip {
   font: inherit; font-size: 12.5px; font-weight: 600; padding: 0 11px; height: 30px;
   display: inline-flex; align-items: center;
@@ -878,7 +889,7 @@ function masterySummaryHtml() {
     </div>
     <div class="stat-card ${S.due.length ? 'warn' : ''}">
       <div class="lbl">Review Queue Due</div>
-      <div class="val">${S.due.length} <small>spaced rep</small></div>
+      <div class="val">${S.due.length} <small>${S.due.length ? '<a href="#/problems/review">open the queue</a>' : 'spaced rep'}</small></div>
       <div class="pbar"><i style="width:${S.due.length ? 100 : 0}%;background:${S.due.length ? 'var(--r)' : 'var(--g)'}"></i></div>
     </div>
     <div class="stat-card">
@@ -1000,16 +1011,29 @@ function shuffleBlind() {
   probState.shuffledIds = [...must, ...good];
 }
 
-function viewProblems() {
+// tab: 'problems' (the default) or 'review' (#/problems/review): the review queue has its own sub-tab, so it never
+// pushes the problem list down
+function viewProblems(tab) {
   const counts = S.catalog.counts;
-  const reviewSection = S.due.length
-    ? `<h2 class="sec">Review queue (${S.due.length} due)</h2>
-       <p class="sub">Spaced repetition from your logged attempts. Re-solve from a blank file before picking new problems.</p>
-       <ul class="rows">${S.due.map((x) => {
-         const catItem = S.catByLc.get(String(x.lc));
-         return problemRow({ ...(catItem || {}), ...x, title: x.name }, { review: true, blind: false });
-       }).join('')}</ul>`
-    : '';
+  const tabs = `<nav class="ptabs" aria-label="Problems page">
+    <a href="#/problems" ${tab === 'review' ? '' : 'aria-current="page"'}>Problems <span class="count">${counts.total}</span></a>
+    <a href="#/problems/review" ${tab === 'review' ? 'aria-current="page"' : ''}>Review queue <span class="count ${S.due.length ? 'due' : ''}">${S.due.length ? `${S.due.length} due` : '0'}</span></a>
+  </nav>`;
+  if (tab === 'review') {
+    const review = S.due.length
+      ? `<p class="sub">Spaced repetition from your logged attempts. Re-solve each from a blank file, then log it again.</p>
+         <ul class="rows">${S.due.map((x) => {
+           const catItem = S.catByLc.get(String(x.lc));
+           return problemRow({ ...(catItem || {}), ...x, title: x.name }, { review: true, blind: false });
+         }).join('')}</ul>`
+      : `<p class="empty">Nothing is due for review. Problems come back here on a spaced schedule after you log them.</p>
+         <p><a class="btn" href="#/problems">Back to the problems</a></p>`;
+    return `${masterySummaryHtml()}
+      <div class="cols">
+        <div>${tabs}${review}</div>
+        <aside class="side">${sidePanel()}</aside>
+      </div>`;
+  }
 
   const toolbar = `<div class="toolbar">
     <div class="toolbar-row">
@@ -1094,7 +1118,7 @@ function viewProblems() {
 
   return `${masterySummaryHtml()}
     <div class="cols">
-      <div>${reviewSection}${toolbar}${listHtml}</div>
+      <div>${tabs}${toolbar}${listHtml}</div>
       <aside class="side">${sidePanel()}</aside>
     </div>`;
 }
@@ -1545,7 +1569,7 @@ async function route() {
       }
     } else window.scrollTo(0, 0);
   } else {
-    v.innerHTML = viewProblems();
+    v.innerHTML = viewProblems(parts[1] === 'review' ? 'review' : 'problems');
     const m = (parts[1] || '').match(/^lc-(\d+)$/);
     const row = m ? document.getElementById(`prob-lc-${m[1]}`) : null;
     if (row) focusTarget(row);
