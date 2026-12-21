@@ -428,6 +428,7 @@ input.w100, select.w100 { width: 100%; }
 #agentAskWrap { margin-top: 10px; }
 .acompose { width: 100%; font: 14.5px/1.55 var(--mono); padding: 10px 12px; border: 2px solid var(--ink); border-radius: 6px; background: var(--white); resize: vertical; min-height: 140px; }
 .amodes6 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.amodes label.chat { grid-column: 1 / -1; }   /* the default mode gets the full first row */
 .akinds label b { font-size: 14.5px; }
 .amodes input:checked + label.oa, .amodes input:checked + label.rounds { background: var(--panel); }
 .mchip.oa { border-style: dashed; }
@@ -1597,6 +1598,7 @@ $('#btt').addEventListener('click', () => window.scrollTo({ top: 0, behavior: 's
 // ===================================================================== the Agent (preserved & wired to catalog)
 const ADRAFT = 'grind.agent.draft.';
 const MODE_INFO = {
+  chat: 'Ask anything, no rules. It knows your attempts, notes, past chats and everything in this project, and looks things up when it needs to.',
   understand: 'Learn a problem or anything else until you can explain it back. No clock. Ask anything.',
   grill: 'Prove it: a timed mock on one problem. Every checkpoint, inside the cap, no hints. It is not nice.',
   patterns: 'Learn a pattern from zero, or drill recognising patterns in problems you have never seen.',
@@ -1606,7 +1608,7 @@ const MODE_INFO = {
 };
 const FAILURE_LABEL = { pattern: 'missed the pattern', insight: 'missed the insight', implementation: 'implementation', 'edge-cases': 'edge cases', complexity: 'complexity', speed: 'too slow' };
 const VERDICT_LABEL = { strong: 'Strong', pass: 'Pass', borderline: 'Borderline', fail: 'Not yet', scored: 'Scored' };
-const newSel = { mode: 'understand', lc: '', topic: '', kind: '' };   // the new-chat form
+const newSel = { mode: 'chat', lc: '', topic: '', kind: '' };   // the new-chat form
 let agentStatus = null;
 let agentChats = [];
 let agentNow = null;
@@ -1901,10 +1903,11 @@ function pickHtml() {
     html += `<label class="afield"><span>Interview item</span><select id="agentTopic">${itemOptions(newSel.topic)}</select></label>`;
   }
   html += `<div id="agentNewInfo">${newInfoFor()}</div>`;
-  if (newSel.mode === 'understand' || newSel.mode === 'rescue') {
+  if (newSel.mode === 'chat' || newSel.mode === 'understand' || newSel.mode === 'rescue') {
     let draft = '';
     try { draft = localStorage.getItem(ADRAFT + 'new') || ''; } catch {}
-    const ph = newSel.mode === 'rescue' ? 'Optional: what you remember, or where it went wrong.'
+    const ph = newSel.mode === 'chat' ? 'Ask anything: a problem, a pattern, your progress, what to work on next, an interview question...'
+      : newSel.mode === 'rescue' ? 'Optional: what you remember, or where it went wrong.'
       : (newSel.lc ? 'Optional: what confuses you, or what you tried.' : 'Ask anything about patterns, problems, or interview strategy.');
     html += `<div id="agentAskWrap"><label class="vh" for="agentAsk">Your question</label>
       <textarea id="agentAsk" class="acompose" rows="4" placeholder="${esc(ph)}">${esc(draft)}</textarea></div>`;
@@ -1912,6 +1915,7 @@ function pickHtml() {
   return html;
 }
 function goLabel() {
+  if (newSel.mode === 'chat') return 'Ask';
   if (newSel.mode === 'grill') return 'Start the clock';
   if (newSel.mode === 'oa') return newSel.kind === 'rep' ? 'Start the rep' : 'Start the assessment';
   if (newSel.mode === 'rounds' && newSel.kind === 'mock') return 'Start the mock';
@@ -2235,7 +2239,7 @@ async function viewAgent(sub) {
     return `<div class="${cls}">${agentSidebar(agentNow.id)}${agentChatHtml(agentNow)}${panel ? `<aside class="apanel"><div class="gside" id="agentPanel">${panel}</div></aside>` : ''}</div>`;
   }
   agentNow = null;
-  newSel.mode = (sub[0] === 'new' && agentStatus.modes.some((x) => x.id === sub[1])) ? sub[1] : 'understand';
+  newSel.mode = (sub[0] === 'new' && agentStatus.modes.some((x) => x.id === sub[1])) ? sub[1] : (agentStatus.modes.some((x) => x.id === 'chat') ? 'chat' : 'understand');
   newSel.lc = ''; newSel.topic = ''; newSel.kind = '';
   for (const part of sub.slice(2)) {
     let m;
@@ -2683,6 +2687,7 @@ document.addEventListener('submit', async (e) => {
     const text = $('#agentAsk') ? $('#agentAsk').value.trim() : '';
     if (mode === 'grill' && !lc) { toast('Pick a problem for the Grill.'); return; }
     if (mode === 'understand' && !lc && !text) { toast('Ask something, or pick a problem.'); return; }
+    if (mode === 'chat' && !text) { toast('Ask something first.'); $('#agentAsk') && $('#agentAsk').focus(); return; }
     const b = $('#agentGo'); b.disabled = true;
     if (!(await agentStart(mode, lc, text, topic, kind))) b.disabled = false;
     return;

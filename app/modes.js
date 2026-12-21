@@ -231,6 +231,9 @@ ${what}`;
 const { PATTERNS_MODE, OA, RESCUE } = require('./modes_practice');
 const { ROUNDS } = require('./modes_rounds');
 
-const MODES = { understand: UNDERSTAND, grill: GRILL, patterns: PATTERNS_MODE, oa: OA, rescue: RESCUE, rounds: ROUNDS };
+const { CHAT } = require('./modes_chat');
+
+// Chat comes first: it is the default mode
+const MODES = { chat: CHAT, understand: UNDERSTAND, grill: GRILL, patterns: PATTERNS_MODE, oa: OA, rescue: RESCUE, rounds: ROUNDS };
 
 module.exports = { MODES, TARGETS, TARGET_IDS, CAPS, DIFF, findProblem };

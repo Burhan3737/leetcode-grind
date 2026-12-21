@@ -25,7 +25,16 @@ Double-click **`grind.bat`**, or run `node app/server.js` and open **http://loca
   The search covers all your days.
 - **14-day plan**, **Notebook** (every attempt + your insight lines, searchable), and every guide in this repo, rendered.
 - **Agent**: chats with Claude about your prep, listed in a sidebar like any chat app (search them, filter by mode,
-  reopen and continue them). Six modes:
+  reopen and continue them). Seven modes:
+  - **Chat** (the default): ask anything, with no coaching rules. Every turn it knows your full attempt log, your
+    progress, the catalog and a fresh listing of every file in this project, and it can read any of them (worked
+    solutions, Learn pages, your notes, past chats, your code) with read-only look-ups. New files are visible as soon
+    as they exist. It cannot read outside this folder, or `.git`, `.claude`, `.env*` and `node_modules`, and it cannot
+    write, run commands or browse the web.
+    To let it read your own folders too (say, your resumes and job applications), list them in `tools/config.json`,
+    which is gitignored, so the paths stay on your machine:
+    `"agentFolders": ["C:\\path\\to\\your\\folder"]`. Up to 5 folders, read-only, with the same exclusions; a drive
+    root or your whole home folder is ignored. Only the Chat mode uses them, and new files in them show up by themselves.
   - **Understand**: a tutor. Pick a problem (or click **Understand** on any problem row) or just ask anything: a
     pattern, a data structure, "what should I work on today?". It teaches in small steps with traced examples, then
     makes you explain it back, and ticks off the same checklist the Grill uses, but only when *you* show it.

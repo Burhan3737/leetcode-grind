@@ -223,8 +223,68 @@ function visibleEnd(text) {
   return text.length;
 }
 
+// ---------------------------------------------------------------- read-only look-ups for the Chat mode
+// A mode that lists tools (only Chat: Read, Grep, Glob) may read this project and nothing else. Every tool call goes
+// through lookupGuard: a path outside the project folder, or into .git, .claude, .env*, node_modules or the scratch
+// folder, is refused. canUseTool refuses anything the guard did not already settle.
+const ROOT_REAL = (() => { try { return fs.realpathSync(ROOT); } catch { return ROOT; } })();
+const { agentFolders } = require('./mode_kit');
+// the folders a look-up may read: this project, plus your own folders from agentFolders in tools/config.json
+function readRoots() { return [ROOT_REAL, ...agentFolders()]; }
+const HIDDEN = /(^|[\\/])(\.env[^\\/]*|\.git|\.claude|\.agentTempWork|\.vscode|node_modules)([\\/]|$)/i;
+function inProject(p) {
+  if (p === undefined || p === null || p === '') return true;      // the tool's default: the project folder
+  if (typeof p !== 'string' || p.includes('\0')) return false;
+  const abs = path.resolve(ROOT_REAL, p);
+  let real = abs;
+  try { real = fs.realpathSync(abs); } catch { /* a missing file: judge the path as written */ }
+  for (const root of readRoots()) {
+    const rel = path.relative(root, real);
+    if (rel === '') return true;
+    if (rel.startsWith('..') || path.isAbsolute(rel)) continue;
+    return !HIDDEN.test(rel);
+  }
+  return false;
+}
+function lookupAllowed(tool, input) {
+  const x = input && typeof input === 'object' ? input : {};
+  if (tool === 'Read') return typeof x.file_path === 'string' && x.file_path !== '' && inProject(x.file_path);
+  if (tool === 'Grep') return inProject(x.path) && !(typeof x.glob === 'string' && /(^|[\\/])\.\.([\\/]|$)|^[\\/]|^[a-z]:/i.test(x.glob));
+  if (tool === 'Glob') return inProject(x.path) && typeof x.pattern === 'string' && !/(^|[\\/])\.\.([\\/]|$)|^[\\/]|^[a-z]:/i.test(x.pattern);
+  return false;
+}
+const NOT_HERE = 'Only files inside this prep project (and the folders listed in agentFolders) can be read, and not .git, .claude, .env, node_modules or scratch folders. For an outside folder, pass it as the path argument rather than inside a glob pattern.';
+async function lookupGuard(input) {
+  if (!input || input.hook_event_name !== 'PreToolUse') return {};
+  if (lookupAllowed(input.tool_name, input.tool_input)) return {};
+  return { hookSpecificOutput: { hookEventName: 'PreToolUse', permissionDecision: 'deny', permissionDecisionReason: NOT_HERE } };
+}
+async function lookupPermission(tool, input) {
+  return lookupAllowed(tool, input) ? { behavior: 'allow', updatedInput: input } : { behavior: 'deny', message: NOT_HERE };
+}
+// what the page shows while the agent looks something up (it stays in the reply, so you can see what it read)
+function lookupLine(tool, input) {
+  const x = input || {};
+  const rel = (p) => {                       // project files as project paths, your folders as <folder name>/...
+    const abs = path.resolve(ROOT_REAL, String(p));
+    for (const root of readRoots()) {
+      const r = path.relative(root, abs);
+      if (r.startsWith('..') || path.isAbsolute(r)) continue;
+      const shown = root === ROOT_REAL ? r : path.join(path.basename(root), r);
+      return shown.replace(/\\/g, '/') || 'the project';
+    }
+    return abs.replace(/\\/g, '/');
+  };
+  const q = (s) => '`' + (String(s).replace(/[\r\n`]/g, ' ').trim().slice(0, 60) || '?') + '`';
+  if (tool === 'Read') return `*Reading* ${q(rel(x.file_path || ''))}`;
+  if (tool === 'Grep') return `*Searching* ${x.path ? q(rel(x.path)) : '*the project*'} *for* ${q(x.pattern || '')}`;
+  if (tool === 'Glob') return `*Looking for files* ${q(x.pattern || '')}`;
+  return '*Looking something up*';
+}
+
 function buildOptions(mode, chat) {
   const { model, effort } = agentConfig(mode);
+  const lookups = Array.isArray(mode.tools) && mode.tools.length > 0;
   const options = {
     systemPrompt: mode.system(chat, CTX) + replyFormat(mode, chat),
     tools: [],                 // talk only: no files, no shell, no web
@@ -235,6 +295,17 @@ function buildOptions(mode, chat) {
     effort,
     cwd: os.tmpdir(),          // a neutral folder: Claude Code has no reason to look at this repo
   };
+  if (lookups) {               // Chat: read-only look-ups in this project (see lookupGuard)
+    Object.assign(options, {
+      tools: mode.tools.slice(),
+      canUseTool: lookupPermission,        // second check after the hook (no allowedTools, which would skip it)
+      hooks: { PreToolUse: [{ hooks: [lookupGuard] }] },
+      maxTurns: 16,
+      cwd: ROOT_REAL,
+    });
+    const extra = agentFolders();
+    if (extra.length) options.additionalDirectories = extra;
+  }
   const exe = claudeExe();
   if (exe) options.pathToClaudeCodeExecutable = exe;
   if (model) options.model = model;
@@ -242,7 +313,7 @@ function buildOptions(mode, chat) {
 }
 function optionsKey(chatId, o) {
   const h = require('crypto').createHash('sha1').update(o.systemPrompt).digest('hex');
-  return `${chatId}|${o.model || ''}|${o.effort}|${h}`;
+  return `${chatId}|${o.model || ''}|${o.effort}|${(o.additionalDirectories || []).join(';')}|${h}`;
 }
 
 // ---------------------------------------------------------------- a spare process, started before your next message
@@ -287,8 +358,17 @@ const TURN_LIMIT_MS = 180000;
 async function runOnce(sdk, options, prompt, spare, onText) {
   const abort = spare ? spare.abort : new AbortController();
   const timer = setTimeout(() => abort.abort(), TURN_LIMIT_MS);   // counts the spare's start-up too
-  const st = { full: '', finalText: null, authFailed: false, errorText: '', noSpare: false };
+  const st = { full: '', finalText: null, authFailed: false, errorText: '', noSpare: false, lookedUp: false };
   let shown = 0;
+  const show = () => {
+    const end = visibleEnd(st.full);
+    if (end > shown && onText) {
+      shown = end;
+      try { onText(st.full.slice(0, end)); } catch { /* the page went away */ }
+    }
+  };
+  // a reply that used tools comes as several messages: keep them apart by a blank line
+  const gap = () => { if (st.full && !st.full.endsWith('\n\n')) st.full += st.full.endsWith('\n') ? '\n' : '\n\n'; };
   try {
     let w = null;
     if (spare) {
@@ -299,12 +379,19 @@ async function runOnce(sdk, options, prompt, spare, onText) {
     for await (const m of q) {
       if (m.type === 'stream_event') {
         const e = m.event;
+        if (e && e.type === 'message_start') gap();
         if (e && e.type === 'content_block_delta' && e.delta && e.delta.type === 'text_delta') {
           st.full += e.delta.text;
-          const end = visibleEnd(st.full);
-          if (end > shown && onText) {
-            shown = end;
-            try { onText(st.full.slice(0, end)); } catch { /* the page went away */ }
+          show();
+        }
+      }
+      if (m.type === 'assistant' && m.message && Array.isArray(m.message.content)) {
+        for (const b of m.message.content) {
+          if (b && b.type === 'tool_use') {
+            st.lookedUp = true;
+            gap();
+            st.full += lookupLine(b.name, b.input) + '\n\n';
+            show();
           }
         }
       }
@@ -316,7 +403,7 @@ async function runOnce(sdk, options, prompt, spare, onText) {
         if (m.is_error) st.errorText = (typeof m.result === 'string' && m.result.trim()) || st.errorText || m.subtype;
         else if (m.subtype !== 'success') st.errorText = st.errorText || m.subtype;
         else if (m.stop_reason === 'max_tokens') st.errorText = 'the reply was cut off (too long)';
-        else if (typeof m.result === 'string') st.finalText = m.result;
+        else if (typeof m.result === 'string') st.finalText = st.lookedUp && st.full.trim() ? st.full : m.result;   // keep what was streamed
       }
     }
   } catch (e) {
@@ -372,7 +459,7 @@ CTX.askHidden = askHidden;
 // The first line is an HTML comment holding the chat as JSON (that is what the app reads).
 // Everything under it is the transcript, rewritten on every save, for you to read in any editor.
 const CHAT_DIR = path.join(ROOT, 'chats');
-const ID_RE = /^\d{4}-\d{2}-\d{2}_\d{2}-\d{2}-\d{2}_(understand|grill|patterns|oa|rescue|rounds)_[a-z0-9-]{1,80}$/;
+const ID_RE = /^\d{4}-\d{2}-\d{2}_\d{2}-\d{2}-\d{2}_(chat|understand|grill|patterns|oa|rescue|rounds)_[a-z0-9-]{1,80}$/;
 const HEAD = '<!-- agent-chat ';
 const RESULT = { G: 'Target hit', Y: 'Target missed', R: 'Gave up' };
 
@@ -557,7 +644,7 @@ function start(body) {
   if (prep.error) return bad(400, prep.error);
   const p = prep.p || null;
   if (p && body.pattern) p.pattern = String(body.pattern);
-  const text = mode.id === 'understand' || mode.id === 'rescue' ? String(body.text || '').trim() : '';
+  const text = ['chat', 'understand', 'rescue'].includes(mode.id) ? String(body.text || '').trim() : '';
   const now = Date.now();
   if (mode.id === 'grill') {
     // a new grill on a problem stops the clock on any grill of it you left unfinished (it stays saved, marked abandoned)
