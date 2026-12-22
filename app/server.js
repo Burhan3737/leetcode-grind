@@ -20,6 +20,7 @@ const { getCatalog } = require('./catalog');
 const { getTracks } = require('./interview_tracks');
 const rounds = require('./rounds_learn');   // Learn pages for the interview-prep items (rounds/*.md)
 const notes = require('../tools/notes');
+require('./mode_kit').ensureProfile();   // first run: me/profile.md from me/_template.md (your own context, gitignored)
 const agent = require('./agent');   // the Agent: Understand and Grill chats (Claude Agent SDK); optional: needs npm install
 
 const PORT = Number(process.env.PORT || 4321);

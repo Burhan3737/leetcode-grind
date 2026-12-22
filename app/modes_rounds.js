@@ -5,7 +5,7 @@
 //   mock   an interviewer that runs that round for real, on a clock, then scores you against the rubric
 // Behavioral chats also build your story bank: a finished STAR story is saved on the chat, and every later
 // behavioral chat (learn or mock) knows your stories.
-const { language, transcript, mergeMet, checkList, fmtElapsed } = require('./mode_kit');
+const { language, transcript, mergeMet, checkList, fmtElapsed, aboutMeBlock } = require('./mode_kit');
 const { learnPage, findTopic, trackOverview } = require('./rounds_learn');
 
 const RUBRICS = {
@@ -110,9 +110,9 @@ THE RUBRIC (checkpoints)
 ${checkList(rubric)}`;
     const learn = item.general ? '' : `LEARN PAGE (their study notes for this item)
 ${page || '(not written yet: rely on your own knowledge)'}`;
-    const bank = chat.track === 'behavioral'
+    const bank = (chat.track === 'behavioral'
       ? `\n\nTHEIR STORY BANK (stories finished in earlier chats)\n${stories || '(empty so far)'}`
-      : '';
+      : '') + aboutMeBlock();
 
     if (chat.kind === 'mock') {
       const min = MOCK_MINUTES[chat.track] || 30;

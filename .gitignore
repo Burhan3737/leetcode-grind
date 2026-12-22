@@ -9,6 +9,9 @@ notes/
 chats/
 # Your start date and language (created on first run)
 tools/config.json
+# Your own context for the Agent: goals, applications, results (me/profile.md is created from the template on first run)
+me/*
+!me/_template.md
 # Your attempt files (node tools/new.js); the templates are shared
 solutions/*
 !solutions/_template.js

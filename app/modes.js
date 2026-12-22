@@ -11,7 +11,7 @@
 // reply carries (meta), the prompt for one turn, and how a reply changes the chat. app/agent.js does the rest.
 const {
   TARGETS, TARGET_IDS, CAPS, DIFF,
-  findProblem, answerKey, history, language, progress, planList, targetList, fmtElapsed, transcript, mergeMet,
+  findProblem, answerKey, history, language, progress, planList, targetList, fmtElapsed, transcript, mergeMet, aboutMeBlock,
 } = require('./mode_kit');
 
 // ================================================================ understand: the tutor
@@ -58,7 +58,7 @@ HOW YOU TEACH
 - title: a short name for this chat (at most 6 words). Keep it the same once it fits.
 
 WHERE THEY ARE OVERALL
-${progress()}`;
+${progress()}${aboutMeBlock()}`;
     if (!chat.lc) {
       return `${common}
 

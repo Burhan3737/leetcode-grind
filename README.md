@@ -35,6 +35,10 @@ Double-click **`grind.bat`**, or run `node app/server.js` and open **http://loca
     which is gitignored, so the paths stay on your machine:
     `"agentFolders": ["C:\\path\\to\\your\\folder"]`. Up to 5 folders, read-only, with the same exclusions; a drive
     root or your whole home folder is ignored. Only the Chat mode uses them, and new files in them show up by themselves.
+    **Your own context goes in `me/`** (gitignored): your goals, target companies, where each application stands, and
+    assessment results. The first run creates `me/profile.md` from the committed `me/_template.md`; fill it in. Every
+    `.md` file in `me/` is given to Chat, Understand and the Rounds coach and mocks on every message, so they know your
+    situation without being told. An unchanged copy of the template is skipped.
   - **Understand**: a tutor. Pick a problem (or click **Understand** on any problem row) or just ask anything: a
     pattern, a data structure, "what should I work on today?". It teaches in small steps with traced examples, then
     makes you explain it back, and ticks off the same checklist the Grill uses, but only when *you* show it.
@@ -98,6 +102,7 @@ can fork or pull this repo without ever committing your progress.
 | `practicals/` | Three multi-level "build then extend" problems with tests: Dasher payout (DoorDash), in-memory DB and banking system (CodeSignal's multi-level format: Instacart, Intuit, Stripe-style) |
 | `tools/` | `log.js` (record an attempt), `review.js` (today's review queue + stats), `new.js` (scaffold a file) |
 | `tracker.csv` | Every attempt you make. Your stats and your personal cheat sheet (the `insight` column). |
+| `me/` | Your own context for the Agent: goals, applications, assessment results. Gitignored; start from `me/_template.md` (copied to `me/profile.md` on first run). |
 | `notes/` | Your journal: one markdown file per day (`2026-12-03.md`). Written by the app's Journal and timer notes box. Hand edits are fine; keep the `<!-- section: ... -->` lines. |
 | `app/` | The Grind board web app (`server.js` + `index.html`, zero dependencies). `progress.json` stores task checkmarks. |
 

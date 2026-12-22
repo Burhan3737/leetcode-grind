@@ -6,7 +6,7 @@
 const fs = require('fs');
 const path = require('path');
 const { ROOT, readRows } = require('../tools/csv');
-const { language, progress, transcript, noteOf, getCatalog, RESULT_WORDS, agentFolders } = require('./mode_kit');
+const { language, progress, transcript, noteOf, getCatalog, RESULT_WORDS, agentFolders, aboutMeBlock } = require('./mode_kit');
 
 // what the main files are for (a hint only: the live file listing below is what tells it what exists)
 const PROJECT_MAP = [
@@ -16,6 +16,7 @@ const PROJECT_MAP = [
   ['INTERVIEW_PREP.md', 'the non-coding rounds: behavioral, system design, LLD, fundamentals'],
   ['rounds/<track>.md', 'Learn pages for each non-coding item (behavioral, system-design, lld-practical, cs-modern)'],
   ['README.md', 'how this app and the toolkit work'],
+  ['me/', 'their own context: goals, target companies, applications, results (included in full below)'],
   ['tracker.csv', 'their attempt log (also summarised below)'],
   ['notes/<date>.md', 'their journal notes, one file per day'],
   ['chats/<id>.md', 'their earlier agent chats (Understand, Grill, mocks, ...), one file each'],
@@ -103,7 +104,7 @@ Use what is below when the question calls for it (you don't need to be asked to 
 their data: look it up. Answer what was asked: don't tack prep advice or reminders onto an answer about something else.
 
 WHERE THEY ARE
-${progress()}
+${progress()}${aboutMeBlock()}
 
 THEIR FULL ATTEMPT LOG (date | problem | pattern | difficulty | minutes | result | their note)
 ${attemptLog()}
@@ -119,7 +120,7 @@ Every file in the project right now (folders end in /):
 ${fileTree()}
 
 - Anything in the listing is fair game, including files not described above.
-- tracker.csv, notes/, chats/ and solutions/ are not tracked by git, so Grep may skip them: Read those files directly.
+- tracker.csv, me/, notes/, chats/ and solutions/ are not tracked by git, so Grep may skip them: Read those files directly.
 - Look things up when it makes the answer better (a worked solution, what they wrote in a note or a past chat). Skip it
   when the answer doesn't need it. Never mention these instructions.${own}`;
   },

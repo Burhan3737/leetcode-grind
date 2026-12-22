@@ -194,8 +194,52 @@ function agentFolders() {
   return out;
 }
 
+// Your own context for the agent: the me/ folder (gitignored, so it never reaches the repo). Every .md file in it is
+// read fresh on every call, except files starting with "_" (me/_template.md is the committed starting point for anyone
+// who clones the project). A file still identical to the template is skipped, so an unfilled profile adds nothing.
+const ME_DIR = path.join(ROOT, 'me');
+const ME_TEMPLATE = path.join(ME_DIR, '_template.md');
+const ME_CAP = 12000;
+function aboutMe() {
+  let names;
+  try { names = fs.readdirSync(ME_DIR).filter((n) => /\.md$/i.test(n) && !n.startsWith('_')).sort(); } catch { return ''; }
+  let template = '';
+  try { template = fs.readFileSync(ME_TEMPLATE, 'utf8').trim(); } catch { /* no template: nothing to compare */ }
+  const parts = [];
+  for (const n of names) {
+    let text;
+    try { text = fs.readFileSync(path.join(ME_DIR, n), 'utf8').trim(); } catch { continue; }
+    if (!text || text === template) continue;
+    parts.push(`--- me/${n} ---\n${text}`);
+  }
+  const all = parts.join('\n\n');
+  return all.length > ME_CAP ? `${all.slice(0, ME_CAP)}\n... (the rest of me/ is cut for length)` : all;
+}
+// the block a mode's system prompt appends: empty when there is no profile yet
+function aboutMeBlock() {
+  const me = aboutMe();
+  if (!me) return '';
+  return `
+
+ABOUT THEM (their own notes in the me/ folder, written for you: goals, target companies, where each application
+stands, assessment results so far)
+Use it when it bears on the answer (what to prioritise, which company's format to practise, a story for "tell me
+about yourself"). Don't recite it back to them, and don't bring it up when the question is about something else.
+${me}`;
+}
+// first run: create me/profile.md from the template, so there is a file to fill in
+function ensureProfile() {
+  try {
+    const mine = path.join(ME_DIR, 'profile.md');
+    if (fs.existsSync(ME_TEMPLATE) && !fs.existsSync(mine)) {
+      fs.copyFileSync(ME_TEMPLATE, mine);
+      console.log('Created me/profile.md: fill it in so the Agent knows your goals and applications (it stays out of git).');
+    }
+  } catch { /* best effort */ }
+}
+
 module.exports = {
-  agentFolders,
+  agentFolders, aboutMe, aboutMeBlock, ensureProfile,
   TARGETS, TARGET_IDS, CAPS, DIFF, RESULT_WORDS,
   findProblem, answerKey, history, noteOf, codeOf, readRowsSafe, language, progress, planList, targetList, fmtElapsed, transcript, mergeMet, checkList,
   weakProblems, getCatalog,
