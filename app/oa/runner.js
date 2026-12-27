@@ -1,18 +1,19 @@
 // Real tests for the OA simulator: run code against test inputs in a sandboxed child process and compare the outputs.
 //
-//   JavaScript runs in app/oa_run.js under Node's permission model (it may read only that one file: no writes, no child
+//   JavaScript runs in app/oa/run_js.js under Node's permission model (it may read only that one file: no writes, no child
 //   processes, no workers) and inside a vm context with no require, process or fetch. This is used both for the
 //   reference solutions and generators that Claude writes, and for your JavaScript.
-//   Python (your code only) runs in app/oa_run.py.
-// Every test has a time limit (4 s, like CodeSignal). A test that hangs is killed, and the remaining tests are run again
+//   Python (your code only) runs in app/oa/run_py.py.
+// Every test has a time limit (set by the platform being simulated). A test that hangs is killed, and the remaining tests are run again
 // in a fresh process, so one infinite loop costs one test, not the whole submission.
 const { spawn, spawnSync } = require('child_process');
 const path = require('path');
 
 const LIMIT_MS = 4000;
 const MAX_LINE = 8 * 1024 * 1024;   // one result line (a return value) over 8 MB stops the run: "output too large"
-const JS_HARNESS = path.join(__dirname, 'oa_run.js');
-const PY_HARNESS = path.join(__dirname, 'oa_run.py');
+const MAX_GEN = 96 * 1024 * 1024;   // a generator prints all its large inputs as one line
+const JS_HARNESS = path.join(__dirname, 'run_js.js');
+const PY_HARNESS = path.join(__dirname, 'run_py.py');
 const PERMISSION_FLAG = Number(process.versions.node.split('.')[0]) >= 23 ? '--permission' : '--experimental-permission';
 
 function jsCommand() {
@@ -43,12 +44,13 @@ function bareEnv() {
 }
 
 // one child process; resolves with the JSON lines it printed, stopping it if it goes quiet for longer than quietMs
-function runChild(command, job, quietMs) {
+function runChild(command, job, quietMs, maxLine = MAX_LINE) {
   return new Promise((resolve) => {
     const [exe, args] = command;
     const child = spawn(exe, args, { stdio: ['pipe', 'pipe', 'pipe'], windowsHide: true, env: bareEnv() });
     const lines = [];
-    let buf = '';
+    let parts = [];                                // the unfinished line, in pieces: joining it for every chunk is slow when it is long
+    let size = 0;
     let stderr = '';
     let killed = false;
     let tooBig = false;
@@ -61,20 +63,19 @@ function runChild(command, job, quietMs) {
     child.stdout.setEncoding('utf8');
     child.stdout.on('data', (c) => {
       if (tooBig) return;
-      let from = buf.length;                       // only the new text can hold a newline: no rescanning (big outputs)
-      buf += c;
       let start = 0;
       let nl;
-      while ((nl = buf.indexOf('\n', from)) !== -1) {
-        const line = buf.slice(start, nl).trim();
+      while ((nl = c.indexOf('\n', start)) !== -1) {
+        const line = (parts.join('') + c.slice(start, nl)).trim();
+        parts = [];
+        size = 0;
         start = nl + 1;
-        from = start;
         if (!line) continue;
         try { lines.push(JSON.parse(line)); } catch { /* not ours */ }
         arm();
       }
-      if (start) buf = buf.slice(start);
-      if (buf.length > MAX_LINE) { tooBig = true; killed = true; buf = ''; try { child.kill(); } catch { /* gone */ } }
+      if (start < c.length) { parts.push(c.slice(start)); size += c.length - start; }
+      if (size > maxLine) { tooBig = true; killed = true; parts = []; try { child.kill(); } catch { /* gone */ } }
     });
     child.stderr.on('data', (c) => { if (stderr.length < 4000) stderr += c.toString('utf8'); });
     child.on('error', (e) => { clearTimeout(timer); resolve({ lines, killed, tooBig, stderr: stderr || e.message, failed: true }); });
@@ -84,27 +85,27 @@ function runChild(command, job, quietMs) {
   });
 }
 
-// run fn on every input -> [{ out?, error?, tle?, ms, logs }], one per test.
+// spec: { io: 'function' | 'class' | 'stdin', fn }. Run the code on every input -> [{ out?, error?, tle?, ms, logs }].
 // The inputs are split over up to WORKERS child processes running at once, so code that hangs on every test costs a
 // few rounds of the time limit, not one round per test.
 const WORKERS = 4;
-async function runAll(lang, code, fn, inputs, limitMs = LIMIT_MS) {
+async function runAll(lang, code, spec, inputs, limitMs = LIMIT_MS) {
   const command = lang === 'py' ? pyCommand() : jsCommand();
   if (!command) return inputs.map(() => ({ error: 'Python was not found on this computer (install it, or switch to JavaScript).', ms: 0, logs: [] }));
   const results = new Array(inputs.length).fill(null);
   const n = Math.min(WORKERS, inputs.length);
   const groups = Array.from({ length: n }, () => []);
   inputs.forEach((_, i) => groups[i % n].push(i));            // round-robin: the big inputs at the end get spread out
-  await Promise.all(groups.map((idx) => runGroup(command, code, fn, inputs, idx, limitMs, results)));
+  await Promise.all(groups.map((idx) => runGroup(command, code, spec, inputs, idx, limitMs, results)));
   return results;
 }
 // one group of tests in one process; a hang kills the process and the rest of the group runs again in a fresh one
-async function runGroup(command, code, fn, inputs, idx, limitMs, results) {
+async function runGroup(command, code, spec, inputs, idx, limitMs, results) {
   let from = 0;
   while (from < idx.length) {
     const mine = idx.slice(from);
     const tests = mine.map((i) => JSON.stringify(inputs[i]));
-    const r = await runChild(command, { mode: 'run', code, fn, tests, limitMs }, limitMs + 2000);
+    const r = await runChild(command, { mode: 'run', io: spec.io, fn: spec.fn, code, tests, limitMs }, limitMs + 2000);
     for (const line of r.lines) if (Number.isInteger(line.i) && line.i < mine.length) results[mine[line.i]] = line;
     let next = from;
     while (next < idx.length && results[idx[next]]) next++;
@@ -127,12 +128,13 @@ function crashReason(stderr) {
   return 'The program crashed (it exited without finishing this test).';
 }
 
-// seeded big inputs from a generator's source -> { inputs } | { error }
-async function generateInputs(generatorCode, seed) {
-  const r = await runChild(jsCommand(), { mode: 'gen', code: generatorCode, seed }, 15000);
+// seeded big inputs from a generator's source -> { inputs } | { error }. text: it returns stdin texts, not argument lists
+async function generateInputs(generatorCode, seed, text = false) {
+  const r = await runChild(jsCommand(), { mode: 'gen', code: generatorCode, seed }, 15000, MAX_GEN);
   const line = r.lines[0];
-  if (!line) return { error: r.killed ? 'generator took too long' : `generator crashed: ${(r.stderr || '').slice(0, 300)}` };
+  if (!line) return { error: r.tooBig ? 'the generated inputs are too large (keep all of them together under 90 MB)' : r.killed ? 'generator took too long' : `generator crashed: ${(r.stderr || '').slice(0, 300)}` };
   if (line.error) return { error: line.error };
+  if (text && Array.isArray(line.inputs) && line.inputs.every((t) => typeof t === 'string')) return { inputs: line.inputs.map((t) => [t]) };
   if (!Array.isArray(line.inputs) || !line.inputs.every(Array.isArray)) return { error: 'generate() must return an array of argument arrays' };
   return { inputs: line.inputs };
 }
@@ -158,20 +160,34 @@ function same(a, b) {
   return a === b;
 }
 
+// printed output: trailing spaces on a line and trailing blank lines do not matter, as on the real judges
+function sameText(a, b) {
+  const norm = (s) => String(s).replace(/\r/g, '').split('\n').map((l) => l.trimEnd()).join('\n').trimEnd();
+  return norm(a) === norm(b);
+}
+
+// syntax only, nothing runs -> [{ line, col, message }]
+async function check(lang, code) {
+  const command = lang === 'py' ? pyCommand() : jsCommand();
+  if (!command) return [];
+  const r = await runChild(command, { mode: 'check', code }, 5000);
+  return r.lines[0] && Array.isArray(r.lines[0].errors) ? r.lines[0].errors : [];
+}
+
 function parseOut(s) {
   try { return { ok: true, v: JSON.parse(s) }; } catch { return { ok: false }; }
 }
 
 // grade code against tests [{ args, out }] -> [{ status: pass | wrong | error | tle, ms, got?, error?, logs }]
-async function grade(lang, code, fn, tests, limitMs = LIMIT_MS) {
-  const raw = await runAll(lang, code, fn, tests.map((t) => t.args), limitMs);
+async function grade(lang, code, spec, tests, limitMs = LIMIT_MS) {
+  const raw = await runAll(lang, code, spec, tests.map((t) => t.args), limitMs);
   return raw.map((r, i) => {
     if (r.tle || r.ms > limitMs) return { status: 'tle', ms: r.ms, logs: r.logs || [] };
     if (r.error) return { status: 'error', ms: r.ms, error: r.error, logs: r.logs || [] };
     const got = parseOut(r.out);
     if (!got.ok) return { status: 'error', ms: r.ms, error: 'The return value is not plain data (numbers, strings, booleans, arrays, objects).', logs: r.logs || [] };
-    return { status: same(got.v, tests[i].out) ? 'pass' : 'wrong', ms: r.ms, got: got.v, logs: r.logs || [] };
+    return { status: (spec.io === 'stdin' ? sameText : same)(got.v, tests[i].out) ? 'pass' : 'wrong', ms: r.ms, got: got.v, logs: r.logs || [] };
   });
 }
 
-module.exports = { LIMIT_MS, runAll, generateInputs, grade, same, pyCommand };
+module.exports = { LIMIT_MS, runAll, generateInputs, grade, check, same, sameText, pyCommand };

@@ -430,8 +430,7 @@ input.w100, select.w100 { width: 100%; }
 .amodes6 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .amodes label.chat { grid-column: 1 / -1; }   /* the default mode gets the full first row */
 .akinds label b { font-size: 14.5px; }
-.amodes input:checked + label.oa, .amodes input:checked + label.rounds { background: var(--panel); }
-.mchip.oa { border-style: dashed; }
+.amodes input:checked + label.rounds { background: var(--panel); }
 .mchip.rescue { border-color: var(--r); color: var(--r); }
 .gside .ladder { list-style: none; padding: 0; margin: 0 0 8px; font-size: 13px; }
 .gside .ladder li { display: grid; grid-template-columns: 12px minmax(0, 1fr); gap: 4px 7px; align-items: center; padding: 5px 0; border-bottom: 1px solid var(--rule); }
@@ -441,13 +440,10 @@ input.w100, select.w100 { width: 100%; }
 .gside .ladder .sub { margin-left: 4px; }
 .dot { width: 10px; height: 10px; border-radius: 50%; border: 1.5px solid var(--rule); display: inline-block; }
 .dot.G { background: var(--g); border-color: var(--g); } .dot.Y { background: var(--y); border-color: var(--y); } .dot.R { background: var(--r); border-color: var(--r); }
-.gside .oaq { list-style: none; padding: 0; margin: 0 0 8px; font-size: 13px; }
-.gside .oaq li { display: flex; justify-content: space-between; gap: 8px; align-items: baseline; padding: 5px 0; border-bottom: 1px solid var(--rule); }
 .gside .plainlist { margin: 0 0 8px; padding-left: 18px; font-size: 13px; }
 .dscore .gtag { margin: 0 4px 0 0; }
 .gstory { border-top: 1px solid var(--rule); margin-top: 8px; padding-top: 4px; font-size: 13px; }
 .gstory .body { max-height: 260px; overflow: auto; }
-.oasel { margin-bottom: 6px; }
 .learnpage { max-width: 860px; }
 .learnpage .lhead { padding-bottom: 4px; }
 .learnpage .lhead h1 { font-size: 30px; margin: 4px 0 6px; }
@@ -513,21 +509,6 @@ input.w100, select.w100 { width: 100%; }
 .gmsg .body th { border-bottom: 2px solid var(--ink); font-weight: 700; }
 .gmsg.bot { align-self: flex-start; }
 .gmsg.bot.grill { background: var(--ink); color: var(--white); }
-.gmsg.run { align-self: stretch; max-width: 100%; background: var(--white); border: 1px solid var(--rule); border-left: 3px solid var(--ink); }
-.runhead { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; margin-bottom: 6px; }
-.runrows { list-style: none; padding: 0; margin: 0 0 8px; }
-.runrows li { display: grid; grid-template-columns: 18px minmax(0, 1fr); gap: 6px; padding: 6px 0; border-bottom: 1px solid var(--rule); font-size: 13.5px; }
-.runrows .rs { font-weight: 700; }
-.runrows li.pass .rs { color: var(--g, #15803D); }
-.runrows li:not(.pass) .rs { color: var(--r, #B91C1C); }
-.rio { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 2px 10px; margin-top: 4px; font-size: 12.5px; }
-.rio span { color: var(--muted, #64748B); }
-.rio code { overflow-wrap: anywhere; }
-.runlocked { display: flex; flex-wrap: wrap; gap: 5px; margin: 4px 0; }
-.runlocked .lk { width: 26px; height: 26px; display: inline-grid; place-items: center; border-radius: 4px; font-size: 11.5px; font-weight: 700; border: 1.5px solid var(--rule); }
-.runlocked .lk.pass { border-color: var(--g, #15803D); color: var(--g, #15803D); }
-.runlocked .lk:not(.pass) { border-color: var(--r, #B91C1C); color: var(--r, #B91C1C); background: rgba(185, 28, 28, .06); }
-.gside .oatests { font-size: 12.5px; margin: 0 0 10px; }
 .gmsg.bot.grill .who { color: var(--signal); }
 .gmsg.bot.grill a { color: var(--white); }
 .gmsg.bot.grill .body code { background: rgba(255, 255, 255, .14); border-color: rgba(255, 255, 255, .22); color: var(--signal); }
@@ -608,6 +589,7 @@ input.w100, select.w100 { width: 100%; }
 .banner { background: var(--white); border-left: 6px solid var(--signal); padding: 12px 16px; margin: 0 0 18px; max-width: var(--measure); }
 .err-screen { padding: 60px 0; max-width: 60ch; }
 </style>
+<link rel="stylesheet" href="/oa.css">
 </head>
 <body>
 <header class="topbar">
@@ -619,6 +601,7 @@ input.w100, select.w100 { width: 100%; }
       <a href="#/doc/PATTERNS">Patterns</a>
       <a href="#/doc/COMPANY_INTEL">Companies</a>
       <a href="#/agent">Agent</a>
+      <a href="#/oa">OA Simulator</a>
       <a href="#/notebook">Notebook</a>
       <a href="#/journal">Journal</a>
       <a href="#/doc/INTERVIEW_PREP">Guides</a>
@@ -674,6 +657,7 @@ input.w100, select.w100 { width: 100%; }
   </form>
 </dialog>
 
+<script src="/oa.js"></script>
 <script>
 // ===================================================================== state
 let S = null;
@@ -684,13 +668,13 @@ const DIFF = { E: 'Easy', M: 'Med', H: 'Hard' };
 const CAPS = { E: [10, 20], M: [20, 40], H: [25, 50] };
 const DOC_FILES = {
   'INTERVIEW_PREP.md': 'INTERVIEW_PREP', 'PATTERNS.md': 'PATTERNS', 'COMPANY_INTEL.md': 'COMPANY_INTEL',
-  'INTERVIEW_PLAYBOOK.md': 'INTERVIEW_PLAYBOOK', 'JS_SURVIVAL_KIT.md': 'JS_SURVIVAL_KIT',
+  'INTERVIEW_PLAYBOOK.md': 'INTERVIEW_PLAYBOOK', 'OA_PLATFORMS.md': 'OA_PLATFORMS', 'JS_SURVIVAL_KIT.md': 'JS_SURVIVAL_KIT',
   'PYTHON_SURVIVAL_KIT.md': 'PYTHON_SURVIVAL_KIT', 'RESEARCH.md': 'RESEARCH', 'README.md': 'README', 'ROADMAP.md': 'ROADMAP',
   'p1-dasher-payout/README.md': 'P1', 'p2-inmemory-db/README.md': 'P2', 'p3-banking-system/README.md': 'P3', '../../RESEARCH.md': 'RESEARCH',
 };
 const DOC_TITLES = {
   INTERVIEW_PREP: 'Non-DSA Prep Guide', PATTERNS: 'Patterns & Solutions', COMPANY_INTEL: 'Company Intel',
-  INTERVIEW_PLAYBOOK: 'Interview Playbook', JS_SURVIVAL_KIT: 'JS Survival Kit', PYTHON_SURVIVAL_KIT: 'Python Survival Kit',
+  INTERVIEW_PLAYBOOK: 'Interview Playbook', OA_PLATFORMS: 'OA Platforms', JS_SURVIVAL_KIT: 'JS Survival Kit', PYTHON_SURVIVAL_KIT: 'Python Survival Kit',
   RESEARCH: 'Frequency Research', P1: 'Practical 1: Dasher Payout', P2: 'Practical 2: In-Memory DB', P3: 'Practical 3: Banking System',
   README: 'Repo README', ROADMAP: 'Legacy 14-day Roadmap',
 };
@@ -1136,7 +1120,7 @@ function sidePanel() {
       <p class="gacts" style="margin:0;flex-wrap:wrap">
         <a class="btn small ${reds ? 'solid' : ''}" href="#/agent/new/rescue">Rescue my reds</a>
         <a class="btn small" href="#/agent/new/patterns/k-drill">Recognition drill</a>
-        <a class="btn small" href="#/agent/new/oa/k-full">OA simulation</a>
+        <a class="btn small" href="#/oa">OA simulator</a>
       </p>
     </section>
     <section><h3>Today so far</h3>
@@ -1503,7 +1487,7 @@ async function viewDoc(key) {
   }
   const html = md(docCache[key]);
   const heads = [...docCache[key].matchAll(/^##\s+(.+)$/gm)].map((m) => m[1]);
-  const order = ['INTERVIEW_PREP', 'PATTERNS', 'COMPANY_INTEL', 'INTERVIEW_PLAYBOOK', 'JS_SURVIVAL_KIT', 'PYTHON_SURVIVAL_KIT', 'P1', 'P2', 'P3', 'RESEARCH', 'README', 'ROADMAP'];
+  const order = ['INTERVIEW_PREP', 'PATTERNS', 'COMPANY_INTEL', 'INTERVIEW_PLAYBOOK', 'OA_PLATFORMS', 'JS_SURVIVAL_KIT', 'PYTHON_SURVIVAL_KIT', 'P1', 'P2', 'P3', 'RESEARCH', 'README', 'ROADMAP'];
   const list = order.filter((k) => S.docs.includes(k));
   return `<div class="doc">
     <nav class="toc" aria-label="Guides and sections">
@@ -1524,6 +1508,8 @@ async function route() {
   const first = parts[0] || 'problems';
   const normView = (first === 'today' || first === 'plan' || first === '') ? 'problems' : first;
   currentView = normView;
+  const hasOa = typeof OA !== 'undefined';   // false when the server was started before the OA Simulator existed
+  if (hasOa && normView !== 'oa') OA.leave();
   v.classList.toggle('agent-main', normView === 'agent');
   document.body.classList.toggle('is-agent', normView === 'agent');
 
@@ -1559,6 +1545,8 @@ async function route() {
     v.innerHTML = html;
     window.scrollTo(0, 0);
     afterAgentRender();
+  } else if (normView === 'oa') {
+    if (hasOa) await OA.open(v, parts.slice(1)); else v.innerHTML = '<p class="empty">The OA Simulator is new. Close the app\'s server window and start it again to use it.</p>';
   } else if (normView === 'doc') {
     v.innerHTML = await viewDoc(parts[1] || 'INTERVIEW_PREP');
     if (parts[2]) {
@@ -1602,7 +1590,6 @@ const MODE_INFO = {
   understand: 'Learn a problem or anything else until you can explain it back. No clock. Ask anything.',
   grill: 'Prove it: a timed mock on one problem. Every checkpoint, inside the cap, no hints. It is not nice.',
   patterns: 'Learn a pattern from zero, or drill recognising patterns in problems you have never seen.',
-  oa: 'Rehearse an online assessment: 4 questions in 70 minutes, CodeSignal-style, or one 20-minute implementation rep.',
   rescue: 'Fix your reds: find why each one failed, rebuild it, beat a near-variant, then Grill it.',
   rounds: 'Behavioral, system design, LLD and fundamentals: learn an item with a coach, or run a mock round.',
 };
@@ -1879,7 +1866,6 @@ function newInfoFor() {
     }
     return html;
   }
-  if (m === 'oa') return `<p class="sub">The clock starts when you press Start. Pick the question above the editor before you paste code, like on the real platform.</p>`;
   return '';
 }
 
@@ -1917,7 +1903,6 @@ function pickHtml() {
 function goLabel() {
   if (newSel.mode === 'chat') return 'Ask';
   if (newSel.mode === 'grill') return 'Start the clock';
-  if (newSel.mode === 'oa') return newSel.kind === 'rep' ? 'Start the rep' : 'Start the assessment';
   if (newSel.mode === 'rounds' && newSel.kind === 'mock') return 'Start the mock';
   if (newSel.mode === 'patterns' && newSel.kind === 'drill') return 'Start the drill';
   return 'Start';
@@ -1979,32 +1964,7 @@ function updateNewForm(rerender) {
   history.replaceState(null, '', newHash());
 }
 
-const RUN_WORD = { pass: 'Passed', wrong: 'Wrong answer', error: 'Error', tle: 'Time limit exceeded' };
-function runCardHtml(m) {
-  const r = m.run;
-  if (!r) return `<div class="gmsg run"><span class="who">Tests</span><div class="body">${esc(m.text)}</div></div>`;
-  const ex = r.rows.filter((x) => x.kind === 'example');
-  const rest = r.rows.filter((x) => x.kind !== 'example');
-  let html = `<div class="runhead"><b>${esc(r.q.toUpperCase())}: ${r.passed}/${r.total} tests passed</b><span class="gtag ${r.score >= 100 ? 'G' : r.score >= 50 ? 'Y' : 'R'}">${r.score}%</span></div>`;
-  html += '<ol class="runrows">';
-  ex.forEach((x, i) => {
-    html += `<li class="${x.status}"><span class="rs">${x.status === 'pass' ? '✓' : '✗'}</span><div><b>Example ${i + 1}</b> · ${esc(RUN_WORD[x.status])}${x.ms ? ` · ${x.ms} ms` : ''}
-      <div class="rio"><span>Input</span><code>${esc(x.args)}</code><span>Expected</span><code>${esc(x.want)}</code>${x.got !== undefined ? `<span>Your output</span><code>${esc(x.got)}</code>` : ''}</div>
-      ${x.error ? `<pre class="plain">${esc(x.error)}</pre>` : ''}${x.logs && x.logs.length ? `<pre class="plain">${esc(x.logs.join('\n'))}</pre>` : ''}</div></li>`;
-  });
-  html += '</ol><div class="runlocked">';
-  rest.forEach((x, i) => {
-    html += `<span class="lk ${x.status}" title="${x.kind === 'big' ? 'Large input' : 'Hidden test'} ${i + 1}: ${esc(RUN_WORD[x.status])}">${x.kind === 'big' ? 'L' : i + 1}</span>`;
-  });
-  const tle = rest.filter((x) => x.status === 'tle').length;
-  const err = rest.find((x) => x.status === 'error' && x.error);
-  html += `</div><p class="sub">Hidden tests are locked, as on CodeSignal${rest.some((x) => x.kind === 'big') ? ' (L = maximum-size input)' : ''}.${tle ? ` ${tle} hit the 4-second time limit.` : ''}</p>`;
-  if (err && !ex.some((x) => x.error === err.error)) html += `<pre class="plain">${esc(err.error)}</pre>`;
-  return `<div class="gmsg run"><span class="who">Tests</span><div class="body">${html}</div></div>`;
-}
-
 function agentMessageHtml(c, m) {
-  if (m.role === 'run') return runCardHtml(m);
   if (m.role === 'agent') return `<div class="gmsg bot ${c.mode}"><span class="who">${esc(speakerOf(c))}</span><div class="body">${md(m.text, true)}</div></div>`;
   const body = /```/.test(m.text) ? md(m.text, true) : `<pre class="plain">${esc(m.text)}</pre>`;
   return `<div class="gmsg you"><span class="who">You</span><div class="body">${body}</div></div>`;
@@ -2099,27 +2059,6 @@ function agentPanelHtml(c) {
     return `${checksHtml(c, 'Shown in your own words')}
       ${cat ? `<h3>Ladder</h3>${ladderHtml(cat)}<p class="sub"><a href="#/doc/PATTERNS/${slug(cat.patternsHeading)}">Pattern guide</a></p>` : ''}`;
   }
-  if (c.mode === 'oa') {
-    const n = c.kind === 'rep' ? 1 : 4;
-    let rows = '';
-    for (let i = 0; i < n; i++) {
-      const q = 'q' + (i + 1);
-      const sc = c.scores && q in c.scores ? c.scores[q] : null;
-      const cls = sc === null ? '' : sc >= 100 ? 'G' : sc >= 50 ? 'Y' : 'R';
-      rows += `<li><span class="t"><b>Q${i + 1}</b> ${esc((c.questions || [])[i] || '')}</span><span class="gtag ${cls}">${sc === null ? 'no submission' : sc + '%'}</span></li>`;
-    }
-    const done = c.done ? `<div class="gresult"><b>Score ${esc(c.result || '')}</b><span>Read the debrief, then drill what it names.</span></div>
-      <p class="gacts"><a class="btn" href="${newHash({ mode: 'oa', kind: c.kind, topic: '', lc: '' })}">Take another</a></p>` : endBtn('Submit and end the test', 'End the assessment now and get the debrief?');
-    const TESTS = {
-      building: 'Writing the hidden tests… you can start; a submission waits for them.',
-      ready: 'Real tests: your code runs against examples, hidden cases and maximum-size inputs (4 s limit).',
-      partial: 'Real tests for most questions; the proctor estimates the rest.',
-      failed: 'Hidden tests could not be built this time: the proctor estimates scores.',
-      none: c.messages.some((m) => m.role === 'agent') ? 'Hidden tests are written on your first submission.' : 'Hidden tests are written once the questions are out.',
-    };
-    const tests = c.done ? '' : `<p class="sub oatests">${esc(TESTS[c.tests] || '')}</p>`;
-    return `${clock}<h3>${n > 1 ? 'Questions' : 'Question'}</h3><ol class="oaq">${rows}</ol>${tests}${done}`;
-  }
   if (c.mode === 'rescue') {
     if (c.kind === 'triage') {
       const q = (c.queue || []).map((lc) => {
@@ -2177,17 +2116,6 @@ function applyAgentLayout() {
   if (bTl) bTl.textContent = agentLayout.tall ? 'Compact editor' : 'Expand editor';
 }
 
-const oaTarget = new Map();   // chat id -> which question the next message is for ('q1'.., or '' for a spec question)
-function oaSelectHtml(c) {
-  if (c.mode !== 'oa' || c.done || c.abandoned) return '';
-  const n = c.kind === 'rep' ? 1 : 4;
-  if (!oaTarget.has(c.id)) oaTarget.set(c.id, '');
-  const cur = oaTarget.get(c.id);
-  let b = '';
-  for (let i = 1; i <= n; i++) b += `<button type="button" class="fchip" data-oa-q="q${i}" aria-pressed="${cur === 'q' + i}">Submit Q${i}</button>`;
-  b += `<button type="button" class="fchip" data-oa-q="" aria-pressed="${cur === ''}">A question about the spec</button>`;
-  return `<div class="fchips oasel" role="group" aria-label="This message is">${b}</div>`;
-}
 function agentChatHtml(c) {
   const talk = canTalk(c);
   const sub = `${modeOf(c.mode).label} · started ${chatWhen(c.startedAt)}${c.lc ? ` · LC ${c.lc}` : ''}`;
@@ -2204,7 +2132,6 @@ function agentChatHtml(c) {
     ${agentStatus.signedIn ? '' : agentSignIn()}
     <div class="gchat" id="agentMessages">${agentMessagesHtml(c)}</div>
     <form class="gcompose ${agentLayout.tall ? 'tall' : ''}" id="agentForm">
-      ${oaSelectHtml(c)}
       <textarea id="agentInput" class="acompose" rows="5" placeholder="${c.done || c.abandoned ? 'This session is finished.' : 'Write your explanation or paste your code here… (Ctrl+Enter to send, Tab indents)'}" ${talk ? '' : 'disabled'}></textarea>
       <div class="gacts">
         <span class="sub">Ctrl+Enter to send · Tab indents</span>
@@ -2233,7 +2160,7 @@ async function viewAgent(sub) {
       agentNow = j ? j.chat : null;
     }
     if (!agentNow) { location.hash = '#/agent'; return null; }
-    setTimeout(pollOaTests, 0);
+    setTimeout(pollElsewhere, 0);
     const panel = agentPanelHtml(agentNow);
     const cls = ['agent', panel ? 'haspanel' : '', agentLayout.hideSb ? 'hide-sb' : '', agentLayout.hidePanel ? 'hide-panel' : ''].filter(Boolean).join(' ');
     return `<div class="${cls}">${agentSidebar(agentNow.id)}${agentChatHtml(agentNow)}${panel ? `<aside class="apanel"><div class="gside" id="agentPanel">${panel}</div></aside>` : ''}</div>`;
@@ -2255,39 +2182,28 @@ function scrollChatToEnd() {
   const el = $('#agentMessages');
   if (el) el.scrollTop = el.scrollHeight;
 }
-let oaPoll = null;
-// check back on the open chat while something is happening on the server that this page did not start: an OA's hidden
-// tests being written (the panel updates), or a reply being written from another tab or device (the chat updates)
-function pollOaTests() {
-  clearTimeout(oaPoll);
-  if (!agentNow) return;
-  const building = agentNow.mode === 'oa' && agentNow.tests === 'building';
-  const elsewhere = agentNow.busy && !isBusy(agentNow.id);
-  if (!building && !elsewhere) return;
+let agentPoll = null;
+// a reply is being written from another tab or device: check back until it arrives
+function pollElsewhere() {
+  clearTimeout(agentPoll);
+  if (!agentNow || !agentNow.busy || isBusy(agentNow.id)) return;
   const id = agentNow.id;
-  oaPoll = setTimeout(async () => {
-    if (!agentNow || agentNow.id !== id || isBusy(id)) return pollOaTests();
+  agentPoll = setTimeout(async () => {
+    if (!agentNow || agentNow.id !== id || isBusy(id)) return;
     const g = await getJson('/api/agent/chat?id=' + encodeURIComponent(id)).catch(() => null);
-    if (!g || !g.chat || !agentNow || agentNow.id !== id || isBusy(id)) return pollOaTests();
-    if (elsewhere && !g.chat.busy) { agentNow = g.chat; refreshAgent(); return; }   // that reply has arrived
-    agentNow.tests = g.chat.tests;
-    agentNow.busy = g.chat.busy;
-    const pan = $('#agentPanel'); if (pan) pan.innerHTML = agentPanelHtml(agentNow);
-    updateAgentClock();
-    pollOaTests();
-  }, elsewhere ? 3000 : 8000);
+    if (!agentNow || agentNow.id !== id || isBusy(id)) return;
+    if (g && g.chat && !g.chat.busy) { agentNow = g.chat; refreshAgent(); return; }
+    pollElsewhere();
+  }, 3000);
 }
 function refreshAgent() {
   if (!agentNow) return;
-  pollOaTests();
+  pollElsewhere();
   const msgs = $('#agentMessages'); if (msgs) msgs.innerHTML = agentMessagesHtml(agentNow);
   const pan = $('#agentPanel'); if (pan) pan.innerHTML = agentPanelHtml(agentNow);
   const talk = canTalk(agentNow);
   const inp = $('#agentInput'); if (inp) inp.disabled = !talk;
-  if (agentNow.done || agentNow.abandoned) {    // the session just ended: no question chips, and say so in the box
-    const sel = $('#agentForm .oasel'); if (sel) sel.remove();
-    if (inp) inp.placeholder = 'This session is finished.';
-  }
+  if (inp && (agentNow.done || agentNow.abandoned)) inp.placeholder = 'This session is finished.';
   const subBtn = $('#agentForm button[type="submit"]'); if (subBtn) subBtn.disabled = !talk;
   refreshAgentList();
   updateAgentClock();
@@ -2593,13 +2509,6 @@ document.addEventListener('click', async (e) => {
     if (!(await agentStart(mode, lc, '', topic, kind))) go.disabled = false;
     return;
   }
-  const oq = t.closest('[data-oa-q]');
-  if (oq && agentNow) {
-    oaTarget.set(agentNow.id, oq.dataset.oaQ);
-    document.querySelectorAll('[data-oa-q]').forEach((b) => b.setAttribute('aria-pressed', String(b === oq)));
-    if ($('#agentInput')) $('#agentInput').focus();
-    return;
-  }
   const c = agentNow;
   if (!c || agentId() !== c.id) return;
   if (t.closest('[data-agent-hint]')) agentSend('hint', '');
@@ -2698,9 +2607,7 @@ document.addEventListener('submit', async (e) => {
     if (!text || !id || !agentNow || isBusy(id)) return;
     box.value = '';
     try { localStorage.removeItem(ADRAFT + id); } catch {}
-    const q = agentNow.mode === 'oa' ? (oaTarget.get(id) || '') : '';
-    if (q) oaTarget.set(id, '');               // the next message is a spec question unless you pick a question again
-    agentSend('message', q ? `[Submission for ${q.toUpperCase()}]\n${text}` : text);
+    agentSend('message', text);
   }
 });
 

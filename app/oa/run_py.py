@@ -1,4 +1,4 @@
-# Runs Python for the OA simulator, in a child process started by app/oa_tests.js (which also enforces the time limit
+# Runs Python for the OA simulator, in a child process started by app/oa/runner.js (which also enforces the time limit
 # and gives it a bare environment with none of your variables).
 #
 # Before your code runs, an audit hook (PEP 578) refuses what a solution never needs: starting programs, network
@@ -6,8 +6,12 @@
 # (ctypes). Audit hooks cannot be removed once added. This is a strong guard for a local practice tool, not a
 # security boundary against a determined attacker: only run code you would run yourself.
 #
-# stdin: one JSON object { code, fn, tests: [argsJson, ...], limitMs }
-# stdout: one JSON line per test: { i, out?, error?, ms, logs }
+# stdin: one JSON object
+#   { mode: "run", io, code, fn, tests: [json, ...], limitMs } -> one JSON line per test: { i, out?, error?, ms, logs }
+#        io "function": each test is the argument list; out is the return value
+#        io "class":    each test is a list of calls [[method, ...args], ...] on one new object; out is the list of returns
+#        io "stdin":    each test is [text]; the whole program runs with that text as stdin; out is what it printed
+#   { mode: "check", code } -> one JSON line: { errors: [{ line, col, message }] }
 import contextlib
 import io
 import json
@@ -74,39 +78,114 @@ def _guard(event, args):
 
 def _error_text(e):
     lines = traceback.format_exception(type(e), e, e.__traceback__)
-    short = [l for l in lines if "oa_run.py" not in l]   # keep your own frames only
+    short = [l for l in lines if "run_py.py" not in l]   # keep your own frames only
     text = "".join(short).strip()
     return text[-500:] if len(text) > 500 else text
+
+
+def _run_file(code, ns):
+    exec(compile(code, "solution.py", "exec"), ns)
+
+
+def _load_error(e):
+    return ("Your code does not run: " + "".join(traceback.format_exception_only(type(e), e)).strip())[:500]
+
+
+def _check(code):
+    try:
+        compile(code, "solution.py", "exec")
+    except SyntaxError as e:                        # IndentationError and TabError included
+        emit({"errors": [{"line": e.lineno or 1, "col": e.offset or 1, "message": f"{type(e).__name__}: {e.msg}"}]})
+    except ValueError as e:
+        emit({"errors": [{"line": 1, "col": 1, "message": str(e)}]})
+    else:
+        emit({"errors": []})
+
+
+def _run_stdin(code, tests, limit_ms):
+    try:
+        program = compile(code, "solution.py", "exec")
+    except BaseException as e:
+        for i in range(len(tests)):
+            emit({"i": i, "error": _load_error(e), "ms": 0, "logs": []})
+        return
+    real_open = open
+    for i, test in enumerate(tests):
+        text = str(json.loads(test)[0])
+        raw_out = io.BytesIO()
+        out = io.TextIOWrapper(raw_out, encoding="utf-8", newline="\n", write_through=True)
+        sys.stdin = io.TextIOWrapper(io.BytesIO(text.encode("utf-8")), encoding="utf-8")
+        err = io.StringIO()
+
+        def _open(file, *a, **k):                   # open(0) is a common way to read all of stdin
+            return sys.stdin if file == 0 else real_open(file, *a, **k)
+
+        t0 = time.perf_counter()
+        error = None
+        try:
+            with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+                exec(program, {"__name__": "__main__", "open": _open})
+        except SystemExit as e:
+            if e.code not in (None, 0):
+                error = f"The program exited with code {e.code}."
+        except BaseException as e:
+            error = _error_text(e)
+        ms = round((time.perf_counter() - t0) * 1000)
+        logs = err.getvalue().splitlines()[:50]
+        if error:
+            emit({"i": i, "error": error, "ms": ms, "logs": logs})
+        else:
+            emit({"i": i, "out": json.dumps(raw_out.getvalue().decode("utf-8", "replace")), "ms": ms, "logs": logs})
+
+
+def _call(target, io_kind, name, test):
+    if io_kind != "class":
+        return target(*test)
+    obj = target()
+    out = []
+    for method, *args in test:
+        f = getattr(obj, method, None)
+        if not callable(f):
+            raise AttributeError(f"{name} has no method named {method}.")
+        out.append(f(*args))
+    return out
 
 
 def main():
     job = json.loads(sys.stdin.buffer.read().decode("utf-8"))
     tests = job.get("tests") or []
-    fn_name = job.get("fn") or "solution"
-    if not fn_name.isidentifier():
-        fn_name = "solution"
+    code = job.get("code") or ""
+    kind = job.get("io") or "function"
+    if job.get("mode") == "check":
+        _check(code)
+        return
+    name = job.get("fn") or "solution"
+    if not name.isidentifier():
+        name = "solution"
     sys.addaudithook(_guard)                        # from here on, the guard applies to everything
+    if kind == "stdin":
+        _run_stdin(code, tests, job.get("limitMs"))
+        return
     ns = {"__name__": "solution"}
     buf = io.StringIO()
     try:
         with contextlib.redirect_stdout(buf):
-            exec(compile(job.get("code") or "", "solution.py", "exec"), ns)
+            _run_file(code, ns)
     except BaseException as e:                      # the file itself does not run (SystemExit included)
-        msg = "Your code does not run: " + "".join(traceback.format_exception_only(type(e), e)).strip()
         for i in range(len(tests)):
-            emit({"i": i, "error": msg[:500], "ms": 0, "logs": []})
+            emit({"i": i, "error": _load_error(e), "ms": 0, "logs": []})
         return
-    fn = ns.get(fn_name)
-    if not callable(fn):
+    target = ns.get(name)
+    if not callable(target):
         for i in range(len(tests)):
-            emit({"i": i, "error": f"No function named {fn_name} was found.", "ms": 0, "logs": []})
+            emit({"i": i, "error": f"No {'class' if kind == 'class' else 'function'} named {name} was found.", "ms": 0, "logs": []})
         return
-    for i, args_json in enumerate(tests):
+    for i, test in enumerate(tests):
         buf = io.StringIO()
         t0 = time.perf_counter()
         try:
             with contextlib.redirect_stdout(buf):
-                result = fn(*json.loads(args_json))
+                result = _call(target, kind, name, json.loads(test))
             ms = (time.perf_counter() - t0) * 1000
             try:
                 out = json.dumps(result, allow_nan=False)

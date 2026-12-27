@@ -43,7 +43,7 @@ Learn: [PATTERNS.md §1 Hashing / frequency map](PATTERNS.md#1-hashing--frequenc
   - [ ] [383. Ransom Note](https://leetcode.com/problems/ransom-note/) (E) (warm-up, Codility style)
   - [ ] [205. Isomorphic Strings](https://leetcode.com/problems/isomorphic-strings/) (E)
 - Stretch
-  - [ ] [36. Valid Sudoku](https://leetcode.com/problems/valid-sudoku/) (M) (hashing over a matrix, a classic CodeSignal Q2/Q3 shape)
+  - [ ] [36. Valid Sudoku](https://leetcode.com/problems/valid-sudoku/) (M) (hashing over a matrix)
   - [ ] [41. First Missing Positive](https://leetcode.com/problems/first-missing-positive/) (H) (Codility's "MissingInteger" in hard mode. **Scotiabank / RBC** use Codility)
   - [ ] [136. Single Number](https://leetcode.com/problems/single-number/) (E) (5 minutes: the XOR trick, [§24](PATTERNS.md#24-bit-tricks-xor-and-n--n---1). **Meta**)
 
@@ -185,7 +185,7 @@ Learn: [§17 Design / OOP](PATTERNS.md#17-design--oop-build-then-extend), [§18 
   - [ ] [380. Insert Delete GetRandom O(1)](https://leetcode.com/problems/insert-delete-getrandom-o1/) (M)
   - [ ] [981. Time Based Key-Value Store](https://leetcode.com/problems/time-based-key-value-store/) (M)
   - [ ] **SetAll dictionary** (**Microsoft**, reported): design a map with `set(k,v)`, `get(k)`, `setAll(v)`, all O(1). Write it in `solutions/setall.js` with your own tests. (Hint: timestamps.)
-  - [ ] [54. Spiral Matrix](https://leetcode.com/problems/spiral-matrix/) (M) (matrix simulation = CodeSignal Q3 shape, **Databricks**)
+  - [ ] [54. Spiral Matrix](https://leetcode.com/problems/spiral-matrix/) (M) (matrix simulation, **Databricks**)
   - [ ] [48. Rotate Image](https://leetcode.com/problems/rotate-image/) (M)
   - [ ] **Practical P1: Dasher payout** ([practicals/p1-dasher-payout](practicals/p1-dasher-payout/README.md)), Levels 1-2, 45 min.
 - Stretch: [289. Game of Life](https://leetcode.com/problems/game-of-life/) (M), [68. Text Justification](https://leetcode.com/problems/text-justification/) (H) **Faire**, P1 Levels 3-4

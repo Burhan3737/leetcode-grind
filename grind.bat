@@ -1,9 +1,13 @@
 @echo off
 rem Double-click to open the Grind board and choose where to access it.
 cd /d "%~dp0"
-rem First run: install the Claude Agent SDK that the Agent tab uses (everything else works without it).
-if not exist "node_modules\@anthropic-ai\claude-agent-sdk" (
-  echo Installing the Agent tab's one dependency. This happens once.
+rem First run: install the Claude Agent SDK (Agent and OA Simulator) and the Monaco code editor (OA Simulator).
+rem Everything else works without them.
+set NEED=
+if not exist "node_modules\@anthropic-ai\claude-agent-sdk" set NEED=1
+if not exist "node_modules\monaco-editor" set NEED=1
+if defined NEED (
+  echo Installing what the Agent and the OA Simulator need. This happens once.
   call npm install --no-fund --no-audit
 )
 

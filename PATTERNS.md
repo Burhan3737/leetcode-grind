@@ -8606,7 +8606,7 @@ class Twitter:
 <!-- solved:end -->
 
 ## 18. Matrix simulation
-**Triggers:** "rotate", "spiral", "game of life", "gravity / falling blocks", "move pieces on a board". This is the classic CodeSignal **Q3**: not clever, just careful.
+**Triggers:** "rotate", "spiral", "game of life", "gravity / falling blocks", "move pieces on a board". Not clever, just careful. Some CodeSignal tests have asked one (mostly Capital One), but it is one topic among many there.
 
 **Worked example: [48. Rotate Image](https://leetcode.com/problems/rotate-image/)** (90° clockwise). Do it in two easy-to-check steps instead of one clever index formula:
 

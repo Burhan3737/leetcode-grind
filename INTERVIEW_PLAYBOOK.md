@@ -43,6 +43,8 @@ queue does this automatically) is how patterns actually stick.
 
 ### Platform-specific tactics
 
+Take a timed one in the app's **OA Simulator** tab. [OA_PLATFORMS.md](OA_PLATFORMS.md) has each platform's rules and sources.
+
 **CodeSignal GCA** (Uber, Databricks, Pinterest, Meta, Instacart, DoorDash, Faire practice): 4 questions / 70 min.
 - Q1 is easy (~5 min), Q2 easy-implementation (~10 min), **Q3 is a long, careful implementation** (string processing, command or rule simulation, records, sometimes a matrix),
   Q4 is the hardest (needs an O(n log n) or hashing insight).
@@ -56,6 +58,7 @@ reports describe the debugging part as an AI-assisted bug fix in a small repo.
   heap, prefix sums or a sliding window. Spend the first 5 minutes turning the story into: input → output → rules → tie-breaks.
   Reports suggest tests may be scored all-or-nothing, so edge cases matter (unverified forum claim).
 - Click "Run" against the sample tests, then **write your own edge case in custom input** before submitting.
+- **Your latest submission is the one scored, not your best.** Don't resubmit a worse version of a question you solved.
 - Amazon work-style survey: answer consistently, leaning to the Leadership Principles (ownership, customer focus, bias for action, dive deep).
 - Stripe: 1 practical coding question + 1 free-response written question. Write clean, readable code; the written answer must be concrete.
 

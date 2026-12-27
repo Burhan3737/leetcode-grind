@@ -7,6 +7,8 @@ progress.json
 notes/
 # Agent chats (Understand and Grill), one markdown file per chat
 chats/
+# OA simulator tests: questions, your code, results, one JSON file per test
+oa_sessions/
 # Your start date and language (created on first run)
 tools/config.json
 # Your own context for the Agent: goals, applications, results (me/profile.md is created from the template on first run)

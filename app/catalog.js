@@ -51,7 +51,7 @@ const PROBLEMS = [
   p(347, 'Top K Frequent Elements', 'top-k-frequent-elements', 'M', 'hashing', 'must', 86, ['Meta', 'Amazon', 'Google', 'Uber', 'Microsoft'], 'O(n) bucket approach or O(n log k) selection'),
   p(242, 'Valid Anagram', 'valid-anagram', 'E', 'hashing', 'must', 76, ['Amazon', 'Google', 'Microsoft', 'Meta'], 'Frequency counting warm-up; follow-up: Unicode'),
   p(217, 'Contains Duplicate', 'contains-duplicate', 'E', 'hashing', 'must', 74, ['Amazon', 'Google', 'Microsoft'], 'Set membership warm-up'),
-  p(36, 'Valid Sudoku', 'valid-sudoku', 'M', 'hashing', 'good', 70, ['Amazon', 'Uber', 'Google', 'Microsoft'], 'Classic CodeSignal Q2/Q3 grid validation shape'),
+  p(36, 'Valid Sudoku', 'valid-sudoku', 'M', 'hashing', 'good', 70, ['Amazon', 'Uber', 'Google', 'Microsoft'], 'Validate rows, columns and boxes with sets in one pass'),
   p(41, 'First Missing Positive', 'first-missing-positive', 'H', 'hashing', 'good', 68, ['Amazon', 'Google', 'Microsoft', 'Meta'], 'O(1) space in-place index placement; Codility classic'),
   p(383, 'Ransom Note', 'ransom-note', 'E', 'hashing', 'good', 58, ['Amazon', 'Microsoft'], 'Character budget check; clean OA warm-up'),
   p(205, 'Isomorphic Strings', 'isomorphic-strings', 'E', 'hashing', 'good', 56, ['Amazon', 'Google', 'Microsoft'], 'Bijection check in both directions'),
@@ -212,7 +212,7 @@ const PROBLEMS = [
   p(355, 'Design Twitter', 'design-twitter', 'M', 'design', 'good', 70, ['Amazon', 'Google', 'Meta'], 'K-way merge feed over recent posts'),
 
   // ==================== 18. Matrix & Command Simulation ====================
-  p(54, 'Spiral Matrix', 'spiral-matrix', 'M', 'simulation', 'must', 87, ['Databricks', 'Amazon', 'Microsoft', 'Google', 'Meta'], 'Shrinking 4-wall bounds; CodeSignal Q3 archetype'),
+  p(54, 'Spiral Matrix', 'spiral-matrix', 'M', 'simulation', 'must', 87, ['Databricks', 'Amazon', 'Microsoft', 'Google', 'Meta'], 'Shrinking 4-wall bounds'),
   p(48, 'Rotate Image', 'rotate-image', 'M', 'simulation', 'must', 84, ['Amazon', 'Microsoft', 'Google', 'Meta'], 'Transpose + reverse each row in-place'),
   p(874, 'Walking Robot Simulation', 'walking-robot-simulation', 'M', 'simulation', 'must', 82, ['Shopify', 'Databricks'], 'Shopify\'s #1 most repeated intern coding problem'),
   p(68, 'Text Justification', 'text-justification', 'H', 'simulation', 'good', 76, ['Google', 'Uber', 'Amazon', 'Airbnb'], 'Careful edge-case implementation; Faire/Google classic'),

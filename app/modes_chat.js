@@ -12,6 +12,7 @@ const { language, progress, transcript, noteOf, getCatalog, RESULT_WORDS, agentF
 const PROJECT_MAP = [
   ['PATTERNS.md', 'every catalog problem\'s worked solution and the pattern guides (search it by problem number or title)'],
   ['INTERVIEW_PLAYBOOK.md', 'how to run an interview, OA formats (CodeSignal and others), strategy'],
+  ['OA_PLATFORMS.md', 'how each online assessment platform works, with sources; the OA Simulator tab (#/oa) is built on it'],
   ['COMPANY_INTEL.md', 'what each Big Tech company asks and how their loops run'],
   ['INTERVIEW_PREP.md', 'the non-coding rounds: behavioral, system design, LLD, fundamentals'],
   ['rounds/<track>.md', 'Learn pages for each non-coding item (behavioral, system-design, lld-practical, cs-modern)'],
@@ -20,6 +21,7 @@ const PROJECT_MAP = [
   ['tracker.csv', 'their attempt log (also summarised below)'],
   ['notes/<date>.md', 'their journal notes, one file per day'],
   ['chats/<id>.md', 'their earlier agent chats (Understand, Grill, mocks, ...), one file each'],
+  ['oa_sessions/<id>.json', 'their OA Simulator tests: questions, code, results'],
   ['solutions/', 'their own attempt files'],
   ['toolkit/', 'the data-structure helpers they can use (ds.js, ds.py)'],
   ['practicals/', 'practical coding exercises with tests'],

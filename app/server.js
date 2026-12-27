@@ -21,7 +21,8 @@ const { getTracks } = require('./interview_tracks');
 const rounds = require('./rounds_learn');   // Learn pages for the interview-prep items (rounds/*.md)
 const notes = require('../tools/notes');
 require('./mode_kit').ensureProfile();   // first run: me/profile.md from me/_template.md (your own context, gitignored)
-const agent = require('./agent');   // the Agent: Understand and Grill chats (Claude Agent SDK); optional: needs npm install
+const agent = require('./agent');   // the Agent: chats in several modes (Claude Agent SDK); optional: needs npm install
+const oa = require('./oa/sessions');   // the OA simulator (#/oa): platform profiles, tests written by Claude, code runner
 
 const PORT = Number(process.env.PORT || 4321);
 const LAN_MODE = process.argv.includes('--lan') || process.argv.includes('--mobile');
@@ -123,6 +124,7 @@ const DOCS = {
   PATTERNS: 'PATTERNS.md',
   COMPANY_INTEL: 'COMPANY_INTEL.md',
   INTERVIEW_PLAYBOOK: 'INTERVIEW_PLAYBOOK.md',
+  OA_PLATFORMS: 'OA_PLATFORMS.md',
   JS_SURVIVAL_KIT: 'JS_SURVIVAL_KIT.md',
   PYTHON_SURVIVAL_KIT: 'PYTHON_SURVIVAL_KIT.md',
   RESEARCH: 'RESEARCH.md',
@@ -198,7 +200,7 @@ const readBody = (req) => new Promise((resolve, reject) => {
 
 // Writes only come from this app's own page. A web page on another site can send a "simple" cross-site POST (no
 // preflight) with a text/plain body; requiring a JSON content type and a same-origin Origin header refuses those, so
-// no other site you visit can start chats, change settings or submit OA code through this server.
+// no other site you visit can start chats, change settings or run OA code through this server.
 function crossSite(req) {
   const type = String(req.headers['content-type'] || '').split(';')[0].trim().toLowerCase();
   if (type !== 'application/json') return true;
@@ -222,6 +224,25 @@ function validateLog(b) {
   if (!/^[GYR]$/.test(b.result || '')) errors.push('Pick a result: G, Y or R.');
   if (!String(b.insight || '').trim()) errors.push('Write the one-line insight. It is the part you will remember.');
   return errors;
+}
+
+// the OA simulator's page files, and the Monaco editor from node_modules (served locally, no CDN)
+const STATIC = { '/oa.js': path.join(__dirname, 'oa', 'ui.js'), '/oa.css': path.join(__dirname, 'oa', 'ui.css') };
+const MONACO = path.join(ROOT, 'node_modules', 'monaco-editor', 'min');
+const TYPES = { '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.ttf': 'font/ttf', '.json': 'application/json', '.map': 'application/json' };
+function sendStatic(res, pathname) {
+  let file = STATIC[pathname];
+  let cache = 'no-store';
+  if (!file) {
+    file = path.join(MONACO, decodeURIComponent(pathname.slice('/vendor/monaco/'.length)));
+    const rel = path.relative(MONACO, file);
+    if (rel.startsWith('..') || path.isAbsolute(rel) || !TYPES[path.extname(file)]) return send(res, 404, { error: 'Not found' });
+    cache = 'max-age=86400';
+  }
+  let data;
+  try { data = fs.readFileSync(file); } catch { return send(res, 404, { error: 'Not found' }); }
+  res.writeHead(200, { 'Content-Type': TYPES[path.extname(file)], 'Cache-Control': cache });
+  return res.end(data);
 }
 
 const server = http.createServer(async (req, res) => {
@@ -248,6 +269,11 @@ const server = http.createServer(async (req, res) => {
     if (req.method === 'POST' && crossSite(req)) return send(res, 403, { error: 'Requests must come from the app itself.' });
     if (req.method === 'GET' && (url.pathname === '/' || url.pathname === '/index.html')) {
       return send(res, 200, fs.readFileSync(path.join(__dirname, 'index.html')), 'text/html; charset=utf-8');
+    }
+    if (req.method === 'GET' && (STATIC[url.pathname] || url.pathname.startsWith('/vendor/monaco/'))) return sendStatic(res, url.pathname);
+    if (url.pathname.startsWith('/api/oa/') && (req.method === 'GET' || req.method === 'POST')) {
+      const r = await oa.handle(req.method, url.pathname.slice('/api/oa/'.length), url.searchParams, req.method === 'POST' ? await readBody(req) : {});
+      return send(res, r.status, r.body);
     }
     if (req.method === 'GET' && url.pathname === '/api/state') return send(res, 200, state());
 

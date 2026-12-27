@@ -3,7 +3,6 @@
 //   understand  a tutor that teaches you a problem (or any topic) and checks you can explain it back
 //   grill       a brutal, timed interviewer that never gives the answer
 //   patterns    a coach that teaches one pattern from zero, or drills recognising patterns in unseen problems
-//   oa          an online-assessment simulator (CodeSignal-style 4 questions / 70 min, or one implementation rep)
 //   rescue      repairs your red and yellow problems: why it failed, re-derive, a near-variant, then the Grill
 //   rounds      the non-coding rounds (behavioral, system design, LLD, fundamentals): learn an item, or a mock
 //
@@ -228,12 +227,12 @@ ${what}`;
   },
 };
 
-const { PATTERNS_MODE, OA, RESCUE } = require('./modes_practice');
+const { PATTERNS_MODE, RESCUE } = require('./modes_practice');
 const { ROUNDS } = require('./modes_rounds');
 
 const { CHAT } = require('./modes_chat');
 
 // Chat comes first: it is the default mode
-const MODES = { chat: CHAT, understand: UNDERSTAND, grill: GRILL, patterns: PATTERNS_MODE, oa: OA, rescue: RESCUE, rounds: ROUNDS };
+const MODES = { chat: CHAT, understand: UNDERSTAND, grill: GRILL, patterns: PATTERNS_MODE, rescue: RESCUE, rounds: ROUNDS };
 
 module.exports = { MODES, TARGETS, TARGET_IDS, CAPS, DIFF, findProblem };

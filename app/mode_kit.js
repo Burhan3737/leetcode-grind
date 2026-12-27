@@ -137,7 +137,6 @@ function transcript(chat, youLabel, agentLabel, timed) {
   const lines = [];
   for (const m of chat.messages.slice(-60)) {
     const at = timed && m.role === 'you' && m.at ? ` [${fmtElapsed(Math.max(0, Math.floor((m.at - chat.startedAt) / 1000)))}]` : '';
-    if (m.role === 'run') { lines.push(`TEST RESULTS (run by the app): ${m.detail || m.text}`); continue; }
     // each message in its own delimiters, so text the candidate types can't pose as an app section or another speaker
     const body = String(m.text).slice(0, 50000).replace(/<\/?msg\b/gi, (x) => x.replace('<', '‹'));
     lines.push(`<msg from="${m.role === 'you' ? youLabel : agentLabel}"${at ? ` at="${at.trim().slice(1, -1)}"` : ''}>\n${body}\n</msg>`);

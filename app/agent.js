@@ -106,7 +106,7 @@ function openLoginTerminal() {
 //   ride on one <meta>{...}</meta> line at the end. The old JSON-schema output made the model write the whole reply
 //   twice (once as text, once inside the structured-output tool call) and showed nothing until both were done.
 // - effort: "medium" (Opus 5.5's own default and its recommended starting point) for the teaching modes, "high" for the
-//   modes that judge your work (Grill, OA Sim: a mode sets it with effort). agentEffort in tools/config.json
+//   mode that judges your work (Grill: a mode sets it with effort). agentEffort in tools/config.json
 //   (low | medium | high | xhigh | max) overrides every mode; agentModel there picks the model.
 // - Each turn is its own Claude Code process. A spare one is started ahead of your next message (see warm()),
 //   so the ~1.5 s process start-up is off the critical path.
@@ -355,9 +355,9 @@ process.on('exit', () => { if (spare) spare.abort.abort(); });
 const TURN_LIMIT_MS = 180000;
 
 // one run of Claude Code for one reply, on the spare process (spare) or a fresh one
-async function runOnce(sdk, options, prompt, spare, onText) {
+async function runOnce(sdk, options, prompt, spare, onText, limitMs = TURN_LIMIT_MS) {
   const abort = spare ? spare.abort : new AbortController();
-  const timer = setTimeout(() => abort.abort(), TURN_LIMIT_MS);   // counts the spare's start-up too
+  const timer = setTimeout(() => abort.abort(), limitMs);   // counts the spare's start-up too
   const st = { full: '', finalText: null, authFailed: false, errorText: '', noSpare: false, lookedUp: false };
   let shown = 0;
   const show = () => {
@@ -437,29 +437,28 @@ async function ask(mode, chat, event, onText) {
   return { out };
 }
 
-// a one-off call that the page never sees (the OA test author): system + prompt -> { text } | { error }
-async function askHidden(system, prompt, effort = 'high') {
+// a one-off call outside any chat (the OA simulator, app/oa/): system + prompt -> { text } | { error, needLogin? }
+async function askOnce(system, prompt, { effort = 'high', limitMs = TURN_LIMIT_MS } = {}) {
   const sdk = await loadSdk();
-  if (!sdk) return { error: 'the Claude Agent SDK is not installed' };
+  if (!sdk) return { error: 'the Claude Agent SDK is not installed (run npm install)' };
   const cfg = agentConfig({ effort });          // agentEffort in tools/config.json overrides this call too
   const model = cfg.model;
   const options = { systemPrompt: system, tools: [], settingSources: [], persistSession: false, maxTurns: 2, effort: cfg.effort, cwd: os.tmpdir() };
   const exe = claudeExe();
   if (exe) options.pathToClaudeCodeExecutable = exe;
   if (model) options.model = model;
-  const st = await runOnce(sdk, options, prompt, null, null);
-  if (st.authFailed) return { error: 'not signed in' };
+  const st = await runOnce(sdk, options, prompt, null, null, limitMs);
+  if (st.authFailed) { statusCache = null; return { error: 'you are not signed in to Claude', needLogin: true }; }
   if (st.finalText === null || !st.finalText.trim()) return { error: st.errorText || 'no response' };
   return { text: st.finalText };
 }
-CTX.askHidden = askHidden;
 
 // ---------------------------------------------------------------- chats: one markdown file each, in chats/
 // chats/2026-12-06_14-30-05_grill_two-sum.md
 // The first line is an HTML comment holding the chat as JSON (that is what the app reads).
 // Everything under it is the transcript, rewritten on every save, for you to read in any editor.
 const CHAT_DIR = path.join(ROOT, 'chats');
-const ID_RE = /^\d{4}-\d{2}-\d{2}_\d{2}-\d{2}-\d{2}_(chat|understand|grill|patterns|oa|rescue|rounds)_[a-z0-9-]{1,80}$/;
+const ID_RE = /^\d{4}-\d{2}-\d{2}_\d{2}-\d{2}-\d{2}_(chat|understand|grill|patterns|rescue|rounds)_[a-z0-9-]{1,80}$/;
 const HEAD = '<!-- agent-chat ';
 const RESULT = { G: 'Target hit', Y: 'Target missed', R: 'Gave up' };
 
@@ -526,8 +525,6 @@ function render(c) {
   for (const m of c.messages) {
     if (m.role === 'agent') {
       lines.push('', `**${mode.speaker}**`, '', m.text);
-    } else if (m.role === 'run') {
-      lines.push('', '**Tests**', '', m.text);
     } else {
       const f = fence(m.text);
       lines.push('', '**You**', '', f + 'text', m.text, f);
@@ -600,11 +597,9 @@ function blank(mode, prep, now) {
     startedAt: now, updatedAt: now, endedAt: 0,
     messages: [], met: [], hints: 0, done: false, gaveUp: false, abandoned: false, insight: '', result: '', pending: '',
     score: { right: 0, partial: 0, wrong: 0, asked: 0, misses: {} },   // patterns drill
-    questions: [], scores: {},                                         // oa
     queue: [], failures: {},                                           // rescue
     story: null,                                                       // rounds, behavioral
-    blueprint: prep.blueprint || null,                                 // oa: the topic of each question; patterns: the drill plan
-    lang: prep.lang || '',                                             // oa: the language, fixed at the start
+    blueprint: prep.blueprint || null,                                 // patterns: the drill plan
   };
   c.targets = mode.targets(c);
   c.caps = mode.caps ? mode.caps(c) : null;
@@ -621,12 +616,9 @@ function list() {
   return { status: 200, body: { chats: out } };
 }
 
-// what the page gets: the chat plus what is not stored in it (busy: a reply is being written right now; a mode may add
-// more, e.g. OA: whether its tests are ready)
+// what the page gets: the chat plus what is not stored in it (busy: a reply is being written right now)
 function view(c) {
-  const mode = MODES[c.mode];
-  const v = { ...c, busy: busy.has(c.id) };
-  return mode && mode.view ? { ...v, ...mode.view(c, CTX) } : v;
+  return { ...c, busy: busy.has(c.id) };
 }
 const busy = new Set();   // chat ids with a turn in progress: one at a time per chat
 
@@ -704,18 +696,6 @@ async function turnLocked(body, onText) {
   c.pending = event;
   save(c);                                     // your part is on disk before the reply comes
 
-  // a mode can answer some messages itself, without Claude (OA: a code submission is run against its tests)
-  if (mode.local && event === 'message') {
-    const handled = await mode.local(c, CTX);
-    if (!fs.existsSync(fileOf(c.id))) return bad(410, 'That chat was deleted.');
-    if (handled) {
-      c.pending = '';
-      save(c);
-      return { status: 200, body: { chat: view(c) } };
-    }
-    save(c);                                   // it may have added a test run for the proctor to read
-  }
-
   const r = await ask(mode, c, event, onText);
   if (!fs.existsSync(fileOf(c.id))) return bad(410, 'That chat was deleted.');
   if (r.needInstall) return { status: 503, body: { needInstall: true, error: 'The Claude Agent SDK is not installed. Run npm install in this folder, then restart the app.', chat: c } };
@@ -731,7 +711,6 @@ async function turnLocked(body, onText) {
   }
   c.pending = '';
   save(c);
-  if (mode.after) mode.after(c, event, CTX);   // background work after a reply (OA: write the hidden tests)
   warm(c);                                     // get a process ready for your next message
   return { status: 200, body: { chat: view(c) } };
 }
@@ -739,8 +718,6 @@ async function turnLocked(body, onText) {
 function remove(body) {
   if (!ID_RE.test(String(body.id || ''))) return bad(400, 'Unknown chat.');
   try { fs.unlinkSync(fileOf(body.id)); } catch { return bad(404, 'That chat was not found.'); }
-  const mode = MODES[String(body.id).match(ID_RE)[1]];
-  if (mode && mode.removed) mode.removed(body.id);
   busy.delete(String(body.id));
   return { status: 200, body: { ok: true } };
 }
@@ -788,7 +765,7 @@ function importLegacy(body) {
   return { status: 200, body: { imported: n } };
 }
 
-module.exports = { status, openLoginTerminal, list, get, start, turn, remove, importLegacy };
+module.exports = { askOnce, status, openLoginTerminal, list, get, start, turn, remove, importLegacy };
 
 // ---------------------------------------------------------------- npm run login / node app/agent.js status
 if (require.main === module) {
