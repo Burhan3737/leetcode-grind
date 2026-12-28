@@ -229,7 +229,7 @@ function visibleEnd(text) {
 // folder, is refused. canUseTool refuses anything the guard did not already settle.
 const ROOT_REAL = (() => { try { return fs.realpathSync(ROOT); } catch { return ROOT; } })();
 const { agentFolders } = require('./mode_kit');
-// the folders a look-up may read: this project, plus your own folders from agentFolders in tools/config.json
+// what a look-up may read: this project, plus your own folders and files from agentFolders in tools/config.json
 function readRoots() { return [ROOT_REAL, ...agentFolders()]; }
 const HIDDEN = /(^|[\\/])(\.env[^\\/]*|\.git|\.claude|\.agentTempWork|\.vscode|node_modules)([\\/]|$)/i;
 function inProject(p) {
@@ -253,7 +253,7 @@ function lookupAllowed(tool, input) {
   if (tool === 'Glob') return inProject(x.path) && typeof x.pattern === 'string' && !/(^|[\\/])\.\.([\\/]|$)|^[\\/]|^[a-z]:/i.test(x.pattern);
   return false;
 }
-const NOT_HERE = 'Only files inside this prep project (and the folders listed in agentFolders) can be read, and not .git, .claude, .env, node_modules or scratch folders. For an outside folder, pass it as the path argument rather than inside a glob pattern.';
+const NOT_HERE = 'Only files inside this prep project (and the folders and files listed in agentFolders) can be read, and not .git, .claude, .env, node_modules or scratch folders. For an outside folder, pass it as the path argument rather than inside a glob pattern.';
 async function lookupGuard(input) {
   if (!input || input.hook_event_name !== 'PreToolUse') return {};
   if (lookupAllowed(input.tool_name, input.tool_input)) return {};
@@ -303,7 +303,8 @@ function buildOptions(mode, chat) {
       maxTurns: 16,
       cwd: ROOT_REAL,
     });
-    const extra = agentFolders();
+    // folders only: the SDK takes no single files here, and lookupPermission already allows those
+    const extra = agentFolders().filter((p) => fs.statSync(p).isDirectory());
     if (extra.length) options.additionalDirectories = extra;
   }
   const exe = claudeExe();

@@ -6,7 +6,7 @@ Everything in me/ except this template is gitignored, so your details never reac
 
 The Agent (Chat, Understand and the Rounds coach and mocks) reads every .md file in me/ on every message. Keep it
 short and factual. Delete any section you don't need. Add more files (e.g. me/applications.md) if one gets long.
-Resumes and cover letters can stay where they are: list their folder under "agentFolders" in tools/config.json.
+Resumes and cover letters can stay where they are: list the folder or file under "agentFolders" in tools/config.json.
 -->
 
 ## Goal

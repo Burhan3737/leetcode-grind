@@ -172,19 +172,21 @@ function weakProblems() {
   return out;
 }
 
-// Your own folders outside this project that the Chat mode may read (read-only): "agentFolders" in tools/config.json,
-// which is gitignored, so the paths never reach the repo. Read fresh on every call. Only existing folders count, at
-// most 5, and never a drive root or your whole home folder.
-function agentFolders() {
-  let cfg = {};
-  try { cfg = JSON.parse(fs.readFileSync(path.join(ROOT, 'tools', 'config.json'), 'utf8')); } catch { return []; }
-  if (!Array.isArray(cfg.agentFolders)) return [];
+// Your own folders and files outside this project that the Chat mode may read (read-only): "agentFolders" in
+// tools/config.json, which is gitignored, so the paths never reach the repo. Read fresh on every call. A file is shared
+// on its own, without the folder it is in. Only existing paths count, at most 5, and never a drive root or your whole
+// home folder.
+function configuredFolders() {
+  try { return JSON.parse(fs.readFileSync(path.join(ROOT, 'tools', 'config.json'), 'utf8')).agentFolders; } catch { return []; }
+}
+function agentFolders(list = configuredFolders()) {
+  if (!Array.isArray(list)) return [];
   const home = (() => { try { return fs.realpathSync(require('os').homedir()); } catch { return ''; } })();
   const out = [];
-  for (const raw of cfg.agentFolders) {
+  for (const raw of list) {
     if (typeof raw !== 'string' || !raw.trim() || !path.isAbsolute(raw.trim())) continue;
     let real;
-    try { real = fs.realpathSync(raw.trim()); if (!fs.statSync(real).isDirectory()) continue; } catch { continue; }
+    try { real = fs.realpathSync(raw.trim()); } catch { continue; }
     if (path.parse(real).root === real) continue;                         // C:\ or /
     if (home && path.relative(real, home) === '') continue;               // the whole home folder
     if (!out.some((x) => path.relative(x, real) === '')) out.push(real);

@@ -31,9 +31,9 @@ Double-click **`grind.bat`**, or run `node app/server.js` and open **http://loca
     solutions, Learn pages, your notes, past chats, your code) with read-only look-ups. New files are visible as soon
     as they exist. It cannot read outside this folder, or `.git`, `.claude`, `.env*` and `node_modules`, and it cannot
     write, run commands or browse the web.
-    To let it read your own folders too (say, your resumes and job applications), list them in `tools/config.json`,
+    To let it read your own folders or single files too (say, your resumes or a profile), list them in `tools/config.json`,
     which is gitignored, so the paths stay on your machine:
-    `"agentFolders": ["C:\\path\\to\\your\\folder"]`. Up to 5 folders, read-only, with the same exclusions; a drive
+    `"agentFolders": ["C:\\path\\to\\folder", "C:\\path\\to\\profile.md"]`. Up to 5, read-only, with the same exclusions; a drive
     root or your whole home folder is ignored. Only the Chat mode uses them, and new files in them show up by themselves.
     **Your own context goes in `me/`** (gitignored): your goals, target companies, where each application stands, and
     assessment results. The first run creates `me/profile.md` from the committed `me/_template.md`; fill it in. Every

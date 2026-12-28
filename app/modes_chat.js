@@ -28,6 +28,13 @@ const PROJECT_MAP = [
   ['app/catalog.js', 'the problem catalog: patterns, tiers, company tags'],
 ];
 
+// how one of your own folders or files is listed for the agent
+function ownEntry(p) {
+  const st = fs.statSync(p);
+  if (!st.isDirectory()) return `${p} (a single file, ${Math.ceil(st.size / 1024)} KB)`;
+  return `${p}${path.sep}\n${fileTree(p).split('\n').map((l) => '  ' + l).join('\n')}`;
+}
+
 // Every file in the project, read fresh on every turn, so anything added later is visible with no code change.
 // Skips what the look-up guard refuses anyway (dot folders, node_modules). A folder with many files (chats/, notes/)
 // shows its newest few and a count; the agent can list the rest with Glob.
@@ -89,12 +96,14 @@ const CHAT = {
     const folders = agentFolders();
     const own = folders.length ? `
 
-THEIR OWN WORK FOLDERS (outside this project, read-only; they chose to share these)
+THEIR OWN WORK FOLDERS AND FILES (outside this project, read-only; they chose to share these)
 These hold their work context: resumes, cover letters, job applications and the like. Use them for anything about
 their background, experience, projects, applications or the roles they are going for (behavioral stories, "tell me
 about yourself", which company wants what). Use absolute paths here: Read with the full file path, and for Grep or
 Glob pass the folder as the path argument. Grep skips files a folder's .gitignore hides: Read those directly.
-${folders.map((f) => `${f}${path.sep}\n${fileTree(f).split('\n').map((l) => '  ' + l).join('\n')}`).join('\n\n')}` : '';
+A single file can be long: Grep it for its headings (^#) with the file as the path, then Read the parts you need with
+offset and limit. Nothing else in that file's folder can be read.
+${folders.map(ownEntry).join('\n\n')}` : '';
     return `You are the candidate's general assistant inside their coding-interview prep app (a local project on their
 machine). They can ask you anything: about a problem, a pattern, their progress, what to do next, an interview, a
 concept, their code, or something unrelated. There are no special rules in this mode: answer the way a sharp, honest

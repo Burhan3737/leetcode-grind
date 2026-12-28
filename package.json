@@ -10,7 +10,7 @@
     "remote": "node app/server.js --remote",
     "login": "node app/agent.js login",
     "agent-status": "node app/agent.js status",
-    "test": "node --test toolkit/ds.test.js app/oa/runner.test.js app/oa/sessions.test.js"
+    "test": "node --test toolkit/ds.test.js app/oa/runner.test.js app/oa/sessions.test.js app/agent_paths.test.js"
   },
   "repository": {
     "type": "git",
