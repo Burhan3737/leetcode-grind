@@ -14,6 +14,8 @@ tools/config.json
 # Your own context for the Agent: goals, applications, results (me/profile.md is created from the template on first run)
 me/*
 !me/_template.md
+# Anything made for one of your own applications: cheat sheets for a test you were sent, company prep, drafts
+private/
 # Your attempt files (node tools/new.js); the templates are shared
 solutions/*
 !solutions/_template.js

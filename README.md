@@ -102,6 +102,7 @@ can fork or pull this repo without ever committing your progress.
 | `tools/` | `log.js` (record an attempt), `review.js` (today's review queue + stats), `new.js` (scaffold a file) |
 | `tracker.csv` | Every attempt you make. Your stats and your personal cheat sheet (the `insight` column). |
 | `me/` | Your own context for the Agent: goals, applications, assessment results. Gitignored; start from `me/_template.md` (copied to `me/profile.md` on first run). |
+| `private/` | Anything made for one of your own applications: company prep, cheat sheets for a test you were sent, drafts. Gitignored. |
 | `notes/` | Your journal: one markdown file per day (`2026-12-03.md`). Written by the app's Journal and timer notes box. Hand edits are fine; keep the `<!-- section: ... -->` lines. |
 | `app/` | The Grind board web app (`server.js` + `index.html`, zero dependencies). `progress.json` stores task checkmarks. |
 
