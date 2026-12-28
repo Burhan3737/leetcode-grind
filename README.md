@@ -106,6 +106,11 @@ can fork or pull this repo without ever committing your progress.
 | `notes/` | Your journal: one markdown file per day (`2026-12-03.md`). Written by the app's Journal and timer notes box. Hand edits are fine; keep the `<!-- section: ... -->` lines. |
 | `app/` | The Grind board web app (`server.js` + `index.html`, zero dependencies). `progress.json` stores task checkmarks. |
 
+**Keeping personal details out of git.** Run `npm run hooks` once per clone. Every commit and push is then checked against
+your own list of private words in `me/private-terms.txt` (gitignored, one per line). A match stops the commit or push and
+shows where it is. Start a line with `ask:` for a word that is sometimes fine, like a company name: that one stops too,
+until you confirm with `git -c private.ok=true push`. It cannot read PDFs, Word files or images, so it asks about those.
+
 ---
 
 ## The rules (non-negotiable)
