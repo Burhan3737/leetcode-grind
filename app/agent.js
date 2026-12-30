@@ -13,6 +13,7 @@ const os = require('os');
 const { spawn, execFile } = require('child_process');
 const { ROOT } = require('../tools/csv');
 const { MODES, TARGETS, TARGET_IDS, CAPS, DIFF, findProblem } = require('./modes');
+const { drawing } = require('./draw/guide');   // what a mode is told about drawing (the page runs and shows the drawings)
 
 // ---------------------------------------------------------------- the SDK and its Claude executable
 let sdkPromise = null;
@@ -286,7 +287,7 @@ function buildOptions(mode, chat) {
   const { model, effort } = agentConfig(mode);
   const lookups = Array.isArray(mode.tools) && mode.tools.length > 0;
   const options = {
-    systemPrompt: mode.system(chat, CTX) + replyFormat(mode, chat),
+    systemPrompt: mode.system(chat, CTX) + drawing(chat) + replyFormat(mode, chat),
     tools: [],                 // talk only: no files, no shell, no web
     settingSources: [],        // ignore any CLAUDE.md / settings on this machine
     persistSession: false,     // nothing written to ~/.claude/projects

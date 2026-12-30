@@ -60,6 +60,12 @@ Double-click **`grind.bat`**, or run `node app/server.js` and open **http://loca
 
   The loop that gets you through interviews: **Understand** a problem until every checkpoint is green, then
   **Grill me on this** to prove it under the clock. A new chat also lists what's up next (reviews due, today's problems).
+  **It can draw.** When something moves or has a shape, the reply holds a picture you step through (Back, Next, Play, arrow
+  keys, full screen): arrays with pointers and windows, bars, hash maps, stacks, queues, heaps, grids and DP tables, trees,
+  linked lists, graphs, intervals, box diagrams and free sketches. The agent does not type the values: it writes a few lines of
+  the real algorithm, and the page runs them step by step, so you can put in **your own input** and watch it again. That code
+  runs in a sandbox in your browser with no network and no access to the app. Ask for one any time ("show me", "draw it").
+  Grill only draws your own approach failing; drills and mocks don't draw.
   Replies stream in as they are written. Effort is `medium` for the teaching modes and `high` for Grill;
   set `agentEffort` (or `agentModel`) in `tools/config.json` to override it for every mode.
   Runs on the Claude Agent SDK with your Claude account: `grind.bat` installs it on first run (or run `npm install`), then
@@ -104,7 +110,7 @@ can fork or pull this repo without ever committing your progress.
 | `me/` | Your own context for the Agent: goals, applications, assessment results. Gitignored; start from `me/_template.md` (copied to `me/profile.md` on first run). |
 | `private/` | Anything made for one of your own applications: company prep, cheat sheets for a test you were sent, drafts. Gitignored. |
 | `notes/` | Your journal: one markdown file per day (`2026-12-03.md`). Written by the app's Journal and timer notes box. Hand edits are fine; keep the `<!-- section: ... -->` lines. |
-| `app/` | The Grind board web app (`server.js` + `index.html`, no build step). `app/oa/` is the OA Simulator. `progress.json` stores task checkmarks. |
+| `app/` | The Grind board web app (`server.js` + `index.html`, no build step). `app/oa/` is the OA Simulator, `app/draw/` the Agent's drawings. `progress.json` stores task checkmarks. |
 
 **Keeping personal details out of git.** Run `npm run hooks` once per clone. Every commit and push is then checked against
 your own list of private words in `me/private-terms.txt` (gitignored, one per line). A match stops the commit or push and

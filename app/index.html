@@ -590,6 +590,7 @@ input.w100, select.w100 { width: 100%; }
 .err-screen { padding: 60px 0; max-width: 60ch; }
 </style>
 <link rel="stylesheet" href="/oa.css">
+<link rel="stylesheet" href="/draw.css">
 </head>
 <body>
 <header class="topbar">
@@ -658,6 +659,8 @@ input.w100, select.w100 { width: 100%; }
 </dialog>
 
 <script src="/oa.js"></script>
+<script src="/draw-kit.js"></script>
+<script src="/draw.js"></script>
 <script>
 // ===================================================================== state
 let S = null;
@@ -731,7 +734,8 @@ function inline(src) {
   return s;
 }
 
-function md(src, brk = false) {
+// draws: a ```draw block becomes a drawing (the Agent's replies only; mountDrawings() fills the slot)
+function md(src, brk = false, draws = false) {
   const lines = src.replace(/\r/g, '').split('\n');
   const out = [];
   let i = 0;
@@ -753,7 +757,7 @@ function md(src, brk = false) {
       if (si >= 0) { summary = buf[si].trim().replace(/^<summary>|<\/summary>$/g, '').replace(/<\/?b>/g, '**'); buf.splice(si, 1); }
       const lcId = id && id.match(/^lc-(\d+)$/);
       const back = lcId && currentDoc === 'PATTERNS' ? catalogBackLink(lcId[1]) : '';
-      out.push(`<details${id ? ` id="${esc(id)}"` : ''}><summary>${inline(summary)}</summary><div class="det">${back}${md(buf.join('\n'), brk)}</div></details>`);
+      out.push(`<details${id ? ` id="${esc(id)}"` : ''}><summary>${inline(summary)}</summary><div class="det">${back}${md(buf.join('\n'), brk, draws)}</div></details>`);
       i = j + 1; continue;
     }
     if (/^<\/?(details|summary)\b/.test(l.trim())) { i++; continue; }   // stray tags outside a <details> block
@@ -761,7 +765,10 @@ function md(src, brk = false) {
       const lang = (l.match(/^```(\w+)/) || [])[1] || '';
       const buf = []; i++;
       while (i < lines.length && !/^```/.test(lines[i])) buf.push(lines[i++]);
-      i++; out.push(`<pre${lang ? ` data-lang="${esc(lang)}"` : ''}><code>${esc(buf.join('\n'))}</code></pre>`); continue;
+      const open = i >= lines.length;
+      i++;
+      if (draws && lang === 'draw' && window.Draw) { out.push(Draw.slot(buf.join('\n'), open)); continue; }
+      out.push(`<pre${lang ? ` data-lang="${esc(lang)}"` : ''}><code>${esc(buf.join('\n'))}</code></pre>`); continue;
     }
     const h = l.match(/^(#{1,6})\s+(.*)$/);
     if (h) { const n = h[1].length; out.push(`<h${n} id="${slug(h[2])}">${inline(h[2])}</h${n}>`); i++; continue; }
@@ -769,7 +776,7 @@ function md(src, brk = false) {
     if (/^>/.test(l)) {
       const buf = [];
       while (i < lines.length && /^>/.test(lines[i])) buf.push(lines[i++].replace(/^>\s?/, ''));
-      out.push(`<blockquote>${md(buf.join('\n'), brk)}</blockquote>`); continue;
+      out.push(`<blockquote>${md(buf.join('\n'), brk, draws)}</blockquote>`); continue;
     }
     if (/^\s*\|/.test(l) && i + 1 < lines.length && isTableSep(lines[i + 1])) {
       const cells = (row) => row.trim().replace(/^\|/, '').replace(/\|$/, '').split(/(?<!\\)\|/).map((c) => inline(c.trim().replace(/\\\|/g, '|')));
@@ -1616,8 +1623,11 @@ function showLive(id, text) {
     if (!msgs) return;
     const nearEnd = msgs.scrollHeight - msgs.scrollTop - msgs.clientHeight < 80;
     const live = $('#agentLiveBody');
-    if (live) live.innerHTML = md(agentLive.get(agentNow.id), true);
+    const focused = document.activeElement;     // a control of a drawing in the reply: rebuilding the HTML takes its focus
+    if (live) live.innerHTML = md(agentLive.get(agentNow.id), true, true);
     else msgs.innerHTML = agentMessagesHtml(agentNow);
+    mountDrawings(live || msgs, true);
+    if (focused && focused !== document.activeElement && msgs.contains(focused)) focused.focus({ preventScroll: true });
     if (nearEnd) msgs.scrollTop = msgs.scrollHeight;
   }, 80);
 }
@@ -1965,7 +1975,7 @@ function updateNewForm(rerender) {
 }
 
 function agentMessageHtml(c, m) {
-  if (m.role === 'agent') return `<div class="gmsg bot ${c.mode}"><span class="who">${esc(speakerOf(c))}</span><div class="body">${md(m.text, true)}</div></div>`;
+  if (m.role === 'agent') return `<div class="gmsg bot ${c.mode}"><span class="who">${esc(speakerOf(c))}</span><div class="body">${md(m.text, true, true)}</div></div>`;
   const body = /```/.test(m.text) ? md(m.text, true) : `<pre class="plain">${esc(m.text)}</pre>`;
   return `<div class="gmsg you"><span class="who">You</span><div class="body">${body}</div></div>`;
 }
@@ -1976,7 +1986,7 @@ function agentMessagesHtml(c) {
   if (busy) {
     const live = agentLive.get(c.id);
     html += live
-      ? `<div class="gmsg bot ${c.mode}"><span class="who">${esc(speakerOf(c))}</span><div class="body" id="agentLiveBody">${md(live, true)}</div></div>`
+      ? `<div class="gmsg bot ${c.mode}"><span class="who">${esc(speakerOf(c))}</span><div class="body" id="agentLiveBody">${md(live, true, true)}</div></div>`
       : `<div class="gmsg bot ${c.mode} typing"><span class="who">${esc(speakerOf(c))}</span><div class="body"><p>…</p></div></div>`;
   }
   if (!busy && c.busy) {   // a reply is being written for this chat elsewhere (another tab or device): wait for it
@@ -1987,6 +1997,26 @@ function agentMessagesHtml(c) {
   }
   return html;
 }
+// put the drawings into their slots (app/draw/ui.js). A drawing arrives a moment later and is taller than its slot, so a
+// chat that was at the end stays at the end.
+function mountDrawings(root, live) {
+  if (!root || !window.Draw || !agentNow) return;
+  const id = agentNow.id;
+  Draw.mount(root, {
+    key: id,
+    live,
+    onFix(why) {
+      if (agentNow && agentNow.id === id && canTalk(agentNow)) agentSend('message', `The drawing did not work (${why}). Please fix it and draw it again.`);
+      else toast('This chat cannot take a message right now.');
+    },
+    onReady() { if (chatAtEnd) scrollChatToEnd(); },
+  });
+}
+let chatAtEnd = true;   // is the chat scrolled to its end? (kept while you scroll)
+document.addEventListener('scroll', (e) => {
+  const el = e.target;
+  if (el && el.id === 'agentMessages') chatAtEnd = el.scrollHeight - el.scrollTop - el.clientHeight < 80;
+}, true);
 function canTalk(c) { return agentStatus.signedIn && !c.done && !c.abandoned && !isBusy(c.id); }
 
 let agentChecksOpen = null;
@@ -2179,6 +2209,7 @@ async function viewAgent(sub) {
 }
 
 function scrollChatToEnd() {
+  chatAtEnd = true;
   const el = $('#agentMessages');
   if (el) el.scrollTop = el.scrollHeight;
 }
@@ -2200,6 +2231,7 @@ function refreshAgent() {
   if (!agentNow) return;
   pollElsewhere();
   const msgs = $('#agentMessages'); if (msgs) msgs.innerHTML = agentMessagesHtml(agentNow);
+  mountDrawings(msgs, isBusy(agentNow.id));
   const pan = $('#agentPanel'); if (pan) pan.innerHTML = agentPanelHtml(agentNow);
   const talk = canTalk(agentNow);
   const inp = $('#agentInput'); if (inp) inp.disabled = !talk;
@@ -2321,6 +2353,7 @@ function afterAgentRender() {
   try { const d = localStorage.getItem(ADRAFT + id) || ''; if (d && $('#agentInput')) $('#agentInput').value = d; } catch {}
   updateAgentClock();
   if (agentNow.caps && !agentNow.done && !agentNow.endedAt) startAgentTick();
+  mountDrawings($('#agentMessages'), isBusy(agentNow.id));
   scrollChatToEnd();
 }
 

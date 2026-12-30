@@ -226,8 +226,11 @@ function validateLog(b) {
   return errors;
 }
 
-// the OA simulator's page files, and the Monaco editor from node_modules (served locally, no CDN)
-const STATIC = { '/oa.js': path.join(__dirname, 'oa', 'ui.js'), '/oa.css': path.join(__dirname, 'oa', 'ui.css') };
+// the page files of the OA simulator and of the Agent's drawings, and the Monaco editor from node_modules (served locally, no CDN)
+const STATIC = {
+  '/oa.js': path.join(__dirname, 'oa', 'ui.js'), '/oa.css': path.join(__dirname, 'oa', 'ui.css'),
+  '/draw-kit.js': path.join(__dirname, 'draw', 'kit.js'), '/draw.js': path.join(__dirname, 'draw', 'ui.js'), '/draw.css': path.join(__dirname, 'draw', 'ui.css'),
+};
 const MONACO = path.join(ROOT, 'node_modules', 'monaco-editor', 'min');
 const TYPES = { '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.ttf': 'font/ttf', '.json': 'application/json', '.map': 'application/json' };
 function sendStatic(res, pathname) {
