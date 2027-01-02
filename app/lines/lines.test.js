@@ -262,7 +262,7 @@ describe('check', () => {
   it('js: a block line without its { says so, and a function the sandbox lacks is named as such', async () => {
     const open = await check('js', '739', 'while (waiting.length && temperatures[today] > temperatures[waiting.at(-1)])');
     assert.strictEqual(open.status, 'syntax');
-    assert.match(open.message, /^SyntaxError: .* This line has to open the block with \{\.$/);
+    assert.match(open.message, /^SyntaxError: .* \(line \d+\)\. This line has to open the block with \{\.$/);
     noSecrets(open);
     // a line that has its {, or a blank that opens no block, gets no such hint
     for (const [lc, line] of [['739', 'while (waiting.length && ) {'], ['78', 'res.push(path.slice(;']]) {

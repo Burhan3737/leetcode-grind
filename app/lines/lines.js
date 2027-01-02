@@ -97,7 +97,10 @@ async function check(lang, lc, line, { reveal = false } = {}) {
   const bad = graded[i];
   if (lang === 'py' && !pyCommand()) return result({ ok: false, status: 'no-python', message: bad.error });
   if (bad.status === 'error' && bad.error.startsWith('Your code does not run: ')) {
-    return result({ ok: false, status: 'syntax', message: shortError(bad.error) + (missingBrace(lang, entry, line) ? ' This line has to open the block with {.' : '') });
+    let message = shortError(bad.error);
+    // the error ends with its line number, not with a full stop
+    if (missingBrace(lang, entry, line)) message = `${message.replace(/\.$/, '')}. This line has to open the block with {.`;
+    return result({ ok: false, status: 'syntax', message });
   }
   const failing = { args: entry.tests[i].args, expected: entry.tests[i].out };
   let message = 'The result is wrong for this input.';

@@ -2,7 +2,7 @@
   "name": "leetcode-grind",
   "version": "1.0.0",
   "private": true,
-  "description": "A 14-day coding-interview plan with a local web app: plan, timer, notebook, worked solutions, the Agent (a general chat plus five coaching and mock-interview modes), an OA simulator for seven platforms, and Learn pages for the non-coding rounds.",
+  "description": "Coding-interview practice with a local web app: problems by pattern with a spaced review queue, a critical-line drill, notes, worked solutions, the Agent (a general chat plus five coaching and mock-interview modes), an OA simulator for seven platforms, Learn pages for the non-coding rounds, and object-design and AI-round exercises.",
   "type": "commonjs",
   "scripts": {
     "start": "node app/server.js",

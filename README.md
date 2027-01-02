@@ -1,30 +1,62 @@
-# LeetCode Grind: the 14-day system
+# LeetCode Grind
 
-**Goal:** pass the OA and the coding rounds for co-ops and internships at companies like Amazon, Shopify, Google, Microsoft, Meta,
-Uber, Lyft, DoorDash, Stripe and the rest of the list, **in JavaScript (or Python: everything exists in both), starting from rusty, in 14 days.**
+Practice for coding interviews and online assessments (OAs), for internships and new-grad roles, in JavaScript or Python.
+It is a catalog of LeetCode problems grouped by pattern, a local web app that schedules your re-solves from what you log,
+and practice for the other rounds. The idea is to learn **patterns, not problems**, and to solve each one again from blank
+until you own it. No plan can guarantee an offer.
 
-**The bet:** these companies don't ask "all of LeetCode". Across every reported intern process for your targets,
-the same ~15 patterns cover nearly everything (see the heatmap in [COMPANY_INTEL.md](COMPANY_INTEL.md)). So we learn
-**patterns, not problems**: ~70 core problems, each solved, logged, and **re-solved from blank** on a spaced schedule
-until you own it. Volume without retention is how people grind 300 problems and still freeze.
+## Start
+You need [Node.js](https://nodejs.org). Double-click **`grind.bat`** (Windows; it asks where you want to open the app), or run
+`node app/server.js` and open **http://localhost:4321**.
 
-**Honest framing:** no plan can guarantee an offer. Interviews have variance, and some depend on team matching and
-headcount. What this system does guarantee, if you follow it, is that **coding skill won't be the reason you
-don't get one.** On Day 14 you'll be able to clear the OA format each company uses and handle a live medium out loud.
+The problems, review queue, guides, notes and critical-line drill need no install. The Agent and the OA Simulator need
+`npm install` (`grind.bat` runs it the first time) and a Claude account or API key.
+
+## The daily loop
+1. **Review first.** Open **Problems → Review queue** (or run `node tools/review.js`) and solve everything due again from a
+   blank file. Log each one.
+2. **Learn one pattern.** Read its section in [PATTERNS.md](PATTERNS.md) and type the template twice from memory.
+3. **Solve new problems** of that pattern, easy ones first, with the **Timer**. Follow
+   [the protocol and time caps](INTERVIEW_PLAYBOOK.md#time-caps-practice).
+4. **Log every attempt** as Green, Yellow or Red, with a one-line insight ("sorted + pair → two pointers from both ends").
+5. **Talk-aloud rep.** Solve one of yesterday's problems in a plain text editor, out loud, as in
+   [the 45-minute script](INTERVIEW_PLAYBOOK.md#the-45-minute-live-round-script). Record it and listen to two minutes.
+
+Short on time? Do 1 and 3. While you practise, turn off code completion and AI help (the AI-round exercises below are the
+exception): you are training what you must do alone.
+
+### When a problem comes back
+Your last results decide it.
+
+| Your log | It is due again |
+|---|---|
+| Red | the next day |
+| Yellow | in 3 days |
+| Green | in 7 days |
+| Green twice in a row | in 28 days, as a **later check** |
+| Green three times in a row | never: it is retired |
+
+An Easy that you have only ever solved green skips one step: a later check after the first green, retired after the second.
+At most two later checks show on a day, after everything else that is due.
+
+On a yellow or red you can also tag **what went wrong** (missed the pattern, edge cases, too slow and so on). The app,
+`review.js` and the Agent show what you have missed lately.
 
 ---
 
-## The Grind board (web app)
-Double-click **`grind.bat`**, or run `node app/server.js` and open **http://localhost:4321**. No install needed.
-- **Problems**: the whole catalog, mixed with the pattern hidden (**Blind Practice**) or grouped **By Pattern**, with search
-  and filters. Each problem has **Timer** (a stopwatch that warns you at the time caps) and **Log** (writes the same
-  `tracker.csv` the terminal tools use). Its **Review queue** sub-tab lists what is due to re-solve.
-- **Interview Prep**: every behavioral, system design, LLD and fundamentals item has a **Learn page** (what the
-  interviewer scores, the material, a worked example, common mistakes, the follow-ups you will get, an exercise). They
-  live in `rounds/*.md`, and each item has buttons to learn it with the coach or run a mock.
+## The app
+- **Problems**: the catalog, **Blind Practice** (mixed, pattern hidden) or **By Pattern**, in two tiers (Must Do, Good to Do),
+  with search and filters. Each problem has **Timer** (warns you at the time caps) and **Log**, which writes the same
+  `tracker.csv` as the terminal tool. The **Review queue** sub-tab lists what is due.
+- **Critical line** (a button beside the problem list): a working solution with one line missing. Type the line and it runs
+  against tests, in the language picked in the header (Python needs Python 3). It is not an attempt and nothing is saved.
+- **Interview Prep**: behavioral, system design, LLD and fundamentals. Every item has a **Learn page** with what the
+  interviewer scores, a worked example, common mistakes, follow-ups and an exercise, and buttons to learn it with the coach
+  or run a mock. The pages live in `rounds/*.md`.
 - **Agent**: chats with Claude about your prep, listed in a sidebar like any chat app (search them, filter by mode,
   reopen and continue them). Six modes:
-  - **Chat** (the default): ask anything, with no coaching rules. Every turn it knows your full attempt log, your
+  - **Chat** (the default): ask anything. A new chat is **Straight answers** or **Hints first** (on a practice problem it
+    gives one hint or question at a time, and holds back the approach until you have tried and asked twice). Every turn it knows your full attempt log, your
     progress, the catalog and a fresh listing of every file in this project, and it can read any of them (worked
     solutions, Learn pages, your notes, past chats, your code) with read-only look-ups. New files are visible as soon
     as they exist. It cannot read outside this folder, or `.git`, `.claude`, `.env*` and `node_modules`, and it cannot
@@ -76,116 +108,78 @@ Double-click **`grind.bat`**, or run `node app/server.js` and open **http://loca
   process on your machine. Scoring, locking, timers and button names follow the platform. You get a report with every
   hidden test, the reference solution and a debrief. The topics are drawn at random from researched lists and nothing about you is used.
   [OA_PLATFORMS.md](OA_PLATFORMS.md) says what is official, what is reported and what is assumed. Tests are saved in `oa_sessions/`.
-- **Notebook**: every attempt you have logged, with your insight lines, searchable.
-- **Journal**: your learning notes, one page per day. The **Timer** opens a notes box under the problem, so you can
-  write down approaches, dead ends and what clicked *while* you work. Each day also has a "What I learned today" section
-  for techniques and patterns. Notes save as you type to `notes/YYYY-MM-DD.md`, plain markdown you can also open in VS Code.
-  The search covers all your days.
-- **Patterns**, **Companies** and **Guides**: the markdown guides in this repo, rendered.
-- The app reads the guides and `tracker.csv` live: edit the markdown or log from the terminal, refresh, and it's there.
+- **Notebook**: every logged attempt with its insight, searchable.
+- **Journal**: one markdown page of notes per day, saved to `notes/` as you type. The **Timer** opens a notes box under the
+  problem.
+- **Patterns**, **Companies** and **Guides**: the markdown guides in this repo.
 
-**Your data stays on your machine.** The first run creates `tools/config.json` (your settings). Your attempt log (`tracker.csv`),
-task checkmarks (`progress.json`), journal (`notes/`), Agent chats (`chats/`), OA tests (`oa_sessions/`), solution files and `config.json` are all in `.gitignore`, so you
-can fork or pull this repo without ever committing your progress.
+The app reads the guides and `tracker.csv` on every refresh, so you can edit or log from the terminal too.
 
-## Start here (in order)
-1. This file (10 min)
-2. [ROADMAP.md](ROADMAP.md): an optional 14-day order with every problem linked, if you want one.
-3. [JS_SURVIVAL_KIT.md](JS_SURVIVAL_KIT.md): the 12 JS traps that silently fail OAs (10 min, re-read on Day 7).
-   Interviewing in Python instead? Read [PYTHON_SURVIVAL_KIT.md](PYTHON_SURVIVAL_KIT.md), set `"language": "py"` in
-   `tools/config.json`, and pick **Python** in the app's header so Patterns shows Python code. Decide by Day 2.
-4. [PATTERNS.md](PATTERNS.md): read the section for the pattern you are practising.
-5. [INTERVIEW_PLAYBOOK.md](INTERVIEW_PLAYBOOK.md): the solving protocol (now), the OA and live-round scripts (Day 7+)
-6. [COMPANY_INTEL.md](COMPANY_INTEL.md): what each company asks + company packs
+## Other practice
+- [Object-design drills](practicals/lld-drills/README.md): five small designs with tests, in JavaScript and Python.
+- [AI-round exercises](practicals/ai-rounds/README.md): for rounds where an assistant is allowed. Fix bugs in small apps,
+  build a problem in parts, and work from a vague request.
+- Build-then-extend practicals with levels and tests, in `practicals/`: Dasher payout, in-memory database, banking system.
 
-Background, not needed to start: [RESEARCH.md](RESEARCH.md), the GitHub frequency data behind the problem choices and
-what changed because of it.
+## Commands
+Run them in the project folder. Use `python3` if that is what your computer calls Python.
 
-| Folder | What it is |
-|---|---|
-| `toolkit/ds.js` | Heap, Queue, UnionFind + helpers. JS doesn't have them. **You'll type Heap from memory by Day 8.** |
-| `toolkit/ds.py` | Python equivalent: how to use `heapq` / `deque`, plus `UnionFind`, `freq`, `grid`, `lower_bound` (Python has the heap and queue built in) |
-| `solutions/` | One file per attempt (`node tools/new.js` creates `.js` or, with `--py` or the config setting, `.py`) |
-| `practicals/` | Three multi-level "build then extend" problems with tests: Dasher payout (DoorDash), in-memory DB and banking system (CodeSignal's multi-level format: Instacart, Intuit, Stripe-style) |
-| `tools/` | `log.js` (record an attempt), `review.js` (today's review queue + stats), `new.js` (scaffold a file) |
-| `tracker.csv` | Every attempt you make. Your stats and your personal cheat sheet (the `insight` column). |
-| `me/` | Your own context for the Agent: goals, applications, assessment results. Gitignored; start from `me/_template.md` (copied to `me/profile.md` on first run). |
-| `private/` | Anything made for one of your own applications: company prep, cheat sheets for a test you were sent, drafts. Gitignored. |
-| `notes/` | Your journal: one markdown file per day (`2026-12-03.md`). Written by the app's Journal and timer notes box. Hand edits are fine; keep the `<!-- section: ... -->` lines. |
-| `app/` | The Grind board web app (`server.js` + `index.html`, no build step). `app/oa/` is the OA Simulator, `app/draw/` the Agent's drawings. `progress.json` stores task checkmarks. |
+```bash
+node app/server.js                           # the app on http://localhost:4321 (same as npm start)
+npm run mobile                               # also reachable from your phone on the same Wi-Fi
+npm run remote                               # from anywhere, behind a passcode link (needs cloudflared)
+npm run login                                # sign in to Claude for the Agent and OA Simulator (after npm install)
+npm run agent-status                         # am I signed in?
+node tools/new.js 49 group-anagrams          # creates solutions/0049-group-anagrams.js from the template
+node tools/new.js 49 group-anagrams --py     # the same in Python
+node solutions/0049-group-anagrams.js        # runs your tests
+node tools/log.js 49 "Group Anagrams" hashing M 22 G "key = sorted chars; map key -> list"
+node tools/log.js 3 "Longest Substring Without Repeating Characters" sliding-window M 40 R "move left past the repeat" --mistake=edge-cases
+node tools/review.js                         # what is due today and your weak patterns
+node toolkit/ds.test.js                      # checks the toolkit (Python: python toolkit/test_ds.py)
+node practicals/p1-dasher-payout/test.js 2   # practical, levels 1-2 (Python: python practicals/p1-dasher-payout/test.py 2)
+node practicals/lld-drills/run.js logger     # a design drill, with --py for Python
+node practicals/ai-rounds/run.js lost-and-found 1   # an AI-round exercise, ticket 1
+npm test                                     # the project's own tests
+```
+
+Patterns for `log.js`: `hashing two-pointers sliding-window prefix-sum stack binary-search linked-list tree-dfs tree-bfs
+bst heap intervals graph-grid graph-bfs topo-sort union-find dijkstra design simulation trie monotonic-deque line-sweep bits
+dp-1d dp-2d backtracking greedy string practical`. Mistake tags: `pattern insight implementation edge-cases complexity speed`.
+
+Solving on LeetCode itself is fine, and quicker against hidden tests. Still log the attempt: the review queue is the point.
+
+## Your data
+It stays in this folder. Your attempt log (`tracker.csv`), settings (`tools/config.json`), checkmarks (`progress.json`),
+journal (`notes/`), Agent chats (`chats/`), OA tests (`oa_sessions/`), solutions and exercise copies (`work/`) are all in
+`.gitignore`, so you can fork or pull without committing your progress. What you send the Agent or the OA Simulator goes to
+Claude.
 
 **Keeping personal details out of git.** Run `npm run hooks` once per clone. Every commit and push is then checked against
 your own list of private words in `me/private-terms.txt` (gitignored, one per line). A match stops the commit or push and
 shows where it is. Start a line with `ask:` for a word that is sometimes fine, like a company name: that one stops too,
 until you confirm with `git -c private.ok=true push`. It cannot read PDFs, Word files or images, so it asks about those.
 
----
+## Guides
+- [PATTERNS.md](PATTERNS.md): every pattern with its template, and worked solutions.
+- [INTERVIEW_PLAYBOOK.md](INTERVIEW_PLAYBOOK.md): how to solve under time, and what to do when
+  [an OA invite arrives](INTERVIEW_PLAYBOOK.md#an-oa-invite-just-landed).
+- [JS_SURVIVAL_KIT.md](JS_SURVIVAL_KIT.md): the JavaScript traps that fail OAs. For Python read
+  [PYTHON_SURVIVAL_KIT.md](PYTHON_SURVIVAL_KIT.md), set `"language": "py"` in `tools/config.json` and pick **Python** in the
+  app's header.
+- [COMPANY_INTEL.md](COMPANY_INTEL.md): what companies ask, with sources. [INTERVIEW_PREP.md](INTERVIEW_PREP.md): the
+  non-coding rounds.
+- [ROADMAP.md](ROADMAP.md): an optional 14-day order with every problem linked, if you want one.
+- [RESEARCH.md](RESEARCH.md): the data behind the problem choices.
 
-## The rules (non-negotiable)
-1. **No AI while practising.** Turn off Copilot/autocomplete for this folder (VS Code: click the Copilot icon in the
-   status bar → disable for workspace; or `"github.copilot.enable": {"*": false}` in `.vscode/settings.json`).
-   You're rebuilding the muscle that years of AI-assisted work let go. OAs are proctored, and Scotiabank bans AI outright.
-2. **Timer on every problem.** Caps in [INTERVIEW_PLAYBOOK.md](INTERVIEW_PLAYBOOK.md#time-caps-practice). When you hit
-   the cap: read the approach (not the code), close it, write it yourself, log it **R**. No shame. That's the system working.
-3. **Log every attempt, honestly.** G/Y/R drives the review queue. Logging a Y as G only hurts you.
-4. **The review queue comes first every day.** Re-solving yesterday's reds from a blank file is worth more than new problems.
-5. **Write the one-line insight.** "Sorted + pair → two pointers from both ends." That line is what you'll remember in the interview.
-6. **Sleep ≥ 7 hours.** Memory consolidation happens in sleep. An all-nighter undoes the spaced repetition.
-
-## The daily loop
-
-**Full day (~6 h).** Do this on most days:
-| Block | Time | What |
-|---|---|---|
-| 1. Review | 30-60 min | `node tools/review.js` → re-solve everything due, from a **blank file** (`node tools/new.js` makes a fresh `.r2.js`). Log each. |
-| 2. Learn | 30 min | Read today's [PATTERNS.md](PATTERNS.md) section. **Type the template twice from memory** in a scratch file. |
-| 3. Core | 2.5-3 h | Today's core problems in [ROADMAP.md](ROADMAP.md), in order (they're sequenced easy → hard). Protocol + timer. |
-| — | 15 min | Break. Walk. Away from the screen. |
-| 4. Stretch / mock | 1 h | Stretch problems, or the mock if today has one. |
-| 5. Talk-aloud rep (Day 6+) | 20 min | One problem out loud, plain editor, phone recording (below). |
-| 6. Close | 10 min | `node tools/review.js` → check stats, check off ROADMAP boxes, write 3 lines in the Journal's "What I learned today", note tomorrow's first problem. |
-
-**Minimum day (~3 h)**, when life happens: Block 1 + Block 3 (core only) + Block 6. **Never zero.** One bad day is
-fine. Two zero days in a row breaks the spaced repetition.
-
-### The talk-aloud rep (from Day 6)
-Live rounds fail for people who can solve the problem but can't **think out loud while coding**. Once a day: pick a
-problem you solved yesterday, open a plain text editor (no autocomplete, don't run it), start a voice recorder,
-and do the full [45-minute script](INTERVIEW_PLAYBOOK.md#the-45-minute-live-round-script) as if an interviewer were
-there. Listen to 2 minutes of it back. You'll hear the silences. Fixing those silences is the skill.
-
-## Commands
-```bash
-node tools/new.js 49 group-anagrams          # creates solutions/0049-group-anagrams.js from the template, start timer
-node tools/new.js 49 group-anagrams --py     # same, as solutions/0049-group-anagrams.py (Python track)
-node solutions/0049-group-anagrams.js        # runs your tests
-node tools/log.js 49 "Group Anagrams" hashing M 22 G "key = sorted chars; Map key -> list"
-node tools/review.js                         # what's due today + weak patterns
-node toolkit/ds.test.js                      # sanity check for the toolkit (Python: python toolkit/test_ds.py)
-node practicals/p1-dasher-payout/test.js 2   # practical, levels 1-2 (Python: python practicals/p1-dasher-payout/test.py 2)
-```
-Patterns for `log.js`: `hashing two-pointers sliding-window prefix-sum stack binary-search linked-list tree-dfs
-tree-bfs bst heap intervals graph-grid graph-bfs topo-sort union-find dijkstra design simulation trie monotonic-deque line-sweep bits dp-1d dp-2d
-backtracking greedy string practical`
-
-**Using LeetCode directly?** Totally fine (and faster for submitting against hidden tests). Solve on LeetCode, then
-still run `node tools/log.js`. The tracker is the system, the editor isn't.
-
-## Checkpoints: are you on track?
-| When | Target | If you miss it |
-|---|---|---|
-| Day 3 | Easy problems mostly G; you can name the pattern within 2 min for Day 1-3 problems | Cut stretch, add a minimum-day review session |
-| Day 5 (mini-mock) | Both mini-mock problems solved in 45 min | Day 6 morning: redo Days 1-4 reds before trees |
-| Day 7 (Mock #1) | Q1 + Q2 solved in 70 min | Normal at this point. Q3/Q4 come with Phase 2. |
-| Day 10 (Mock #2) | Q1 + Q2 + partial Q3 | Day 11: swap 2 core problems for re-solving your weakest pattern |
-| Day 14 (Final) | Q1 + Q2 + Q3 (or Q4) in 70 min; ≥ 70% of patterns at ≥ 50% green in `review.js` | Maintenance mode targets your weakest 2 patterns first |
-
-## If you fall behind
-- **Never skip the review queue to catch up on new problems.** Drop stretch first, then the last core problem of the day.
-- If you're more than 1 day behind by Day 8: **drop Day 12 (DP/backtracking) to a half day.** It's the lowest-yield
-  day for your target list.
-- If an OA invite arrives: [INTERVIEW_PLAYBOOK.md → "An OA invite just landed"](INTERVIEW_PLAYBOOK.md#an-oa-invite-just-landed).
-
-## Optional spend
-**LeetCode Premium (one month)** is worth it *only once an invite arrives*: it unlocks company-tagged problem lists
-sorted by recent frequency. Not needed before then. The roadmap only uses free problems.
+## Folders
+| Folder | What it is |
+|---|---|
+| `toolkit/` | `ds.js` (Heap, Queue, UnionFind and helpers, which JavaScript lacks) and `ds.py` |
+| `solutions/` | One file per attempt |
+| `practicals/` | The practicals, object-design drills and AI-round exercises |
+| `tools/` | `log.js`, `review.js`, `new.js` |
+| `me/` | Your own context for the Agent (gitignored; `me/profile.md` is made from `me/_template.md` on first run) |
+| `private/` | Anything made for one of your own applications: company prep, cheat sheets for a test you were sent, drafts. Gitignored |
+| `notes/` | The journal, one file per day (`2026-12-03.md`). Hand edits are fine; keep the `<!-- section: ... -->` lines |
+| `app/` | The web app, no build step. `app/oa/` OA Simulator, `app/lines/` critical-line drill, `app/draw/` the Agent's drawings |

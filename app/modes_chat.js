@@ -25,7 +25,11 @@ const PROJECT_MAP = [
   ['oa_sessions/<id>.json', 'their OA Simulator tests: questions, code, results'],
   ['solutions/', 'their own attempt files'],
   ['toolkit/', 'the data-structure helpers they can use (ds.js, ds.py)'],
-  ['practicals/', 'practical coding exercises with tests'],
+  ['practicals/', 'practical coding exercises with tests (the user writes in solution.* or work/; _solutions/ holds answers)'],
+  ['practicals/lld-drills/', 'five small object-design drills; README.md has the list and commands'],
+  ['practicals/ai-rounds/', 'exercises for AI-allowed rounds; do not give away their bugs unless asked'],
+  ['app/lines/', 'the critical-line drill (#/lines): type the one missing line; bank.js holds the answers'],
+  ['tools/schedule.js', 'the review rules: when a logged problem is due again'],
   ['app/catalog.js', 'the problem catalog: patterns, tiers, company tags'],
 ];
 
