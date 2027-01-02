@@ -135,7 +135,7 @@ Learn: [§9 Tree BFS](PATTERNS.md#9-tree-bfs-level-order), [§10 BST](PATTERNS.m
   - [ ] [235. LCA of a BST](https://leetcode.com/problems/lowest-common-ancestor-of-a-binary-search-tree/) (M)
 - [ ] **FULL MOCK OA #1 (70 min, CodeSignal format):** LeetCode → Contest → pick any *Weekly Contest* from 2025 →
   "Virtual Contest". Do it with a **70-minute** timer (not 90): that's the CodeSignal GCA format used by **Uber,
-  Databricks, Pinterest, Meta, Instacart, DoorDash**. Follow the OA playbook. Afterwards, log every problem (R if unsolved).
+  Databricks, Pinterest, DoorDash** (Meta in some reports). Follow the OA playbook. Afterwards, log every problem (R if unsolved).
 - Talk-aloud rep: 98, out loud.
 
 ### Day 8 (Thu Dec 10): Heaps / Top-K + Intervals

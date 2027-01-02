@@ -6,7 +6,7 @@ Compiled from LeetCode company-frequency data, dated 2025-26 online-assessment r
 
 | Company | OA platform & format | Live rounds | Style | Priority pack |
 |---|---|---|---|---|
-| **Amazon** | HackerRank. Interns (official): coding ~70 min + work style ~15 + survey ~5, **no Work Simulation**. Coding, then repository section (HackerRank). *Reported:* **1 algorithm problem + 1 repo bug fix** with limited AI; some get 2 algorithm problems | 1-2 × 45-60 min: 1 DSA problem + Leadership Principles behavioral each | 2026 OA coding = **long story problems: greedy + sort + heap, prefix sums, sliding window** (not the 2019-era classics). Live: LC medium | Amazon |
+| **Amazon** | HackerRank. Interns (official): coding ~70 min + work style ~15 + survey ~5, **no Work Simulation**. Coding, then repository section (HackerRank). *Reported:* **1 algorithm problem + 1 repo bug fix** with limited AI; one 2026 report had 2 algorithm problems | 1-2 × 45-60 min: 1 DSA problem + Leadership Principles behavioral each | 2026 OA coding = **long story problems: greedy + sort + heap, prefix sums, sliding window** (not the 2019-era classics). Live: LC medium | Amazon |
 | **Shopify** | "Shopify Assessments" (~1 h): Criteria cognitive test + CoderPad coding (some report 3 problems, all tests must pass). Most repeated item: **robot-on-a-grid command simulation** (LC 874 is Shopify's #1; 3 sources). Single reports: a DP question, a short "Ruby only" snippet | **Craft** (pair programming or project deep dive; may be "no AI / AI optional / AI required") → **Life Story** (decides offer) | LC easy-medium + practical | Practical |
 | **Google** | Sometimes an OA + a **work-style questionnaire** (2026 reports) | 2 × 45 min in a **plain doc, no IDE**, + host matching | LC medium-hard: **graphs, trees, hashing, DP, intervals** | Google |
 | **Microsoft** | Online coding assessment | Virtual rounds, team match | LC easy-medium: **LRU cache, rotated sorted array, linked-list reversal, O(1) setAll dictionary** | Microsoft |
@@ -18,7 +18,7 @@ Compiled from LeetCode company-frequency data, dated 2025-26 online-assessment r
 | **Pinterest** | CodeSignal GCA 4 Q / 70 min (some: HackerRank) | Interns (official, 2024): 30-min recruiter call, then **1 × 60-min technical**. Reported topics, LC medium-hard: **graphs/DFS, DP, heaps, hashing** | LC medium-hard | Google (similar) |
 | **Databricks** | **CodeSignal 4 Q / 70 min, camera on; OA is the main gate** | Algorithmic + implementation rounds | **Grid simulation, tree ancestors (LCA), hit counter / time windows** (#1 is Design Hit Counter), IP-range queries, small-class implementation | Marketplace + matrix and design problems |
 | **Instacart** | **Updated (2026 reports):** CodeSignal **multi-level industry assessment** (banking system, worker payroll, task manager) + a full-stack **AI-pairing** assessment. Older reports: 4-Q GCA | CoderPad live (no debugger), onsite 2 coding | Multi-level "build then extend" + arrays/hashmaps at speed | **Practical** (P3 banking first) |
-| **NVIDIA** | **Varies by team.** Official: coding exercises are usually on HackerRank. Reported: 2-3 problems, sometimes with multiple choice | Interns: typically **phone interviews only** (official). Reported: LC easy-medium, **linked-list palindrome O(1) space**, edge cases, complexity | Fundamentals | Microsoft (similar) |
+| **NVIDIA** | **Varies by team** (reported): 2-3 problems, sometimes with multiple choice | Interns: typically **phone interviews only**; an interview may include a coding exercise, usually on HackerRank (official). Reported: LC easy-medium, **linked-list palindrome O(1) space**, edge cases, complexity | Fundamentals | Microsoft (similar) |
 | **Wealthsimple** | **No OA**: video submission | 1 h pair programming (**OOP modelling: stocks / portfolio**) + project review | Practical, collaboration scored | Practical |
 | **Faire** | Optional CodeSignal practice | 1 h pair programming: **text justification, interval counting, in-memory file system**, likes system | Practical medium | Practical |
 | **Cohere** | Python string-parsing OA | **Debugging rounds** + coding | Practical + debugging | Practical |
@@ -125,6 +125,8 @@ problems that are distinctive to Google or common across several companies.
   [SDE II assessment page](https://atoz.amazon/en-us/jobs/hiring-process/online-assessment/software-development-engineer-ii),
   [HackerRank's Amazon page](https://candidatesupport.hackerrank.com/articles/1494260168-preparing-for-your-amazon-oa);
   [Meta hiring process](https://www.metacareers.com/hiring-process/);
+  [Shopify on its three AI modes](https://internships.shopify.com/pages/zero-experience-infinite-leverage) (June 2026);
+  [Instacart AI usage guide](https://www.instacart.careers/ai-usage-guide);
   [Pinterest intern and new-grad process](https://www.pinterestcareers.com/life-at-pinterest-blog/interviewing/interview-process-general-software-engineering-interns-and-new-grads/) (April 2024);
   [NVIDIA how we hire](https://www.nvidia.com/en-us/about-nvidia/careers/how-we-hire/) (it also says unapproved AI tools such as ChatGPT disqualify you)
 - Official pages that we could only read as search excerpts (January 2027): DoorDash

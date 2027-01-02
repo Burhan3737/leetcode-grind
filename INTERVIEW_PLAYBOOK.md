@@ -45,6 +45,7 @@ queue does this automatically) is how patterns actually stick.
 ### Platform-specific tactics
 
 Take a timed one in the app's **OA Simulator** tab. [OA_PLATFORMS.md](OA_PLATFORMS.md) has each platform's rules and sources.
+Sources for the company facts on this page are listed in [COMPANY_INTEL.md](COMPANY_INTEL.md#sources).
 
 **CodeSignal GCA** (Uber, Databricks, Pinterest, DoorDash, Faire practice, Meta in some reports): 4 questions / 70 min.
 - Q1 is easy (~5 min), Q2 easy-implementation (~10 min), **Q3 is a long, careful implementation** (string processing, command or rule simulation, records, sometimes a matrix),
@@ -57,13 +58,14 @@ Take a timed one in the app's **OA Simulator** tab. [OA_PLATFORMS.md](OA_PLATFOR
 
 Amazon's intern test (Amazon's student page, checked January 2027): coding ~70 min, work style ~15 min, survey ~5 min, and
 **no Work Simulation** (that is in the full-time test). HackerRank's Amazon page describes a Coding section, then a Code Repository
-section. Candidates report that interns get 1 algorithm problem + 1 bug fix in that repository; some still get 2 algorithm problems.
+section. Candidates report that interns get 1 algorithm problem + 1 bug fix in that repository; one 2026 report had 2 algorithm problems.
 - **Finish Coding before you open the repository section: you cannot go back.**
 - You choose the repository framework when you open the invite and cannot change it. Pick the one you know best, and try the sample test.
 - Amazon's student page: do not copy and paste, and **never press print screen**: the session ends and you are locked out.
 - No AI in Coding. The repository assistant, if the test has it, guides you but does not write full solutions. It does not count
   towards the score, but the evaluator can read the conversation.
-- Each coding question has 2 sample and 13 hidden tests, and output must match exactly, so remove debug prints.
+- Each coding question has 2 sample and 13 hidden tests, and output must match exactly. HackerRank says debug output does not
+  affect the score, but if the question expects printed output, remove your debug prints.
 - Reports say Amazon's 2026 coding questions are **long story problems** (warehouse, VM rentals, deliveries) that reduce to sort + greedy +
   heap, prefix sums or a sliding window. Spend the first 5 minutes turning the story into: input → output → rules → tie-breaks.
   Reports suggest tests may be scored all-or-nothing (unverified forum claim), so edge cases matter.
@@ -120,9 +122,9 @@ well. Discuss trade-offs; you don't always need to code it.
 
 ### AI-allowed rounds (Amazon, Meta, Shopify and others)
 Officially, Meta says many of its interviews now include an AI assistant, Amazon's assessment can have one in its repository section, and
-Shopify uses three modes: no AI, AI optional, AI mandatory. We found no company that says officially which **intern** round allows
+Shopify describes three modes (no AI, AI optional, AI mandatory) and says it is still working this out. We found no company that says officially which **intern** round allows
 AI, so assume it is banned unless that round's instructions allow it. Some assistants only explain (you find and write the fix);
-others write code (you set the scope and review it).
+others write code (you set the scope and review it). Sources: [COMPANY_INTEL.md](COMPANY_INTEL.md#sources).
 
 The rule here is simple: you **own and verify every line**. Prompt with a clear spec, read the output
 critically, write tests, catch the model's mistake out loud. Never paste and submit. (Shopify's Farhan Thawar: "AI does not
