@@ -16,7 +16,7 @@ const path = require('path');
 const { ROOT, PROGRESS, readRows, appendRow, today, dayNumber, readConfig, saveConfig } = require('../tools/csv');
 const { MISTAKES, isMistake, unknownMistake } = require('../tools/mistakes');
 const { analyze } = require('../tools/schedule');
-const { parseRoadmap, parseSolved } = require('./roadmap');
+const { parseSolved } = require('./roadmap');
 const { getCatalog } = require('./catalog');
 const { getTracks } = require('./interview_tracks');
 const rounds = require('./rounds_learn');   // Learn pages for the interview-prep items (rounds/*.md)
@@ -147,8 +147,6 @@ function state() {
   const { start, language } = readConfig();
   const catalog = getCatalog();
   const prepTracks = getTracks();
-  let legacy = { days: [], phases: [] };
-  try { legacy = parseRoadmap(ROOT); } catch { /* optional */ }
   return {
     now,
     start,
@@ -162,8 +160,6 @@ function state() {
     },
     prepTracks,
     learnIds: [...rounds.allPages().keys()],
-    days: legacy.days,
-    phases: legacy.phases,
     solved: parseSolved(ROOT),          // lc -> PATTERNS.md section that holds its worked solution
     rows,
     ...analyze(rows, now),

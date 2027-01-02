@@ -59,6 +59,13 @@ describe('server', () => {
     assert.deepStrictEqual(s.misses, { window: 0, tagged: 0, counts: [] });
     assert.deepStrictEqual(s.rows, []);
   });
+  it('sends no old day-by-day plan, and a solution link for every catalog problem that has one', async () => {
+    const s = await (await fetch(base + '/api/state')).json();
+    assert.ok(!('days' in s) && !('phases' in s), 'state still has days or phases');
+    // which catalog problems have a worked solution at all is checked in tools/guides.test.js
+    const written = fs.readFileSync(path.join(ROOT, 'PATTERNS.md'), 'utf8');
+    assert.deepStrictEqual(s.catalog.problems.filter((p) => written.includes(`<details id="lc-${p.lc}">`) && !s.solved[p.lc]).map((p) => p.lc), []);
+  });
   it('saves a tag with a log and gives it back', async () => {
     const res = await post('/api/log', { ...ATTEMPT, mistake: 'edge-cases' });
     assert.strictEqual(res.status, 200);

@@ -8,7 +8,7 @@ problem and say **"this is a sliding window"** within 2 minutes. Each section ha
   Trace it yourself on paper first, then check against the table. (Every table was produced by running the code.)
 - **Same pattern, different costume**: other problem statements that are secretly the same pattern. Cover the arrow and
   name the pattern yourself. Each problem number links to its worked solution
-- **Solved problems for this pattern** (end of each section): every roadmap problem for the pattern, plus the costume
+- **Solved problems for this pattern** (end of each section): the practice problems for the pattern, plus the costume
   problems, solved the same way as the worked example. They're collapsed, so try the problem first and open it after
 - **Template**: JavaScript and Python skeletons. Practise the one for **your** interview language (the app's language
   switch hides the other). Type it from memory on the day you learn it, then again the next morning
@@ -145,9 +145,9 @@ return res
 Try each one before opening it. Inside: the input, the key idea, a step-by-step trace from running the code, and the solution.
 
 <details id="lc-1">
-<summary><b>1. Two Sum</b> (Easy, Day 0)</summary>
+<summary><b>1. Two Sum</b> (Easy)</summary>
 
-**[1. Two Sum](https://leetcode.com/problems/two-sum/)** (Easy, Day 0). This is the worked example at the top of this section, so the step-by-step trace is up there. Full solution:
+**[1. Two Sum](https://leetcode.com/problems/two-sum/)** (Easy). This is the worked example at the top of this section, so the step-by-step trace is up there. Full solution:
 
 ```js
 function twoSum(nums, target) {
@@ -172,9 +172,9 @@ def twoSum(nums, target):
 </details>
 
 <details id="lc-217">
-<summary><b>217. Contains Duplicate</b> (Easy, Day 0)</summary>
+<summary><b>217. Contains Duplicate</b> (Easy)</summary>
 
-**[217. Contains Duplicate](https://leetcode.com/problems/contains-duplicate/)** (Easy, Day 0). `nums = [5, 1, 8, 1, 3]`.
+**[217. Contains Duplicate](https://leetcode.com/problems/contains-duplicate/)** (Easy). `nums = [5, 1, 8, 1, 3]`.
 
 Comparing every pair is O(n²). **Key idea:** keep a set of values seen so far. The first value that is already in the set is a duplicate, so you can stop right there.
 
@@ -212,9 +212,9 @@ def containsDuplicate(nums):
 </details>
 
 <details id="lc-242">
-<summary><b>242. Valid Anagram</b> (Easy, Day 0)</summary>
+<summary><b>242. Valid Anagram</b> (Easy)</summary>
 
-**[242. Valid Anagram](https://leetcode.com/problems/valid-anagram/)** (Easy, Day 0). `s = "aacc"`, `t = "ccac"`.
+**[242. Valid Anagram](https://leetcode.com/problems/valid-anagram/)** (Easy). `s = "aacc"`, `t = "ccac"`.
 
 Sorting both strings and comparing works in O(n log n). **Key idea:** count the letters of `s`, then subtract the letters of `t`. If the lengths match and no count ever goes below 0, every count ends at 0.
 
@@ -261,9 +261,9 @@ def isAnagram(s, t):
 </details>
 
 <details id="lc-49">
-<summary><b>49. Group Anagrams</b> (Medium, Day 1)</summary>
+<summary><b>49. Group Anagrams</b> (Medium)</summary>
 
-**[49. Group Anagrams](https://leetcode.com/problems/group-anagrams/)** (Medium, Day 1). `strs = ["eat", "tea", "tan", "ate", "nat", "bat"]`.
+**[49. Group Anagrams](https://leetcode.com/problems/group-anagrams/)** (Medium). `strs = ["eat", "tea", "tan", "ate", "nat", "bat"]`.
 
 Comparing every pair of words is O(n²). **Key idea:** anagrams have the same letters, so sorting a word's letters gives a key that every anagram shares. Group words in a hashmap by that key.
 
@@ -314,9 +314,9 @@ def groupAnagrams(strs):
 </details>
 
 <details id="lc-347">
-<summary><b>347. Top K Frequent Elements</b> (Medium, Day 1)</summary>
+<summary><b>347. Top K Frequent Elements</b> (Medium)</summary>
 
-**[347. Top K Frequent Elements](https://leetcode.com/problems/top-k-frequent-elements/)** (Medium, Day 1). `nums = [5, 7, 5, 9, 7, 5]`, `k = 2`.
+**[347. Top K Frequent Elements](https://leetcode.com/problems/top-k-frequent-elements/)** (Medium). `nums = [5, 7, 5, 9, 7, 5]`, `k = 2`.
 
 Counting and then sorting by count is O(n log n); a heap of size k is O(n log k). **Key idea:** a count is between 1 and n, so put each number in bucket `count`, then walk the buckets from n down until you have k numbers. That is O(n).
 
@@ -383,9 +383,9 @@ def topKFrequent(nums, k):
 </details>
 
 <details id="lc-128">
-<summary><b>128. Longest Consecutive Sequence</b> (Medium, Day 1)</summary>
+<summary><b>128. Longest Consecutive Sequence</b> (Medium)</summary>
 
-**[128. Longest Consecutive Sequence](https://leetcode.com/problems/longest-consecutive-sequence/)** (Medium, Day 1). `nums = [100, 4, 200, 1, 3, 2]`.
+**[128. Longest Consecutive Sequence](https://leetcode.com/problems/longest-consecutive-sequence/)** (Medium). `nums = [100, 4, 200, 1, 3, 2]`.
 
 Sorting first costs O(n log n), and the problem asks for O(n). **Key idea:** put everything in a set. Only a number with no `num - 1` in the set starts a run, so count up from those numbers only. Each number is then counted once in total.
 
@@ -434,9 +434,9 @@ def longestConsecutive(nums):
 </details>
 
 <details id="lc-383">
-<summary><b>383. Ransom Note</b> (Easy, Day 1)</summary>
+<summary><b>383. Ransom Note</b> (Easy)</summary>
 
-**[383. Ransom Note](https://leetcode.com/problems/ransom-note/)** (Easy, Day 1). `ransomNote = "aab"`, `magazine = "baca"`.
+**[383. Ransom Note](https://leetcode.com/problems/ransom-note/)** (Easy). `ransomNote = "aab"`, `magazine = "baca"`.
 
 Searching the magazine for each letter and crossing it out is O(m · n). **Key idea:** count the magazine's letters once, then spend one count per letter of the note. A count that is already 0 means the note can't be built.
 
@@ -483,9 +483,9 @@ def canConstruct(ransomNote, magazine):
 </details>
 
 <details id="lc-205">
-<summary><b>205. Isomorphic Strings</b> (Easy, Day 1)</summary>
+<summary><b>205. Isomorphic Strings</b> (Easy)</summary>
 
-**[205. Isomorphic Strings](https://leetcode.com/problems/isomorphic-strings/)** (Easy, Day 1). `s = "badc"`, `t = "baba"`.
+**[205. Isomorphic Strings](https://leetcode.com/problems/isomorphic-strings/)** (Easy). `s = "badc"`, `t = "baba"`.
 
 The mapping must be one-to-one in both directions. **Key idea:** keep two maps, `s → t` and `t → s`, and check both at every position. The trap is checking only one direction: then `"badc"` and `"baba"` wrongly pass.
 
@@ -533,9 +533,9 @@ def isIsomorphic(s, t):
 </details>
 
 <details id="lc-36">
-<summary><b>36. Valid Sudoku</b> (Medium, Day 1, stretch)</summary>
+<summary><b>36. Valid Sudoku</b> (Medium)</summary>
 
-**[36. Valid Sudoku](https://leetcode.com/problems/valid-sudoku/)** (Medium, Day 1, stretch). The top three rows below; rows 3 to 8 are empty (`.`).
+**[36. Valid Sudoku](https://leetcode.com/problems/valid-sudoku/)** (Medium). The top three rows below; rows 3 to 8 are empty (`.`).
 
 ```
 5 . . | . 3 . | . . .
@@ -607,9 +607,9 @@ def isValidSudoku(board):
 </details>
 
 <details id="lc-41">
-<summary><b>41. First Missing Positive</b> (Hard, Day 1, stretch)</summary>
+<summary><b>41. First Missing Positive</b> (Hard)</summary>
 
-**[41. First Missing Positive](https://leetcode.com/problems/first-missing-positive/)** (Hard, Day 1, stretch). `nums = [3, 4, -1, 1]`.
+**[41. First Missing Positive](https://leetcode.com/problems/first-missing-positive/)** (Hard). `nums = [3, 4, -1, 1]`.
 
 A set of the values is O(n) time but O(n) space, and sorting is O(n log n); the problem wants O(n) time and O(1) space. **Key idea:** the answer is in `1..n + 1`, so use the array itself as the set. Swap each value `v` in `1..n` to index `v - 1` (its home), then the first index whose value isn't `i + 1` gives the answer.
 
@@ -815,9 +815,9 @@ while l < r:
 Try each one before opening it. Inside: the input, the key idea, a step-by-step trace from running the code, and the solution.
 
 <details id="lc-125">
-<summary><b>125. Valid Palindrome</b> (Easy, Day 2)</summary>
+<summary><b>125. Valid Palindrome</b> (Easy)</summary>
 
-**[125. Valid Palindrome](https://leetcode.com/problems/valid-palindrome/)** (Easy, Day 2). `s = "No 'x' in Nixon"`.
+**[125. Valid Palindrome](https://leetcode.com/problems/valid-palindrome/)** (Easy). `s = "No 'x' in Nixon"`.
 
 Building a cleaned, lowercased copy and comparing it to its reverse works but uses O(n) extra space. **Key idea:** walk two pointers in from both ends, skip anything that isn't a letter or digit, and compare the rest ignoring case.
 
@@ -880,9 +880,9 @@ def isPalindrome(s):
 </details>
 
 <details id="lc-167">
-<summary><b>167. Two Sum II</b> (Medium, Day 2)</summary>
+<summary><b>167. Two Sum II</b> (Medium)</summary>
 
-**[167. Two Sum II](https://leetcode.com/problems/two-sum-ii-input-array-is-sorted/)** (Medium, Day 2). This is the worked example at the top of this section, so the step-by-step trace is up there. Full solution:
+**[167. Two Sum II](https://leetcode.com/problems/two-sum-ii-input-array-is-sorted/)** (Medium). This is the worked example at the top of this section, so the step-by-step trace is up there. Full solution:
 
 ```js
 function twoSum(numbers, target) {
@@ -916,9 +916,9 @@ def twoSum(numbers, target):
 </details>
 
 <details id="lc-15">
-<summary><b>15. 3Sum</b> (Medium, Day 2)</summary>
+<summary><b>15. 3Sum</b> (Medium)</summary>
 
-**[15. 3Sum](https://leetcode.com/problems/3sum/)** (Medium, Day 2). `nums = [-1, 0, 1, 2, -1, -4]`.
+**[15. 3Sum](https://leetcode.com/problems/3sum/)** (Medium). `nums = [-1, 0, 1, 2, -1, -4]`.
 
 Trying every triplet is O(n³), and deduplicating the results afterwards is messy. **Key idea:** sort, fix the smallest number `nums[i]`, then run Two Sum II on the part to its right. Skip a value equal to the previous one (for `i`, and for `l` after a hit) so each triplet is found once.
 
@@ -991,9 +991,9 @@ def threeSum(nums):
 </details>
 
 <details id="lc-11">
-<summary><b>11. Container With Most Water</b> (Medium, Day 2)</summary>
+<summary><b>11. Container With Most Water</b> (Medium)</summary>
 
-**[11. Container With Most Water](https://leetcode.com/problems/container-with-most-water/)** (Medium, Day 2). `height = [1, 8, 6, 2, 5, 4, 8, 3, 7]`.
+**[11. Container With Most Water](https://leetcode.com/problems/container-with-most-water/)** (Medium). `height = [1, 8, 6, 2, 5, 4, 8, 3, 7]`.
 
 Trying every pair of lines is O(n²). **Key idea:** start with the widest pair. The area is capped by the shorter line, so moving the taller one can only lose width without gaining height. Always move the shorter side inward.
 
@@ -1045,9 +1045,9 @@ def maxArea(height):
 </details>
 
 <details id="lc-443">
-<summary><b>443. String Compression</b> (Medium, Day 2)</summary>
+<summary><b>443. String Compression</b> (Medium)</summary>
 
-**[443. String Compression](https://leetcode.com/problems/string-compression/)** (Medium, Day 2). `chars = ["a", "a", "b", "c", "c", "c"]`.
+**[443. String Compression](https://leetcode.com/problems/string-compression/)** (Medium). `chars = ["a", "a", "b", "c", "c", "c"]`.
 
 Building a new string is easy but the problem wants O(1) extra space, written back into `chars`. **Key idea:** a read pointer swallows each group of equal characters and counts it; that group becomes one `piece` (the character, plus the count only if it is above 1), and a write pointer copies the piece back into `chars` one symbol at a time.
 
@@ -1101,9 +1101,9 @@ def compress(chars):
 </details>
 
 <details id="lc-26">
-<summary><b>26. Remove Duplicates from Sorted Array</b> (Easy, Day 2)</summary>
+<summary><b>26. Remove Duplicates from Sorted Array</b> (Easy)</summary>
 
-**[26. Remove Duplicates from Sorted Array](https://leetcode.com/problems/remove-duplicates-from-sorted-array/)** (Easy, Day 2). `nums = [1, 1, 2, 3, 3, 3, 4]`.
+**[26. Remove Duplicates from Sorted Array](https://leetcode.com/problems/remove-duplicates-from-sorted-array/)** (Easy). `nums = [1, 1, 2, 3, 3, 3, 4]`.
 
 Copying unique values to a new array uses O(n) space, and the problem wants it in place. **Key idea:** the array is sorted, so duplicates sit together. A slow pointer `k` marks where the next new value goes; a fast pointer `i` reads ahead and copies a value only when it differs from the last one kept.
 
@@ -1145,9 +1145,9 @@ def removeDuplicates(nums):
 </details>
 
 <details id="lc-680">
-<summary><b>680. Valid Palindrome II</b> (Easy, Day 2, stretch)</summary>
+<summary><b>680. Valid Palindrome II</b> (Easy)</summary>
 
-**[680. Valid Palindrome II](https://leetcode.com/problems/valid-palindrome-ii/)** (Easy, Day 2, stretch). `s = "abccbda"`.
+**[680. Valid Palindrome II](https://leetcode.com/problems/valid-palindrome-ii/)** (Easy). `s = "abccbda"`.
 
 Deleting each character in turn and checking the rest is O(n²). **Key idea:** walk two pointers in from the ends. At the first mismatch the deletion must be one of those two characters, so check whether `s[l + 1..r]` or `s[l..r - 1]` is a palindrome. The trap is trying only one side.
 
@@ -1206,9 +1206,9 @@ def validPalindrome(s):
 </details>
 
 <details id="lc-5">
-<summary><b>5. Longest Palindromic Substring</b> (Medium, Day 2, stretch)</summary>
+<summary><b>5. Longest Palindromic Substring</b> (Medium)</summary>
 
-**[5. Longest Palindromic Substring](https://leetcode.com/problems/longest-palindromic-substring/)** (Medium, Day 2, stretch). `s = "cabbad"`.
+**[5. Longest Palindromic Substring](https://leetcode.com/problems/longest-palindromic-substring/)** (Medium). `s = "cabbad"`.
 
 Checking every substring is O(n³). **Key idea:** every palindrome mirrors around a center, and there are only `2n - 1` centers: each character (odd length) and each gap between two characters (even length). Expand outward from each center while the ends match, and keep the longest.
 
@@ -1541,9 +1541,9 @@ for i in range(len(arr)):
 Try each one before opening it. Inside: the input, the key idea, a step-by-step trace from running the code, and the solution.
 
 <details id="lc-3">
-<summary><b>3. Longest Substring Without Repeating Characters</b> (Medium, Day 3)</summary>
+<summary><b>3. Longest Substring Without Repeating Characters</b> (Medium)</summary>
 
-**[3. Longest Substring Without Repeating Characters](https://leetcode.com/problems/longest-substring-without-repeating-characters/)** (Medium, Day 3). This is the worked example at the top of this section, so the step-by-step trace is up there. Full solution (a Set is enough here: "valid" just means no character appears twice, so no counts are needed):
+**[3. Longest Substring Without Repeating Characters](https://leetcode.com/problems/longest-substring-without-repeating-characters/)** (Medium). This is the worked example at the top of this section, so the step-by-step trace is up there. Full solution (a Set is enough here: "valid" just means no character appears twice, so no counts are needed):
 
 ```js
 function lengthOfLongestSubstring(s) {
@@ -1580,9 +1580,9 @@ def lengthOfLongestSubstring(s):
 </details>
 
 <details id="lc-424">
-<summary><b>424. Longest Repeating Character Replacement</b> (Medium, Day 3)</summary>
+<summary><b>424. Longest Repeating Character Replacement</b> (Medium)</summary>
 
-**[424. Longest Repeating Character Replacement](https://leetcode.com/problems/longest-repeating-character-replacement/)** (Medium, Day 3). `s = "AABABBA"`, `k = 1`.
+**[424. Longest Repeating Character Replacement](https://leetcode.com/problems/longest-repeating-character-replacement/)** (Medium). `s = "AABABBA"`, `k = 1`.
 
 Trying every substring and counting its letters is O(n²) or worse. **Key idea:** a window can be made one letter if `window length - maxCount ≤ k`, where `maxCount` is the count of its most common letter (the rest are the letters you replace). Grow on the right and shrink from the left while that fails.
 
@@ -1643,9 +1643,9 @@ def characterReplacement(s, k):
 </details>
 
 <details id="lc-567">
-<summary><b>567. Permutation in String</b> (Medium, Day 3)</summary>
+<summary><b>567. Permutation in String</b> (Medium)</summary>
 
-**[567. Permutation in String](https://leetcode.com/problems/permutation-in-string/)** (Medium, Day 3). `s1 = "ab"`, `s2 = "eidbaooo"`.
+**[567. Permutation in String](https://leetcode.com/problems/permutation-in-string/)** (Medium). `s1 = "ab"`, `s2 = "eidbaooo"`.
 
 Generating every permutation of `s1` is O(m!). **Key idea:** a permutation of `s1` is any substring with the same letter counts. Slide a FIXED window of length `len(s1)` over `s2` with a letter → count map: one letter enters on the right, one leaves on the left (delete it when its count hits 0), then compare the map with `s1`'s counts.
 
@@ -1712,9 +1712,9 @@ def checkInclusion(s1, s2):
 </details>
 
 <details id="lc-209">
-<summary><b>209. Minimum Size Subarray Sum</b> (Medium, Day 3)</summary>
+<summary><b>209. Minimum Size Subarray Sum</b> (Medium)</summary>
 
-**[209. Minimum Size Subarray Sum](https://leetcode.com/problems/minimum-size-subarray-sum/)** (Medium, Day 3). `target = 7`, `nums = [2, 3, 1, 2, 4, 3]`.
+**[209. Minimum Size Subarray Sum](https://leetcode.com/problems/minimum-size-subarray-sum/)** (Medium). `target = 7`, `nums = [2, 3, 1, 2, 4, 3]`.
 
 Checking every subarray is O(n²). **Key idea:** all numbers are positive, so adding grows the sum and dropping from the left shrinks it. Grow on the right; while the sum is at least `target`, record the length and shrink to look for a shorter one.
 
@@ -1769,9 +1769,9 @@ def minSubArrayLen(target, nums):
 </details>
 
 <details id="lc-1004">
-<summary><b>1004. Max Consecutive Ones III</b> (Medium, Day 3, stretch)</summary>
+<summary><b>1004. Max Consecutive Ones III</b> (Medium)</summary>
 
-**[1004. Max Consecutive Ones III](https://leetcode.com/problems/max-consecutive-ones-iii/)** (Medium, Day 3, stretch). `nums = [1, 1, 1, 0, 0, 0, 1, 1, 1, 1, 0]`, `k = 2`.
+**[1004. Max Consecutive Ones III](https://leetcode.com/problems/max-consecutive-ones-iii/)** (Medium). `nums = [1, 1, 1, 0, 0, 0, 1, 1, 1, 1, 0]`, `k = 2`.
 
 Trying every set of `k` zeros to flip is exponential, and every subarray is O(n²). **Key idea:** rephrase it as "longest window with at most `k` zeros". Count zeros in the window and shrink from the left when there are more than `k`.
 
@@ -1832,9 +1832,9 @@ def longestOnes(nums, k):
 </details>
 
 <details id="lc-76">
-<summary><b>76. Minimum Window Substring</b> (Hard, Day 3, stretch)</summary>
+<summary><b>76. Minimum Window Substring</b> (Hard)</summary>
 
-**[76. Minimum Window Substring](https://leetcode.com/problems/minimum-window-substring/)** (Hard, Day 3, stretch). `s = "ADOBECODEBANC"`, `t = "ABC"`.
+**[76. Minimum Window Substring](https://leetcode.com/problems/minimum-window-substring/)** (Hard). `s = "ADOBECODEBANC"`, `t = "ABC"`.
 
 Checking every substring against `t` is O(n² · alphabet). **Key idea:** grow the window until it contains all of `t`, then shrink from the left while it still does, recording each valid window. A single counter `missing` (letters of `t` not yet covered) tells you validity in O(1).
 
@@ -2065,9 +2065,9 @@ for x in nums:
 Try each one before opening it. Inside: the input, the key idea, a step-by-step trace from running the code, and the solution.
 
 <details id="lc-238">
-<summary><b>238. Product of Array Except Self</b> (Medium, Day 1)</summary>
+<summary><b>238. Product of Array Except Self</b> (Medium)</summary>
 
-**[238. Product of Array Except Self](https://leetcode.com/problems/product-of-array-except-self/)** (Medium, Day 1). `nums = [1, 2, 3, 4]`.
+**[238. Product of Array Except Self](https://leetcode.com/problems/product-of-array-except-self/)** (Medium). `nums = [1, 2, 3, 4]`.
 
 Multiplying everything else for each index is O(n²), and dividing the total breaks on `0` (and is banned). **Key idea:** the answer at `i` is (product of everything left of `i`) × (product of everything right of `i`). One pass left to right writes the left products, one pass right to left multiplies in the right products.
 
@@ -2121,9 +2121,9 @@ def productExceptSelf(nums):
 </details>
 
 <details id="lc-560">
-<summary><b>560. Subarray Sum Equals K</b> (Medium, Day 3)</summary>
+<summary><b>560. Subarray Sum Equals K</b> (Medium)</summary>
 
-**[560. Subarray Sum Equals K](https://leetcode.com/problems/subarray-sum-equals-k/)** (Medium, Day 3). This is the worked example at the top of this section, so the step-by-step trace is up there. Full solution:
+**[560. Subarray Sum Equals K](https://leetcode.com/problems/subarray-sum-equals-k/)** (Medium). This is the worked example at the top of this section, so the step-by-step trace is up there. Full solution:
 
 ```js
 function subarraySum(nums, k) {
@@ -2153,9 +2153,9 @@ def subarraySum(nums, k):
 </details>
 
 <details id="lc-42">
-<summary><b>42. Trapping Rain Water</b> (Hard, Day 4)</summary>
+<summary><b>42. Trapping Rain Water</b> (Hard)</summary>
 
-**[42. Trapping Rain Water](https://leetcode.com/problems/trapping-rain-water/)** (Hard, Day 4). `height = [0, 1, 0, 2, 1, 0, 1, 3, 2, 1, 2, 1]`.
+**[42. Trapping Rain Water](https://leetcode.com/problems/trapping-rain-water/)** (Hard). `height = [0, 1, 0, 2, 1, 0, 1, 3, 2, 1, 2, 1]`.
 
 For each bar, scanning left and right for the tallest walls is O(n²). **Key idea:** water above bar `i` is `min(tallest on the left, tallest on the right) - height[i]`. Precompute a prefix max from the left and a suffix max from the right, then one pass adds it up.
 
@@ -2530,9 +2530,9 @@ Answer `[3, 3, 5, 5, 6, 7]`.
 Try each one before opening it. Inside: the input, the key idea, a step-by-step trace from running the code, and the solution.
 
 <details id="lc-20">
-<summary><b>20. Valid Parentheses</b> (Easy, Day 4)</summary>
+<summary><b>20. Valid Parentheses</b> (Easy)</summary>
 
-**[20. Valid Parentheses](https://leetcode.com/problems/valid-parentheses/)** (Easy, Day 4). `s = "{[]()}"`.
+**[20. Valid Parentheses](https://leetcode.com/problems/valid-parentheses/)** (Easy). `s = "{[]()}"`.
 
 Repeatedly deleting `()`, `[]`, `{}` pairs until nothing changes is O(n²). **Key idea:** a closer must match the most recent unmatched opener, and "most recent" is a stack. Push openers; on a closer, pop and compare. Valid only if every pop matched and the stack ends empty.
 
@@ -2579,9 +2579,9 @@ def isValid(s):
 </details>
 
 <details id="lc-155">
-<summary><b>155. Min Stack</b> (Medium, Day 4)</summary>
+<summary><b>155. Min Stack</b> (Medium)</summary>
 
-**[155. Min Stack](https://leetcode.com/problems/min-stack/)** (Medium, Day 4). Calls: `push(-2)`, `push(0)`, `push(-3)`, `getMin()`, `pop()`, `top()`, `getMin()`.
+**[155. Min Stack](https://leetcode.com/problems/min-stack/)** (Medium). Calls: `push(-2)`, `push(0)`, `push(-3)`, `getMin()`, `pop()`, `top()`, `getMin()`.
 
 Scanning the stack for the minimum is O(n). **Key idea:** keep a second stack where each entry is the minimum *at that height*. Push and pop both stacks together, so the current minimum is always on top. `mins` starts with `inf` (the min of an empty stack), so every push is just `min(val, getMin())` with no empty-stack check.
 
@@ -2649,9 +2649,9 @@ class MinStack:
 </details>
 
 <details id="lc-739">
-<summary><b>739. Daily Temperatures</b> (Medium, Day 4)</summary>
+<summary><b>739. Daily Temperatures</b> (Medium)</summary>
 
-**[739. Daily Temperatures](https://leetcode.com/problems/daily-temperatures/)** (Medium, Day 4). This is the worked example at the top of this section, so the step-by-step trace is up there. Full solution:
+**[739. Daily Temperatures](https://leetcode.com/problems/daily-temperatures/)** (Medium). This is the worked example at the top of this section, so the step-by-step trace is up there. Full solution:
 
 ```js
 function dailyTemperatures(temperatures) {
@@ -2684,9 +2684,9 @@ def dailyTemperatures(temperatures):
 </details>
 
 <details id="lc-735">
-<summary><b>735. Asteroid Collision</b> (Medium, Day 4, stretch)</summary>
+<summary><b>735. Asteroid Collision</b> (Medium)</summary>
 
-**[735. Asteroid Collision](https://leetcode.com/problems/asteroid-collision/)** (Medium, Day 4, stretch). `asteroids = [5, 10, -5, 7, -7, -12]` (sign is direction: positive moves right, negative moves left).
+**[735. Asteroid Collision](https://leetcode.com/problems/asteroid-collision/)** (Medium). `asteroids = [5, 10, -5, 7, -7, -12]` (sign is direction: positive moves right, negative moves left).
 
 Simulating the whole row again after every crash is O(n²). **Key idea:** survivors so far sit on a stack. A new left-mover can only hit right-movers on top of the stack, so it keeps popping smaller ones until it dies, ties, or reaches something it can't hit.
 
@@ -2745,9 +2745,9 @@ def asteroidCollision(asteroids):
 </details>
 
 <details id="lc-239">
-<summary><b>239. Sliding Window Maximum</b> (Hard, Day 4, stretch)</summary>
+<summary><b>239. Sliding Window Maximum</b> (Hard)</summary>
 
-**[239. Sliding Window Maximum](https://leetcode.com/problems/sliding-window-maximum/)** (Hard, Day 4, stretch). This is the worked example at the top of this section, so the step-by-step trace is up there. Full solution:
+**[239. Sliding Window Maximum](https://leetcode.com/problems/sliding-window-maximum/)** (Hard). This is the worked example at the top of this section, so the step-by-step trace is up there. Full solution:
 
 ```js
 function maxSlidingWindow(nums, k) {
@@ -3213,9 +3213,9 @@ return lo
 Try each one before opening it. Inside: the input, the key idea, a step-by-step trace from running the code, and the solution.
 
 <details id="lc-704">
-<summary><b>704. Binary Search</b> (Easy, Day 4)</summary>
+<summary><b>704. Binary Search</b> (Easy)</summary>
 
-**[704. Binary Search](https://leetcode.com/problems/binary-search/)** (Easy, Day 4). `nums = [-1, 0, 3, 5, 9, 12]`, `target = 5`.
+**[704. Binary Search](https://leetcode.com/problems/binary-search/)** (Easy). `nums = [-1, 0, 3, 5, 9, 12]`, `target = 5`.
 
 A linear scan is O(n) and ignores that the array is sorted. **Key idea:** compare with the middle element; since the array is sorted, one comparison rules out half of what's left.
 
@@ -3263,9 +3263,9 @@ def search(nums, target):
 </details>
 
 <details id="lc-33">
-<summary><b>33. Search in Rotated Sorted Array</b> (Medium, Day 4)</summary>
+<summary><b>33. Search in Rotated Sorted Array</b> (Medium)</summary>
 
-**[33. Search in Rotated Sorted Array](https://leetcode.com/problems/search-in-rotated-sorted-array/)** (Medium, Day 4). `nums = [4, 5, 6, 7, 0, 1, 2]`, `target = 0`.
+**[33. Search in Rotated Sorted Array](https://leetcode.com/problems/search-in-rotated-sorted-array/)** (Medium). `nums = [4, 5, 6, 7, 0, 1, 2]`, `target = 0`.
 
 A linear scan is O(n); finding the rotation point first and then searching works but takes two searches. **Key idea:** split at `mid` and at least one half is sorted (check `nums[lo] <= nums[mid]`). If the target lies within that sorted half's range, search there; otherwise search the other half.
 
@@ -3327,9 +3327,9 @@ def search(nums, target):
 </details>
 
 <details id="lc-875">
-<summary><b>875. Koko Eating Bananas</b> (Medium, Day 4)</summary>
+<summary><b>875. Koko Eating Bananas</b> (Medium)</summary>
 
-**[875. Koko Eating Bananas](https://leetcode.com/problems/koko-eating-bananas/)** (Medium, Day 4). This is the worked example at the top of this section, so the step-by-step trace is up there. Full solution:
+**[875. Koko Eating Bananas](https://leetcode.com/problems/koko-eating-bananas/)** (Medium). This is the worked example at the top of this section, so the step-by-step trace is up there. Full solution:
 
 ```js
 function minEatingSpeed(piles, h) {
@@ -3686,9 +3686,9 @@ dummy = ListNode(0, head)
 Try each one before opening it. Inside: the input, the key idea, a step-by-step trace from running the code, and the solution.
 
 <details id="lc-206">
-<summary><b>206. Reverse Linked List</b> (Easy, Day 5)</summary>
+<summary><b>206. Reverse Linked List</b> (Easy)</summary>
 
-**[206. Reverse Linked List](https://leetcode.com/problems/reverse-linked-list/)** (Easy, Day 5). This is the worked example at the top of this section, so the step-by-step trace is up there. Full solution:
+**[206. Reverse Linked List](https://leetcode.com/problems/reverse-linked-list/)** (Easy). This is the worked example at the top of this section, so the step-by-step trace is up there. Full solution:
 
 ```js
 function reverseList(head) {
@@ -3718,9 +3718,9 @@ def reverseList(head):
 </details>
 
 <details id="lc-21">
-<summary><b>21. Merge Two Sorted Lists</b> (Easy, Day 5)</summary>
+<summary><b>21. Merge Two Sorted Lists</b> (Easy)</summary>
 
-**[21. Merge Two Sorted Lists](https://leetcode.com/problems/merge-two-sorted-lists/)** (Easy, Day 5). `list1 = 1 → 2 → 4`, `list2 = 1 → 3 → 4`.
+**[21. Merge Two Sorted Lists](https://leetcode.com/problems/merge-two-sorted-lists/)** (Easy). `list1 = 1 → 2 → 4`, `list2 = 1 → 3 → 4`.
 
 Copying both lists into an array and sorting costs O((n + m) log(n + m)) and extra space. **Key idea:** both lists are already sorted, so the next node is always one of the two heads. A dummy node gives the merged list a fixed start, and a `tail` pointer appends the smaller head each step.
 
@@ -3774,9 +3774,9 @@ def mergeTwoLists(list1, list2):
 </details>
 
 <details id="lc-141">
-<summary><b>141. Linked List Cycle</b> (Easy, Day 5)</summary>
+<summary><b>141. Linked List Cycle</b> (Easy)</summary>
 
-**[141. Linked List Cycle](https://leetcode.com/problems/linked-list-cycle/)** (Easy, Day 5). `head = 3 → 2 → 0 → -4`, and the tail `-4` points back to node `2` (so `2 → 0 → -4` loops forever).
+**[141. Linked List Cycle](https://leetcode.com/problems/linked-list-cycle/)** (Easy). `head = 3 → 2 → 0 → -4`, and the tail `-4` points back to node `2` (so `2 → 0 → -4` loops forever).
 
 A set of visited nodes works but costs O(n) space. **Key idea:** run two pointers, `slow` one step and `fast` two steps. With no cycle, `fast` falls off the end. With a cycle, `fast` laps `slow` and they land on the same node.
 
@@ -3818,9 +3818,9 @@ def hasCycle(head):
 </details>
 
 <details id="lc-234">
-<summary><b>234. Palindrome Linked List</b> (Easy, Day 5)</summary>
+<summary><b>234. Palindrome Linked List</b> (Easy)</summary>
 
-**[234. Palindrome Linked List](https://leetcode.com/problems/palindrome-linked-list/)** (Easy, Day 5). `head = 1 → 2 → 3 → 2 → 1`.
+**[234. Palindrome Linked List](https://leetcode.com/problems/palindrome-linked-list/)** (Easy). `head = 1 → 2 → 3 → 2 → 1`.
 
 Copying the values into an array and checking it with two pointers is easy but O(n) space. **Key idea:** three steps you already know. (1) Find the middle with slow/fast pointers. (2) Reverse the second half in place with `reverseList` from [206](#lc-206). (3) Walk the first half and the reversed second half together, comparing values.
 
@@ -3898,9 +3898,9 @@ def isPalindrome(head):
 </details>
 
 <details id="lc-19">
-<summary><b>19. Remove Nth Node From End of List</b> (Medium, Day 5)</summary>
+<summary><b>19. Remove Nth Node From End of List</b> (Medium)</summary>
 
-**[19. Remove Nth Node From End of List](https://leetcode.com/problems/remove-nth-node-from-end-of-list/)** (Medium, Day 5). `head = 1 → 2 → 3 → 4 → 5`, `n = 2`.
+**[19. Remove Nth Node From End of List](https://leetcode.com/problems/remove-nth-node-from-end-of-list/)** (Medium). `head = 1 → 2 → 3 → 4 → 5`, `n = 2`.
 
 Counting the length first and then walking to `length - n` takes two passes. **Key idea:** move `fast` `n` nodes ahead of `slow`, then move both until `fast` reaches the last node. `slow` is then just before the node to delete. Start both at a dummy node so deleting the head needs no special case.
 
@@ -3951,9 +3951,9 @@ def removeNthFromEnd(head, n):
 </details>
 
 <details id="lc-2">
-<summary><b>2. Add Two Numbers</b> (Medium, Day 5)</summary>
+<summary><b>2. Add Two Numbers</b> (Medium)</summary>
 
-**[2. Add Two Numbers](https://leetcode.com/problems/add-two-numbers/)** (Medium, Day 5). `l1 = 2 → 4 → 9` (the number 942), `l2 = 5 → 6 → 4` (the number 465). Digits are stored least significant first.
+**[2. Add Two Numbers](https://leetcode.com/problems/add-two-numbers/)** (Medium). `l1 = 2 → 4 → 9` (the number 942), `l2 = 5 → 6 → 4` (the number 465). Digits are stored least significant first.
 
 Converting the lists to integers overflows in most languages for long lists. **Key idea:** the digits are already in the order you add them by hand, so walk both lists together, add digit + digit + carry, write `sum % 10` and carry `sum // 10`. Keep going while either list or the carry is left.
 
@@ -4006,9 +4006,9 @@ def addTwoNumbers(l1, l2):
 </details>
 
 <details id="lc-143">
-<summary><b>143. Reorder List</b> (Medium, Day 5, stretch)</summary>
+<summary><b>143. Reorder List</b> (Medium)</summary>
 
-**[143. Reorder List](https://leetcode.com/problems/reorder-list/)** (Medium, Day 5, stretch). `head = 1 → 2 → 3 → 4 → 5`. Target order: first, last, second, second-to-last, ... so `1 → 5 → 2 → 4 → 3`.
+**[143. Reorder List](https://leetcode.com/problems/reorder-list/)** (Medium). `head = 1 → 2 → 3 → 4 → 5`. Target order: first, last, second, second-to-last, ... so `1 → 5 → 2 → 4 → 3`.
 
 Copying the nodes into an array and pairing `i` with `n - 1 - i` works but uses O(n) space. **Key idea:** the second half is needed backwards, so cut the list at the middle (slow/fast), reverse the second half in place, then weave the two halves together one node at a time.
 
@@ -4097,9 +4097,9 @@ def reorderList(head):
 </details>
 
 <details id="lc-138">
-<summary><b>138. Copy List with Random Pointer</b> (Medium, Day 5, stretch)</summary>
+<summary><b>138. Copy List with Random Pointer</b> (Medium)</summary>
 
-**[138. Copy List with Random Pointer](https://leetcode.com/problems/copy-list-with-random-pointer/)** (Medium, Day 5, stretch). `head = [[7, null], [13, 0], [11, 4], [10, 2], [1, 0]]`: five nodes `7 → 13 → 11 → 10 → 1`, each pair is `[value, index its random pointer targets]`. So 13's random points to 7, 11's to 1, 10's to 11, 1's to 7. Copies are written with a prime, like `7'`.
+**[138. Copy List with Random Pointer](https://leetcode.com/problems/copy-list-with-random-pointer/)** (Medium). `head = [[7, null], [13, 0], [11, 4], [10, 2], [1, 0]]`: five nodes `7 → 13 → 11 → 10 → 1`, each pair is `[value, index its random pointer targets]`. So 13's random points to 7, 11's to 1, 10's to 11, 1's to 7. Copies are written with a prime, like `7'`.
 
 Copying `next` pointers is easy; the problem is that a `random` pointer can target a node you haven't copied yet. **Key idea:** pass 1 creates every copy and records `old node → new node` in a hashmap. Pass 2 wires each copy with `copy[old.next]` and `copy[old.random]`. Map `null → null` so tails need no check.
 
@@ -4264,9 +4264,9 @@ LCA (236): if node is null or p or q, return node. Recurse left/right. If both n
 Try each one before opening it. Inside: the input, the key idea, a step-by-step trace from running the code, and the solution.
 
 <details id="lc-104">
-<summary><b>104. Maximum Depth of Binary Tree</b> (Easy, Day 6)</summary>
+<summary><b>104. Maximum Depth of Binary Tree</b> (Easy)</summary>
 
-**[104. Maximum Depth of Binary Tree](https://leetcode.com/problems/maximum-depth-of-binary-tree/)** (Easy, Day 6). Tree `[3, 9, 20, null, null, 15, 7]`: 3 has children 9 and 20; 20 has children 15 and 7.
+**[104. Maximum Depth of Binary Tree](https://leetcode.com/problems/maximum-depth-of-binary-tree/)** (Easy). Tree `[3, 9, 20, null, null, 15, 7]`: 3 has children 9 and 20; 20 has children 15 and 7.
 
 There's no shortcut: every node might be on the deepest path. **Key idea:** a node's depth is `1 + max(left depth, right depth)`, and an empty tree has depth 0. Each child returns its depth to the parent.
 
@@ -4298,9 +4298,9 @@ def maxDepth(root):
 </details>
 
 <details id="lc-226">
-<summary><b>226. Invert Binary Tree</b> (Easy, Day 6)</summary>
+<summary><b>226. Invert Binary Tree</b> (Easy)</summary>
 
-**[226. Invert Binary Tree](https://leetcode.com/problems/invert-binary-tree/)** (Easy, Day 6). Tree `[4, 2, 7, 1, 3, 6, 9]`: 4 has children 2 and 7; 2 has children 1 and 3; 7 has children 6 and 9.
+**[226. Invert Binary Tree](https://leetcode.com/problems/invert-binary-tree/)** (Easy). Tree `[4, 2, 7, 1, 3, 6, 9]`: 4 has children 2 and 7; 2 has children 1 and 3; 7 has children 6 and 9.
 
 Mirroring means every node swaps its left and right child. **Key idea:** invert both subtrees recursively, then swap them. An empty tree is already inverted.
 
@@ -4342,9 +4342,9 @@ def invertTree(root):
 </details>
 
 <details id="lc-100">
-<summary><b>100. Same Tree</b> (Easy, Day 6)</summary>
+<summary><b>100. Same Tree</b> (Easy)</summary>
 
-**[100. Same Tree](https://leetcode.com/problems/same-tree/)** (Easy, Day 6). `p = [1, 2, 3, 4]`: 1 has children 2 and 3; 2 has a left child 4. `q = [1, 2, 3, null, 4]`: the same values, but 4 is 2's *right* child.
+**[100. Same Tree](https://leetcode.com/problems/same-tree/)** (Easy). `p = [1, 2, 3, 4]`: 1 has children 2 and 3; 2 has a left child 4. `q = [1, 2, 3, null, 4]`: the same values, but 4 is 2's *right* child.
 
 Comparing traversal lists alone can be fooled by shape (without null markers). **Key idea:** walk both trees together. Two nulls match; one null or different values means `false`; otherwise both left subtrees and both right subtrees must match.
 
@@ -4377,9 +4377,9 @@ def isSameTree(p, q):
 </details>
 
 <details id="lc-543">
-<summary><b>543. Diameter of Binary Tree</b> (Easy, Day 6)</summary>
+<summary><b>543. Diameter of Binary Tree</b> (Easy)</summary>
 
-**[543. Diameter of Binary Tree](https://leetcode.com/problems/diameter-of-binary-tree/)** (Easy, Day 6). This is the worked example at the top of this section, so the step-by-step trace is up there. Full solution:
+**[543. Diameter of Binary Tree](https://leetcode.com/problems/diameter-of-binary-tree/)** (Easy). This is the worked example at the top of this section, so the step-by-step trace is up there. Full solution:
 
 ```js
 function diameterOfBinaryTree(root) {
@@ -4413,9 +4413,9 @@ def diameterOfBinaryTree(root):
 </details>
 
 <details id="lc-110">
-<summary><b>110. Balanced Binary Tree</b> (Easy, Day 6)</summary>
+<summary><b>110. Balanced Binary Tree</b> (Easy)</summary>
 
-**[110. Balanced Binary Tree](https://leetcode.com/problems/balanced-binary-tree/)** (Easy, Day 6). Tree `[1, 2, 3, 4, 5, null, null, 6, 7]`: 1 has children 2 and 3; 2 has children 4 and 5; 4 has children 6 and 7. The left side is two levels deeper than the right.
+**[110. Balanced Binary Tree](https://leetcode.com/problems/balanced-binary-tree/)** (Easy). Tree `[1, 2, 3, 4, 5, null, null, 6, 7]`: 1 has children 2 and 3; 2 has children 4 and 5; 4 has children 6 and 7. The left side is two levels deeper than the right.
 
 Computing `height()` separately at every node repeats work: O(n²) on a long chain. **Key idea:** one post-order pass where each node returns its height, or `-1` to mean "something below me is unbalanced". A `-1` from either child is passed straight up.
 
@@ -4461,9 +4461,9 @@ def isBalanced(root):
 </details>
 
 <details id="lc-112">
-<summary><b>112. Path Sum</b> (Easy, Day 6)</summary>
+<summary><b>112. Path Sum</b> (Easy)</summary>
 
-**[112. Path Sum](https://leetcode.com/problems/path-sum/)** (Easy, Day 6). Tree `[5, 4, 8, 11, null, 13, 4, 7, 2, null, null, null, 1]`, `targetSum = 22`. 5 has children 4 and 8; 4 has a left child 11; 11 has children 7 and 2; 8 has children 13 and 4; that 4 has a right child 1.
+**[112. Path Sum](https://leetcode.com/problems/path-sum/)** (Easy). Tree `[5, 4, 8, 11, null, 13, 4, 7, 2, null, null, null, 1]`, `targetSum = 22`. 5 has children 4 and 8; 4 has a left child 11; 11 has children 7 and 2; 8 has children 13 and 4; that 4 has a right child 1.
 
 Listing every root-to-leaf path and summing each one repeats work. **Key idea:** pass the amount still needed down the tree, subtracting each node's value. At a leaf, check if exactly `0` is left. The trap: the check only counts at a leaf, not at any node where the sum happens to match.
 
@@ -4500,9 +4500,9 @@ def hasPathSum(root, targetSum):
 </details>
 
 <details id="lc-236">
-<summary><b>236. Lowest Common Ancestor of a Binary Tree</b> (Medium, Day 6)</summary>
+<summary><b>236. Lowest Common Ancestor of a Binary Tree</b> (Medium)</summary>
 
-**[236. Lowest Common Ancestor of a Binary Tree](https://leetcode.com/problems/lowest-common-ancestor-of-a-binary-tree/)** (Medium, Day 6). Tree `[3, 5, 1, 6, 2, 0, 8, null, null, 7, 4]`, `p = 6`, `q = 4`. 3 has children 5 and 1; 5 has children 6 and 2; 1 has children 0 and 8; 2 has children 7 and 4.
+**[236. Lowest Common Ancestor of a Binary Tree](https://leetcode.com/problems/lowest-common-ancestor-of-a-binary-tree/)** (Medium). Tree `[3, 5, 1, 6, 2, 0, 8, null, null, 7, 4]`, `p = 6`, `q = 4`. 3 has children 5 and 1; 5 has children 6 and 2; 1 has children 0 and 8; 2 has children 7 and 4.
 
 Storing the root-to-p and root-to-q paths and comparing them works but needs extra passes and space. **Key idea:** each call returns `p` or `q` if it finds one in its subtree, else `null`. The first node where *both* sides return something is the answer; otherwise pass up whichever side found something.
 
@@ -4545,9 +4545,9 @@ def lowestCommonAncestor(root, p, q):
 </details>
 
 <details id="lc-113">
-<summary><b>113. Path Sum II</b> (Medium, Day 6, stretch)</summary>
+<summary><b>113. Path Sum II</b> (Medium)</summary>
 
-**[113. Path Sum II](https://leetcode.com/problems/path-sum-ii/)** (Medium, Day 6, stretch). Tree `[5, 4, 8, 11, null, 13, 4, 7, 2, null, null, 5, 1]`, `targetSum = 22`. 5 has children 4 and 8; 4 has a left child 11; 11 has children 7 and 2; 8 has children 13 and 4; that 4 has children 5 and 1.
+**[113. Path Sum II](https://leetcode.com/problems/path-sum-ii/)** (Medium). Tree `[5, 4, 8, 11, null, 13, 4, 7, 2, null, null, 5, 1]`, `targetSum = 22`. 5 has children 4 and 8; 4 has a left child 11; 11 has children 7 and 2; 8 has children 13 and 4; that 4 has children 5 and 1.
 
 Same walk as Path Sum (112), but now every matching path must be returned. **Key idea:** keep one `path` list: append the node on the way down, `pop()` it on the way back up (backtracking). At a leaf with `0` left, save a *copy* of `path`, because the list keeps changing afterwards.
 
@@ -4608,9 +4608,9 @@ def pathSum(root, targetSum):
 </details>
 
 <details id="lc-572">
-<summary><b>572. Subtree of Another Tree</b> (Easy, Day 6, stretch)</summary>
+<summary><b>572. Subtree of Another Tree</b> (Easy)</summary>
 
-**[572. Subtree of Another Tree](https://leetcode.com/problems/subtree-of-another-tree/)** (Easy, Day 6, stretch). `root = [3, 4, 5, 1, 2, null, null, null, null, 0]`: 3 has children 4 and 5; 4 has children 1 and 2; 2 has a left child 0. `subRoot = [4, 1, 2]`: 4 has children 1 and 2.
+**[572. Subtree of Another Tree](https://leetcode.com/problems/subtree-of-another-tree/)** (Easy). `root = [3, 4, 5, 1, 2, null, null, null, null, 0]`: 3 has children 4 and 5; 4 has children 1 and 2; 2 has a left child 0. `subRoot = [4, 1, 2]`: 4 has children 1 and 2.
 
 **Key idea:** try every node of `root` as a starting point and run Same Tree against `subRoot`, reusing `isSameTree` from [100](#lc-100) word for word. The trap: a subtree must include *everything* below the node, so a node that matches on top but has extra children below does not count.
 
@@ -4861,9 +4861,9 @@ while len(q) > 0:
 Try each one before opening it. Inside: the input, the key idea, a step-by-step trace from running the code, and the solution.
 
 <details id="lc-102">
-<summary><b>102. Binary Tree Level Order Traversal</b> (Medium, Day 7)</summary>
+<summary><b>102. Binary Tree Level Order Traversal</b> (Medium)</summary>
 
-**[102. Binary Tree Level Order Traversal](https://leetcode.com/problems/binary-tree-level-order-traversal/)** (Medium, Day 7). This is the worked example at the top of this section, so the step-by-step trace is up there. Full solution:
+**[102. Binary Tree Level Order Traversal](https://leetcode.com/problems/binary-tree-level-order-traversal/)** (Medium). This is the worked example at the top of this section, so the step-by-step trace is up there. Full solution:
 
 ```js
 function levelOrder(root) {
@@ -4903,9 +4903,9 @@ def levelOrder(root):
 </details>
 
 <details id="lc-199">
-<summary><b>199. Binary Tree Right Side View</b> (Medium, Day 7)</summary>
+<summary><b>199. Binary Tree Right Side View</b> (Medium)</summary>
 
-**[199. Binary Tree Right Side View](https://leetcode.com/problems/binary-tree-right-side-view/)** (Medium, Day 7). Tree `[1, 2, 3, 4]`: 1 has children 2 and 3; 2 has a left child 4.
+**[199. Binary Tree Right Side View](https://leetcode.com/problems/binary-tree-right-side-view/)** (Medium). Tree `[1, 2, 3, 4]`: 1 has children 2 and 3; 2 has a left child 4.
 
 The trap is walking only right children: here that gives `[1, 3]` and misses `4`. **Key idea:** you see exactly one node per level, the rightmost one. Run level-order BFS and keep the last node of each level.
 
@@ -5170,9 +5170,9 @@ Answer `false`: node 3 breaks the range (5, 6).
 Try each one before opening it. Inside: the input, the key idea, a step-by-step trace from running the code, and the solution.
 
 <details id="lc-98">
-<summary><b>98. Validate Binary Search Tree</b> (Medium, Day 7)</summary>
+<summary><b>98. Validate Binary Search Tree</b> (Medium)</summary>
 
-**[98. Validate Binary Search Tree](https://leetcode.com/problems/validate-binary-search-tree/)** (Medium, Day 7). This is the worked example at the top of this section, so the step-by-step trace is up there. Full solution:
+**[98. Validate Binary Search Tree](https://leetcode.com/problems/validate-binary-search-tree/)** (Medium). This is the worked example at the top of this section, so the step-by-step trace is up there. Full solution:
 
 ```js
 function isValidBST(root) {
@@ -5200,9 +5200,9 @@ def isValidBST(root):
 </details>
 
 <details id="lc-230">
-<summary><b>230. Kth Smallest Element in a BST</b> (Medium, Day 7)</summary>
+<summary><b>230. Kth Smallest Element in a BST</b> (Medium)</summary>
 
-**[230. Kth Smallest Element in a BST](https://leetcode.com/problems/kth-smallest-element-in-a-bst/)** (Medium, Day 7). Tree `[5, 3, 6, 2, 4, null, null, 1]`, `k = 3`. 5 has children 3 and 6; 3 has children 2 and 4; 2 has a left child 1.
+**[230. Kth Smallest Element in a BST](https://leetcode.com/problems/kth-smallest-element-in-a-bst/)** (Medium). Tree `[5, 3, 6, 2, 4, null, null, 1]`, `k = 3`. 5 has children 3 and 6; 3 has children 2 and 4; 2 has a left child 1.
 
 Collecting all values and sorting is O(n log n) and ignores the BST. **Key idea:** in-order traversal of a BST visits values in sorted order. Do it iteratively with a stack and stop at the kth pop.
 
@@ -5250,9 +5250,9 @@ def kthSmallest(root, k):
 </details>
 
 <details id="lc-235">
-<summary><b>235. Lowest Common Ancestor of a Binary Search Tree</b> (Medium, Day 7)</summary>
+<summary><b>235. Lowest Common Ancestor of a Binary Search Tree</b> (Medium)</summary>
 
-**[235. Lowest Common Ancestor of a Binary Search Tree](https://leetcode.com/problems/lowest-common-ancestor-of-a-binary-search-tree/)** (Medium, Day 7). Tree `[6, 2, 8, 0, 4, 7, 9, null, null, 3, 5]`, `p = 3`, `q = 5`. 6 has children 2 and 8; 2 has children 0 and 4; 8 has children 7 and 9; 4 has children 3 and 5.
+**[235. Lowest Common Ancestor of a Binary Search Tree](https://leetcode.com/problems/lowest-common-ancestor-of-a-binary-search-tree/)** (Medium). Tree `[6, 2, 8, 0, 4, 7, 9, null, null, 3, 5]`, `p = 3`, `q = 5`. 6 has children 2 and 8; 2 has children 0 and 4; 8 has children 7 and 9; 4 has children 3 and 5.
 
 The general LCA (236) searches the whole tree. **Key idea:** a BST tells you where `p` and `q` are. If both are smaller than the node, the LCA is to the left; both bigger, to the right. The first node where they split (or that equals one of them) is the answer.
 
@@ -5534,9 +5534,9 @@ def merge_k(lists):
 Try each one before opening it. Inside: the input, the key idea, a step-by-step trace from running the code, and the solution.
 
 <details id="lc-1046">
-<summary><b>1046. Last Stone Weight</b> (Easy, Day 8)</summary>
+<summary><b>1046. Last Stone Weight</b> (Easy)</summary>
 
-**[1046. Last Stone Weight](https://leetcode.com/problems/last-stone-weight/)** (Easy, Day 8). `stones = [2, 7, 4, 1, 8, 1]`.
+**[1046. Last Stone Weight](https://leetcode.com/problems/last-stone-weight/)** (Easy). `stones = [2, 7, 4, 1, 8, 1]`.
 
 Re-sorting the stones after every smash costs O(n log n) per turn. **Key idea:** a max-heap hands you the two heaviest in O(log n). Pop two, push back the difference (always, even a 0: a 0 stone is harmless), repeat until one stone is left and return it.
 
@@ -5584,9 +5584,9 @@ def lastStoneWeight(stones):
 </details>
 
 <details id="lc-215">
-<summary><b>215. Kth Largest Element in an Array</b> (Medium, Day 8)</summary>
+<summary><b>215. Kth Largest Element in an Array</b> (Medium)</summary>
 
-**[215. Kth Largest Element in an Array](https://leetcode.com/problems/kth-largest-element-in-an-array/)** (Medium, Day 8). This is the worked example at the top of this section, so the step-by-step trace is up there. Full solution:
+**[215. Kth Largest Element in an Array](https://leetcode.com/problems/kth-largest-element-in-an-array/)** (Medium). This is the worked example at the top of this section, so the step-by-step trace is up there. Full solution:
 
 ```js
 function findKthLargest(nums, k) {
@@ -5616,9 +5616,9 @@ def findKthLargest(nums, k):
 </details>
 
 <details id="lc-973">
-<summary><b>973. K Closest Points to Origin</b> (Medium, Day 8)</summary>
+<summary><b>973. K Closest Points to Origin</b> (Medium)</summary>
 
-**[973. K Closest Points to Origin](https://leetcode.com/problems/k-closest-points-to-origin/)** (Medium, Day 8). `points = [[3, 3], [5, -1], [-2, 4], [1, 1]]`, `k = 2`.
+**[973. K Closest Points to Origin](https://leetcode.com/problems/k-closest-points-to-origin/)** (Medium). `points = [[3, 3], [5, -1], [-2, 4], [1, 1]]`, `k = 2`.
 
 Sorting every point by distance is O(n log n). **Key idea:** keep a MAX-heap of size k keyed by squared distance. Its top is the farthest of the k closest so far, so when a closer point arrives the top is the one to drop.
 
@@ -5669,9 +5669,9 @@ def kClosest(points, k):
 </details>
 
 <details id="lc-692">
-<summary><b>692. Top K Frequent Words</b> (Medium, Day 8)</summary>
+<summary><b>692. Top K Frequent Words</b> (Medium)</summary>
 
-**[692. Top K Frequent Words](https://leetcode.com/problems/top-k-frequent-words/)** (Medium, Day 8). `words = ["i", "love", "leetcode", "i", "love", "coding"]`, `k = 3`.
+**[692. Top K Frequent Words](https://leetcode.com/problems/top-k-frequent-words/)** (Medium). `words = ["i", "love", "leetcode", "i", "love", "coding"]`, `k = 3`.
 
 Count, then sort every distinct word: O(m log m). **Key idea:** put `(count, word)` pairs in a heap ordered by count descending, then word ascending, and pop k times. The tie-break is the whole lesson: it has to live in the comparator.
 
@@ -5728,9 +5728,9 @@ def topKFrequent(words, k):
 </details>
 
 <details id="lc-621">
-<summary><b>621. Task Scheduler</b> (Medium, Day 8, stretch)</summary>
+<summary><b>621. Task Scheduler</b> (Medium)</summary>
 
-**[621. Task Scheduler](https://leetcode.com/problems/task-scheduler/)** (Medium, Day 8, stretch). `tasks = ["A", "A", "A", "B", "B", "B"]`, `n = 2`.
+**[621. Task Scheduler](https://leetcode.com/problems/task-scheduler/)** (Medium). `tasks = ["A", "A", "A", "B", "B", "B"]`, `n = 2`.
 
 Trying every order is factorial. **Key idea:** each time unit, run the ready task with the most copies left (max-heap). Only the counts matter, not the task names, so the heap holds plain numbers. A task that just ran waits in a `cooling` queue with the time it is ready again (`time + n`) and goes back into the heap at that time. When the heap is empty, the CPU idles.
 
@@ -5806,9 +5806,9 @@ def leastInterval(tasks, n):
 </details>
 
 <details id="lc-295">
-<summary><b>295. Find Median from Data Stream</b> (Hard, Day 8, stretch)</summary>
+<summary><b>295. Find Median from Data Stream</b> (Hard)</summary>
 
-**[295. Find Median from Data Stream](https://leetcode.com/problems/find-median-from-data-stream/)** (Hard, Day 8, stretch). This is the worked example at the top of this section, so the step-by-step trace is up there. Full solution:
+**[295. Find Median from Data Stream](https://leetcode.com/problems/find-median-from-data-stream/)** (Hard). This is the worked example at the top of this section, so the step-by-step trace is up there. Full solution:
 
 ```js
 class MedianFinder {
@@ -6008,9 +6008,9 @@ for i in range(1, len(intervals)):
 Try each one before opening it. Inside: the input, the key idea, a step-by-step trace from running the code, and the solution.
 
 <details id="lc-56">
-<summary><b>56. Merge Intervals</b> (Medium, Day 8)</summary>
+<summary><b>56. Merge Intervals</b> (Medium)</summary>
 
-**[56. Merge Intervals](https://leetcode.com/problems/merge-intervals/)** (Medium, Day 8). This is the worked example at the top of this section, so the step-by-step trace is up there. Full solution:
+**[56. Merge Intervals](https://leetcode.com/problems/merge-intervals/)** (Medium). This is the worked example at the top of this section, so the step-by-step trace is up there. Full solution:
 
 ```js
 function merge(intervals) {
@@ -6043,9 +6043,9 @@ def merge(intervals):
 </details>
 
 <details id="lc-57">
-<summary><b>57. Insert Interval</b> (Medium, Day 8)</summary>
+<summary><b>57. Insert Interval</b> (Medium)</summary>
 
-**[57. Insert Interval](https://leetcode.com/problems/insert-interval/)** (Medium, Day 8). `intervals = [[1, 2], [3, 5], [6, 7], [8, 10], [12, 16]]`, `newInterval = [4, 8]`.
+**[57. Insert Interval](https://leetcode.com/problems/insert-interval/)** (Medium). `intervals = [[1, 2], [3, 5], [6, 7], [8, 10], [12, 16]]`, `newInterval = [4, 8]`.
 
 Appending the new interval and re-running Merge Intervals costs O(n log n). **Key idea:** the list is already sorted, so one pass is enough. Each interval is in one of three places relative to the new one: fully LEFT of it (ends before it starts), fully RIGHT of it (starts after it ends), or overlapping it (absorb it, so the new interval grows). The answer is `left + [merged new interval] + right`.
 
@@ -6098,9 +6098,9 @@ def insert(intervals, newInterval):
 </details>
 
 <details id="lc-435">
-<summary><b>435. Non-overlapping Intervals</b> (Medium, Day 8, stretch)</summary>
+<summary><b>435. Non-overlapping Intervals</b> (Medium)</summary>
 
-**[435. Non-overlapping Intervals](https://leetcode.com/problems/non-overlapping-intervals/)** (Medium, Day 8, stretch). `intervals = [[1, 2], [2, 3], [3, 4], [1, 3]]`.
+**[435. Non-overlapping Intervals](https://leetcode.com/problems/non-overlapping-intervals/)** (Medium). `intervals = [[1, 2], [2, 3], [3, 4], [1, 3]]`.
 
 Trying every subset to remove is O(2^n). **Key idea:** flip the question to "keep as many as possible". Sort by END and always keep the interval that finishes first, since it leaves the most room for the rest. Anything that overlaps the last kept interval is removed.
 
@@ -6300,9 +6300,9 @@ for edge in edges:
 Try each one before opening it. Inside: the input, the key idea, a step-by-step trace from running the code, and the solution.
 
 <details id="lc-200">
-<summary><b>200. Number of Islands</b> (Medium, Day 9)</summary>
+<summary><b>200. Number of Islands</b> (Medium)</summary>
 
-**[200. Number of Islands](https://leetcode.com/problems/number-of-islands/)** (Medium, Day 9). `grid` (`1` = land, `0` = water):
+**[200. Number of Islands](https://leetcode.com/problems/number-of-islands/)** (Medium). `grid` (`1` = land, `0` = water):
 ```
 1 1 0 0 1
 1 0 0 1 1
@@ -6397,9 +6397,9 @@ def numIslands(grid):
 </details>
 
 <details id="lc-695">
-<summary><b>695. Max Area of Island</b> (Medium, Day 9)</summary>
+<summary><b>695. Max Area of Island</b> (Medium)</summary>
 
-**[695. Max Area of Island](https://leetcode.com/problems/max-area-of-island/)** (Medium, Day 9). `grid`:
+**[695. Max Area of Island](https://leetcode.com/problems/max-area-of-island/)** (Medium). `grid`:
 ```
 1 1 0 0 0
 1 0 0 1 1
@@ -6475,9 +6475,9 @@ def maxAreaOfIsland(grid):
 </details>
 
 <details id="lc-994">
-<summary><b>994. Rotting Oranges</b> (Medium, Day 9)</summary>
+<summary><b>994. Rotting Oranges</b> (Medium)</summary>
 
-**[994. Rotting Oranges](https://leetcode.com/problems/rotting-oranges/)** (Medium, Day 9). `grid` (`2` rotten, `1` fresh, `0` empty), two rotten oranges at opposite corners:
+**[994. Rotting Oranges](https://leetcode.com/problems/rotting-oranges/)** (Medium). `grid` (`2` rotten, `1` fresh, `0` empty), two rotten oranges at opposite corners:
 ```
 2 1 1 1
 0 0 1 1
@@ -6561,9 +6561,9 @@ def orangesRotting(grid):
 </details>
 
 <details id="lc-133">
-<summary><b>133. Clone Graph</b> (Medium, Day 9)</summary>
+<summary><b>133. Clone Graph</b> (Medium)</summary>
 
-**[133. Clone Graph](https://leetcode.com/problems/clone-graph/)** (Medium, Day 9). `adjList = [[2, 4], [1, 3], [2, 4], [1, 3]]`: a square 1-2-3-4-1. You are given node 1.
+**[133. Clone Graph](https://leetcode.com/problems/clone-graph/)** (Medium). `adjList = [[2, 4], [1, 3], [2, 4], [1, 3]]`: a square 1-2-3-4-1. You are given node 1.
 
 Copying nodes naively recurses forever around the cycle and duplicates shared nodes. **Key idea:** BFS with a map from each original node to its clone. Create a clone the first time a node is seen (and queue it); every time, append the neighbor's clone to the current clone's neighbors.
 
@@ -6626,9 +6626,9 @@ def cloneGraph(node):
 </details>
 
 <details id="lc-1091">
-<summary><b>1091. Shortest Path in Binary Matrix</b> (Medium, Day 9)</summary>
+<summary><b>1091. Shortest Path in Binary Matrix</b> (Medium)</summary>
 
-**[1091. Shortest Path in Binary Matrix](https://leetcode.com/problems/shortest-path-in-binary-matrix/)** (Medium, Day 9). `grid` (`1` = wall), go from top left to bottom right moving in 8 directions:
+**[1091. Shortest Path in Binary Matrix](https://leetcode.com/problems/shortest-path-in-binary-matrix/)** (Medium). `grid` (`1` = wall), go from top left to bottom right moving in 8 directions:
 ```
 0 0 1 0
 1 0 1 0
@@ -6699,9 +6699,9 @@ def shortestPathBinaryMatrix(grid):
 </details>
 
 <details id="lc-827">
-<summary><b>827. Making A Large Island</b> (Hard, Day 9)</summary>
+<summary><b>827. Making A Large Island</b> (Hard)</summary>
 
-**[827. Making A Large Island](https://leetcode.com/problems/making-a-large-island/)** (Hard, Day 9). `grid`:
+**[827. Making A Large Island](https://leetcode.com/problems/making-a-large-island/)** (Hard). `grid`:
 ```
 1 1 0
 1 0 1
@@ -6837,9 +6837,9 @@ def largestIsland(grid):
 </details>
 
 <details id="lc-130">
-<summary><b>130. Surrounded Regions</b> (Medium, Day 9, stretch)</summary>
+<summary><b>130. Surrounded Regions</b> (Medium)</summary>
 
-**[130. Surrounded Regions](https://leetcode.com/problems/surrounded-regions/)** (Medium, Day 9, stretch). `board`:
+**[130. Surrounded Regions](https://leetcode.com/problems/surrounded-regions/)** (Medium). `board`:
 ```
 X X X X X
 X O O X X
@@ -6938,9 +6938,9 @@ def solve(board):
 </details>
 
 <details id="lc-417">
-<summary><b>417. Pacific Atlantic Water Flow</b> (Medium, Day 9, stretch)</summary>
+<summary><b>417. Pacific Atlantic Water Flow</b> (Medium)</summary>
 
-**[417. Pacific Atlantic Water Flow](https://leetcode.com/problems/pacific-atlantic-water-flow/)** (Medium, Day 9, stretch). `heights` (Pacific touches the top and left edges, Atlantic the bottom and right):
+**[417. Pacific Atlantic Water Flow](https://leetcode.com/problems/pacific-atlantic-water-flow/)** (Medium). `heights` (Pacific touches the top and left edges, Atlantic the bottom and right):
 ```
 1 2 2 3
 3 2 3 4
@@ -7068,9 +7068,9 @@ def pacificAtlantic(heights):
 </details>
 
 <details id="lc-127">
-<summary><b>127. Word Ladder</b> (Hard, Day 10, stretch)</summary>
+<summary><b>127. Word Ladder</b> (Hard)</summary>
 
-**[127. Word Ladder](https://leetcode.com/problems/word-ladder/)** (Hard, Day 10, stretch). `beginWord = "hit"`, `endWord = "cog"`, `wordList = ["hot", "dot", "dog", "lot", "log", "cog"]`.
+**[127. Word Ladder](https://leetcode.com/problems/word-ladder/)** (Hard). `beginWord = "hit"`, `endWord = "cog"`, `wordList = ["hot", "dot", "dog", "lot", "log", "cog"]`.
 
 Comparing each word with every other word to build the graph is O(N² · L). **Key idea:** words are nodes and one-letter changes are edges, all of cost 1, so BFS gives the shortest ladder. Find neighbors fast with wildcard buckets: `hot` sits in `*ot`, `h*t` and `ho*`, and any word in the same bucket is one change away.
 
@@ -7318,9 +7318,9 @@ return []                                    # shorter -> cycle
 Try each one before opening it. Inside: the input, the key idea, a step-by-step trace from running the code, and the solution.
 
 <details id="lc-207">
-<summary><b>207. Course Schedule</b> (Medium, Day 10)</summary>
+<summary><b>207. Course Schedule</b> (Medium)</summary>
 
-**[207. Course Schedule](https://leetcode.com/problems/course-schedule/)** (Medium, Day 10). `numCourses = 5`, `prerequisites = [[1, 0], [2, 1], [3, 2], [2, 3], [4, 0]]` (`[a, b]` means take `b` before `a`). Courses `2` and `3` require each other.
+**[207. Course Schedule](https://leetcode.com/problems/course-schedule/)** (Medium). `numCourses = 5`, `prerequisites = [[1, 0], [2, 1], [3, 2], [2, 3], [4, 0]]` (`[a, b]` means take `b` before `a`). Courses `2` and `3` require each other.
 
 All courses can be finished exactly when the prerequisite graph has no cycle. **Key idea:** run Kahn's algorithm (the same as Course Schedule II) and just count how many courses get taken. Courses on a cycle never reach in-degree 0, so the count falls short.
 
@@ -7402,9 +7402,9 @@ def canFinish(numCourses, prerequisites):
 </details>
 
 <details id="lc-210">
-<summary><b>210. Course Schedule II</b> (Medium, Day 10)</summary>
+<summary><b>210. Course Schedule II</b> (Medium)</summary>
 
-**[210. Course Schedule II](https://leetcode.com/problems/course-schedule-ii/)** (Medium, Day 10). This is the worked example at the top of this section, so the step-by-step trace is up there. Full solution:
+**[210. Course Schedule II](https://leetcode.com/problems/course-schedule-ii/)** (Medium). This is the worked example at the top of this section, so the step-by-step trace is up there. Full solution:
 
 ```js
 function findOrder(numCourses, prerequisites) {
@@ -7502,9 +7502,9 @@ Answer `[3, 4]`.
 Try each one before opening it. Inside: the input, the key idea, a step-by-step trace from running the code, and the solution.
 
 <details id="lc-547">
-<summary><b>547. Number of Provinces</b> (Medium, Day 10)</summary>
+<summary><b>547. Number of Provinces</b> (Medium)</summary>
 
-**[547. Number of Provinces](https://leetcode.com/problems/number-of-provinces/)** (Medium, Day 10). `isConnected` for 5 cities: `0`, `1`, `3` are all friends with each other, and `2` is friends with `4`.
+**[547. Number of Provinces](https://leetcode.com/problems/number-of-provinces/)** (Medium). `isConnected` for 5 cities: `0`, `1`, `3` are all friends with each other, and `2` is friends with `4`.
 ```
 1 1 0 1 0
 1 1 0 1 0
@@ -7593,9 +7593,9 @@ def findCircleNum(isConnected):
 </details>
 
 <details id="lc-684">
-<summary><b>684. Redundant Connection</b> (Medium, Day 10, stretch)</summary>
+<summary><b>684. Redundant Connection</b> (Medium)</summary>
 
-**[684. Redundant Connection](https://leetcode.com/problems/redundant-connection/)** (Medium, Day 10, stretch). This is the worked example at the top of this section, so the step-by-step trace is up there. Full solution:
+**[684. Redundant Connection](https://leetcode.com/problems/redundant-connection/)** (Medium). This is the worked example at the top of this section, so the step-by-step trace is up there. Full solution:
 
 ```js
 function findRedundantConnection(edges) {
@@ -7806,9 +7806,9 @@ while len(pq) > 0:
 Try each one before opening it. Inside: the input, the key idea, a step-by-step trace from running the code, and the solution.
 
 <details id="lc-743">
-<summary><b>743. Network Delay Time</b> (Medium, Day 10)</summary>
+<summary><b>743. Network Delay Time</b> (Medium)</summary>
 
-**[743. Network Delay Time](https://leetcode.com/problems/network-delay-time/)** (Medium, Day 10). This is the worked example at the top of this section, so the step-by-step trace is up there. Full solution:
+**[743. Network Delay Time](https://leetcode.com/problems/network-delay-time/)** (Medium). This is the worked example at the top of this section, so the step-by-step trace is up there. Full solution:
 
 ```js
 function networkDelayTime(times, n, k) {
@@ -7868,9 +7868,9 @@ def networkDelayTime(times, n, k):
 </details>
 
 <details id="lc-787">
-<summary><b>787. Cheapest Flights Within K Stops</b> (Medium, Day 10, stretch)</summary>
+<summary><b>787. Cheapest Flights Within K Stops</b> (Medium)</summary>
 
-**[787. Cheapest Flights Within K Stops](https://leetcode.com/problems/cheapest-flights-within-k-stops/)** (Medium, Day 10, stretch). `n = 4`, `flights = [[0, 1, 100], [1, 2, 100], [2, 0, 100], [1, 3, 600], [2, 3, 200]]`, `src = 0`, `dst = 3`, `k = 1`.
+**[787. Cheapest Flights Within K Stops](https://leetcode.com/problems/cheapest-flights-within-k-stops/)** (Medium). `n = 4`, `flights = [[0, 1, 100], [1, 2, 100], [2, 0, 100], [1, 3, 600], [2, 3, 200]]`, `src = 0`, `dst = 3`, `k = 1`.
 
 Plain Dijkstra settles the cheapest route first, but that route may use too many stops. **Key idea (Bellman-Ford rounds):** `k` stops means at most `k + 1` flights. Run `k + 1` rounds; in each round, read every flight from last round's `prices` and write the improvements into a COPY, `nextPrices`, so a round extends paths by exactly one flight.
 
@@ -8109,9 +8109,9 @@ Be ready to say: *"In an interview without Map ordering, I'd use a hashmap of ke
 Try each one before opening it. Inside: the input, the key idea, a step-by-step trace from running the code, and the solution.
 
 <details id="lc-146">
-<summary><b>146. LRU Cache</b> (Medium, Day 11)</summary>
+<summary><b>146. LRU Cache</b> (Medium)</summary>
 
-**[146. LRU Cache](https://leetcode.com/problems/lru-cache/)** (Medium, Day 11). This is the worked example at the top of this section, so the step-by-step trace is up there. Full solution:
+**[146. LRU Cache](https://leetcode.com/problems/lru-cache/)** (Medium). This is the worked example at the top of this section, so the step-by-step trace is up there. Full solution:
 
 ```js
 class LRUCache {
@@ -8159,9 +8159,9 @@ class LRUCache:
 </details>
 
 <details id="lc-380">
-<summary><b>380. Insert Delete GetRandom O(1)</b> (Medium, Day 11)</summary>
+<summary><b>380. Insert Delete GetRandom O(1)</b> (Medium)</summary>
 
-**[380. Insert Delete GetRandom O(1)](https://leetcode.com/problems/insert-delete-getrandom-o1/)** (Medium, Day 11). Calls: `insert(1)`, `insert(2)`, `insert(3)`, `remove(1)`, `insert(2)`, `getRandom()`, `remove(5)`.
+**[380. Insert Delete GetRandom O(1)](https://leetcode.com/problems/insert-delete-getrandom-o1/)** (Medium). Calls: `insert(1)`, `insert(2)`, `insert(3)`, `remove(1)`, `insert(2)`, `getRandom()`, `remove(5)`.
 
 A set gives O(1) insert and remove but no O(1) random pick; an array gives the pick but O(n) removal. **Key idea:** use both. Keep values in an array and a map from value to its index. To remove, move the LAST value into the removed slot and pop the end, so the array stays gap-free.
 
@@ -8241,9 +8241,9 @@ class RandomizedSet:
 </details>
 
 <details id="lc-981">
-<summary><b>981. Time Based Key-Value Store</b> (Medium, Day 11)</summary>
+<summary><b>981. Time Based Key-Value Store</b> (Medium)</summary>
 
-**[981. Time Based Key-Value Store](https://leetcode.com/problems/time-based-key-value-store/)** (Medium, Day 11). Calls: `set("foo", "bar", 1)`, `get("foo", 1)`, `get("foo", 3)`, `set("foo", "bar2", 4)`, `get("foo", 4)`, `get("foo", 5)`, `get("foo", 0)`.
+**[981. Time Based Key-Value Store](https://leetcode.com/problems/time-based-key-value-store/)** (Medium). Calls: `set("foo", "bar", 1)`, `get("foo", 1)`, `get("foo", 3)`, `set("foo", "bar2", 4)`, `get("foo", 4)`, `get("foo", 5)`, `get("foo", 0)`.
 
 Scanning all of a key's history on every `get` is O(n). **Key idea:** timestamps for a key arrive in increasing order, so appending `(time, value)` keeps each key's history sorted for free. A `get` is then a binary search for the LAST entry with time ≤ t.
 
@@ -8634,9 +8634,9 @@ class Twitter:
 Try each one before opening it. Inside: the input, the key idea, a step-by-step trace from running the code, and the solution.
 
 <details id="lc-54">
-<summary><b>54. Spiral Matrix</b> (Medium, Day 11)</summary>
+<summary><b>54. Spiral Matrix</b> (Medium)</summary>
 
-**[54. Spiral Matrix](https://leetcode.com/problems/spiral-matrix/)** (Medium, Day 11). `matrix = [[1, 2, 3, 4], [5, 6, 7, 8], [9, 10, 11, 12]]` (3 rows, 4 columns).
+**[54. Spiral Matrix](https://leetcode.com/problems/spiral-matrix/)** (Medium). `matrix = [[1, 2, 3, 4], [5, 6, 7, 8], [9, 10, 11, 12]]` (3 rows, 4 columns).
 
 There is no shortcut: every cell is visited once. The trap is off-by-one on non-square matrices. **Key idea:** keep four walls `top, bottom, left, right`. Walk along one wall, move that wall inward, and check the walls have not crossed before the next walk.
 
@@ -8728,9 +8728,9 @@ def spiralOrder(matrix):
 </details>
 
 <details id="lc-48">
-<summary><b>48. Rotate Image</b> (Medium, Day 11)</summary>
+<summary><b>48. Rotate Image</b> (Medium)</summary>
 
-**[48. Rotate Image](https://leetcode.com/problems/rotate-image/)** (Medium, Day 11). This is the worked example at the top of this section, so the step-by-step trace is up there. Full solution:
+**[48. Rotate Image](https://leetcode.com/problems/rotate-image/)** (Medium). This is the worked example at the top of this section, so the step-by-step trace is up there. Full solution:
 
 ```js
 function rotate(matrix) {
@@ -8762,9 +8762,9 @@ def rotate(matrix):
 </details>
 
 <details id="lc-289">
-<summary><b>289. Game of Life</b> (Medium, Day 11, stretch)</summary>
+<summary><b>289. Game of Life</b> (Medium)</summary>
 
-**[289. Game of Life](https://leetcode.com/problems/game-of-life/)** (Medium, Day 11, stretch). `board = [[0, 1, 0], [0, 0, 1], [1, 1, 1], [0, 0, 0]]` (4 rows, 3 columns), updated in place.
+**[289. Game of Life](https://leetcode.com/problems/game-of-life/)** (Medium). `board = [[0, 1, 0], [0, 0, 1], [1, 1, 1], [0, 0, 0]]` (4 rows, 3 columns), updated in place.
 
 Updating cells one by one is wrong: a cell already flipped would corrupt its neighbours' counts. A full copy fixes that with O(m · n) extra space. **Key idea:** mark the cells that change with two extra values instead of flipping them. `DYING = 2` (alive now, dead next round) and `BORN = 3` (dead now, alive next round). While counting, `1` and `DYING` both count as alive, so the old state is never lost. A second pass turns `DYING` into `0` and `BORN` into `1`.
 
@@ -8873,9 +8873,9 @@ def gameOfLife(board):
 </details>
 
 <details id="lc-68">
-<summary><b>68. Text Justification</b> (Hard, Day 11, stretch)</summary>
+<summary><b>68. Text Justification</b> (Hard)</summary>
 
-**[68. Text Justification](https://leetcode.com/problems/text-justification/)** (Hard, Day 11, stretch). `words = ["Text", "is", "a", "justification", "test", "case"]`, `maxWidth = 14`.
+**[68. Text Justification](https://leetcode.com/problems/text-justification/)** (Hard). `words = ["Text", "is", "a", "justification", "test", "case"]`, `maxWidth = 14`.
 
 Nothing to optimise: the difficulty is getting every rule right. **Key idea:** pack words greedily while `letters + (words - 1)` fits. Then split the free spaces: `spaces // gaps` each, and give the remainder to the leftmost gaps. The last line, and any line with one word, is left-justified instead.
 
@@ -9110,9 +9110,9 @@ If you can't see the table: write the brute-force recursion, then add a `memo` M
 Try each one before opening it. Inside: the input, the key idea, a step-by-step trace from running the code, and the solution.
 
 <details id="lc-70">
-<summary><b>70. Climbing Stairs</b> (Easy, Day 12)</summary>
+<summary><b>70. Climbing Stairs</b> (Easy)</summary>
 
-**[70. Climbing Stairs](https://leetcode.com/problems/climbing-stairs/)** (Easy, Day 12). `n = 5` (each move climbs 1 or 2 steps).
+**[70. Climbing Stairs](https://leetcode.com/problems/climbing-stairs/)** (Easy). `n = 5` (each move climbs 1 or 2 steps).
 
 Listing every sequence of moves is exponential. **Key idea:** the last move onto step `i` was either a 1-step (from `i - 1`) or a 2-step (from `i - 2`), so `ways(i) = ways(i - 1) + ways(i - 2)` with `ways(0) = ways(1) = 1`.
 
@@ -9155,9 +9155,9 @@ def climbStairs(n):
 </details>
 
 <details id="lc-198">
-<summary><b>198. House Robber</b> (Medium, Day 12)</summary>
+<summary><b>198. House Robber</b> (Medium)</summary>
 
-**[198. House Robber](https://leetcode.com/problems/house-robber/)** (Medium, Day 12). `nums = [2, 7, 9, 3, 1]`.
+**[198. House Robber](https://leetcode.com/problems/house-robber/)** (Medium). `nums = [2, 7, 9, 3, 1]`.
 
 Trying every set of non-adjacent houses is O(2ⁿ). Greedy (take the biggest house) fails because it blocks its neighbours. **Key idea:** at house `i` either skip it (`dp[i-1]`) or rob it and add the best up to two houses back (`dp[i-2] + nums[i]`). Keep the larger.
 
@@ -9199,9 +9199,9 @@ def rob(nums):
 </details>
 
 <details id="lc-322">
-<summary><b>322. Coin Change</b> (Medium, Day 12)</summary>
+<summary><b>322. Coin Change</b> (Medium)</summary>
 
-**[322. Coin Change](https://leetcode.com/problems/coin-change/)** (Medium, Day 12). This is the worked example at the top of this section, so the step-by-step trace is up there. Full solution:
+**[322. Coin Change](https://leetcode.com/problems/coin-change/)** (Medium). This is the worked example at the top of this section, so the step-by-step trace is up there. Full solution:
 
 ```js
 function coinChange(coins, amount) {
@@ -9234,9 +9234,9 @@ def coinChange(coins, amount):
 </details>
 
 <details id="lc-139">
-<summary><b>139. Word Break</b> (Medium, Day 12)</summary>
+<summary><b>139. Word Break</b> (Medium)</summary>
 
-**[139. Word Break](https://leetcode.com/problems/word-break/)** (Medium, Day 12). `s = "catsandog"`, `wordDict = ["cats", "dog", "sand", "and", "cat"]`.
+**[139. Word Break](https://leetcode.com/problems/word-break/)** (Medium). `s = "catsandog"`, `wordDict = ["cats", "dog", "sand", "and", "cat"]`.
 
 Trying every way to cut the string is O(2ⁿ). **Key idea:** `dp[i]` is true when the prefix `s[:i]` can be split into words. It is true if some earlier `dp[j]` is true and `s[j:i]` is a word. Only `j` within the longest word length of `i` can work.
 
@@ -9291,9 +9291,9 @@ def wordBreak(s, wordDict):
 </details>
 
 <details id="lc-53">
-<summary><b>53. Maximum Subarray</b> (Medium, Day 12)</summary>
+<summary><b>53. Maximum Subarray</b> (Medium)</summary>
 
-**[53. Maximum Subarray](https://leetcode.com/problems/maximum-subarray/)** (Medium, Day 12). `nums = [-2, 1, -3, 4, -1, 2, 1, -5, 4]`.
+**[53. Maximum Subarray](https://leetcode.com/problems/maximum-subarray/)** (Medium). `nums = [-2, 1, -3, 4, -1, 2, 1, -5, 4]`.
 
 Summing every subarray is O(n²). **Key idea (Kadane):** `cur` is the best sum of a subarray that ends at the current element. Either extend the previous run (`cur + x`) or start fresh at `x`, whichever is bigger. The answer is the largest `cur` seen.
 
@@ -9339,9 +9339,9 @@ def maxSubArray(nums):
 </details>
 
 <details id="lc-300">
-<summary><b>300. Longest Increasing Subsequence</b> (Medium, Day 12, stretch)</summary>
+<summary><b>300. Longest Increasing Subsequence</b> (Medium)</summary>
 
-**[300. Longest Increasing Subsequence](https://leetcode.com/problems/longest-increasing-subsequence/)** (Medium, Day 12, stretch). `nums = [10, 9, 2, 5, 3, 7, 101, 18]`.
+**[300. Longest Increasing Subsequence](https://leetcode.com/problems/longest-increasing-subsequence/)** (Medium). `nums = [10, 9, 2, 5, 3, 7, 101, 18]`.
 
 Checking every subsequence is O(2ⁿ). **Key idea:** `dp[i]` = length of the longest increasing subsequence that ENDS at `i`. It is `1 + max(dp[j])` over earlier `j` with `nums[j] < nums[i]`. The answer is `max(dp)`, not `dp[-1]`.
 
@@ -9390,9 +9390,9 @@ def lengthOfLIS(nums):
 </details>
 
 <details id="lc-62">
-<summary><b>62. Unique Paths</b> (Medium, Day 12, stretch)</summary>
+<summary><b>62. Unique Paths</b> (Medium)</summary>
 
-**[62. Unique Paths](https://leetcode.com/problems/unique-paths/)** (Medium, Day 12, stretch). `m = 3`, `n = 4`: a 3-row, 4-column grid, moving only right or down from the top-left to the bottom-right corner.
+**[62. Unique Paths](https://leetcode.com/problems/unique-paths/)** (Medium). `m = 3`, `n = 4`: a 3-row, 4-column grid, moving only right or down from the top-left to the bottom-right corner.
 
 Enumerating every path is exponential. **Key idea:** a cell is entered from above or from the left, so `paths(r, c) = paths(r - 1, c) + paths(r, c - 1)`. The first row and column have exactly one path. One row of the table is enough.
 
@@ -9605,9 +9605,9 @@ bt(0)
 Try each one before opening it. Inside: the input, the key idea, a step-by-step trace from running the code, and the solution.
 
 <details id="lc-79">
-<summary><b>79. Word Search</b> (Medium, Day 9, stretch)</summary>
+<summary><b>79. Word Search</b> (Medium)</summary>
 
-**[79. Word Search](https://leetcode.com/problems/word-search/)** (Medium, Day 9, stretch). `word = "ABCB"` on this board (directions tried in the order down, up, right, left):
+**[79. Word Search](https://leetcode.com/problems/word-search/)** (Medium). `word = "ABCB"` on this board (directions tried in the order down, up, right, left):
 ```
 A B C E
 S F C S
@@ -9690,9 +9690,9 @@ def exist(board, word):
 </details>
 
 <details id="lc-78">
-<summary><b>78. Subsets</b> (Medium, Day 12)</summary>
+<summary><b>78. Subsets</b> (Medium)</summary>
 
-**[78. Subsets](https://leetcode.com/problems/subsets/)** (Medium, Day 12). This is the worked example at the top of this section, so the step-by-step trace is up there. Full solution:
+**[78. Subsets](https://leetcode.com/problems/subsets/)** (Medium). This is the worked example at the top of this section, so the step-by-step trace is up there. Full solution:
 
 ```js
 function subsets(nums) {
@@ -9729,9 +9729,9 @@ def subsets(nums):
 </details>
 
 <details id="lc-17">
-<summary><b>17. Letter Combinations of a Phone Number</b> (Medium, Day 12)</summary>
+<summary><b>17. Letter Combinations of a Phone Number</b> (Medium)</summary>
 
-**[17. Letter Combinations of a Phone Number](https://leetcode.com/problems/letter-combinations-of-a-phone-number/)** (Medium, Day 12). `digits = "23"` (`2` → `"abc"`, `3` → `"def"`).
+**[17. Letter Combinations of a Phone Number](https://leetcode.com/problems/letter-combinations-of-a-phone-number/)** (Medium). `digits = "23"` (`2` → `"abc"`, `3` → `"def"`).
 
 The number of loops depends on the input length, so plain nested loops do not work. **Key idea:** one recursion level per digit. At level `i`, try each letter of `digits[i]`, recurse, then remove it. When the path has one letter per digit, record it. Empty input returns `[]`, not `[""]`.
 
@@ -9801,9 +9801,9 @@ def letterCombinations(digits):
 </details>
 
 <details id="lc-46">
-<summary><b>46. Permutations</b> (Medium, Day 12, stretch)</summary>
+<summary><b>46. Permutations</b> (Medium)</summary>
 
-**[46. Permutations](https://leetcode.com/problems/permutations/)** (Medium, Day 12, stretch). `nums = [1, 2, 3]`.
+**[46. Permutations](https://leetcode.com/problems/permutations/)** (Medium). `nums = [1, 2, 3]`.
 
 All n! orderings must be produced, so the goal is just to generate each exactly once. **Key idea:** unlike subsets, order matters, so every position may take any unused number. Keep a `used[]` array instead of a `start` index; record when the path holds all n numbers.
 
@@ -10098,9 +10098,9 @@ single letters. Use `Map` children or a `Symbol` for the flag if keys can be wor
 Try each one before opening it. Inside: the input, the key idea, a step-by-step trace from running the code, and the solution.
 
 <details id="lc-208">
-<summary><b>208. Implement Trie (Prefix Tree)</b> (Medium, Day 10)</summary>
+<summary><b>208. Implement Trie (Prefix Tree)</b> (Medium)</summary>
 
-**[208. Implement Trie (Prefix Tree)](https://leetcode.com/problems/implement-trie-prefix-tree/)** (Medium, Day 10). This is the worked example at the top of this section, so the step-by-step trace is up there. Full solution:
+**[208. Implement Trie (Prefix Tree)](https://leetcode.com/problems/implement-trie-prefix-tree/)** (Medium). This is the worked example at the top of this section, so the step-by-step trace is up there. Full solution:
 
 ```js
 class Trie {
@@ -10535,9 +10535,9 @@ items.sort((a, b) => {
 Try each one before opening it. Inside: the input, the key idea, a step-by-step trace from running the code, and the solution.
 
 <details id="lc-121">
-<summary><b>121. Best Time to Buy and Sell Stock</b> (Easy, Day 3)</summary>
+<summary><b>121. Best Time to Buy and Sell Stock</b> (Easy)</summary>
 
-**[121. Best Time to Buy and Sell Stock](https://leetcode.com/problems/best-time-to-buy-and-sell-stock/)** (Easy, Day 3). `prices = [7, 1, 5, 3, 6, 4]`.
+**[121. Best Time to Buy and Sell Stock](https://leetcode.com/problems/best-time-to-buy-and-sell-stock/)** (Easy). `prices = [7, 1, 5, 3, 6, 4]`.
 
 Trying every buy day with every later sell day is O(n²). **Key idea:** the best sale today uses the lowest price seen so far as the buy. Track that minimum in one pass and keep the best `price - lowest`.
 
@@ -10898,9 +10898,9 @@ start, min-heap of end times) is also fine: say both, code the one you trust.
 Try each one before opening it. Inside: the input, the key idea, a step-by-step trace from running the code, and the solution.
 
 <details id="lc-1094">
-<summary><b>1094. Car Pooling</b> (Medium, Day 8, stretch)</summary>
+<summary><b>1094. Car Pooling</b> (Medium)</summary>
 
-**[1094. Car Pooling](https://leetcode.com/problems/car-pooling/)** (Medium, Day 8, stretch). `trips = [[2, 1, 5], [3, 3, 7], [2, 5, 8]]` (passengers, from, to), `capacity = 5`.
+**[1094. Car Pooling](https://leetcode.com/problems/car-pooling/)** (Medium). `trips = [[2, 1, 5], [3, 3, 7], [2, 5, 8]]` (passengers, from, to), `capacity = 5`.
 
 Adding every trip's passengers to every stop it covers is O(trips · stops). **Key idea:** a difference array. Record `+passengers` at the pickup and `-passengers` at the drop-off, then one running sum (`inCar`) gives the load at every stop. The drop-off goes AT `to`, because those seats are free again there.
 
@@ -10948,9 +10948,9 @@ def carPooling(trips, capacity):
 </details>
 
 <details id="lc-253">
-<summary><b>253. Meeting Rooms II</b> (Medium, Day 8, Premium on LeetCode)</summary>
+<summary><b>253. Meeting Rooms II</b> (Medium, Premium on LeetCode)</summary>
 
-**[253. Meeting Rooms II](https://leetcode.com/problems/meeting-rooms-ii/)** (Medium, Day 8, Premium on LeetCode). This is the worked example at the top of this section, so the step-by-step trace is up there. Full solution:
+**[253. Meeting Rooms II](https://leetcode.com/problems/meeting-rooms-ii/)** (Medium, Premium on LeetCode). This is the worked example at the top of this section, so the step-by-step trace is up there. Full solution:
 
 ```js
 function minMeetingRooms(intervals) {
@@ -11121,9 +11121,9 @@ with the parentheses. Python ints are unbounded; `~x` is `-x - 1`, not a 32-bit 
 Try each one before opening it. Inside: the input, the key idea, a step-by-step trace from running the code, and the solution.
 
 <details id="lc-136">
-<summary><b>136. Single Number</b> (Easy, Day 1, stretch)</summary>
+<summary><b>136. Single Number</b> (Easy)</summary>
 
-**[136. Single Number](https://leetcode.com/problems/single-number/)** (Easy, Day 1, stretch). This is the worked example at the top of this section, so the step-by-step trace is up there. Full solution:
+**[136. Single Number](https://leetcode.com/problems/single-number/)** (Easy). This is the worked example at the top of this section, so the step-by-step trace is up there. Full solution:
 
 ```js
 function singleNumber(nums) {
@@ -11393,7 +11393,7 @@ def longestIncreasingPath(matrix: list[list[int]]) -> int:
 <!-- solved:end -->
 
 ## Not on the list (on purpose)
-These come up in the frequency data but are a bad trade with 14 days. If one appears in an interview, say the brute force
+These come up in the frequency data but are a bad trade when time is short. If one appears in an interview, say the brute force
 clearly, then reason toward the idea; partial credit is real.
 
 | Topic | Seen at | Why it's skipped |
@@ -11405,4 +11405,4 @@ clearly, then reason toward the idea; partial credit is real.
 | KMP / rolling hash (string matching) | rare | Built-in `indexOf` / `in` is accepted in interviews |
 | Minimum spanning tree, Floyd-Warshall, A* | rare | Dijkstra + BFS + union-find cover the graph questions you'll actually see |
 | Bitmask DP, digit DP, interval DP | rare | Beyond 1-D DP and simple 2-D grids, return on time is low |
-| Cyclic sort / index marking (41 First Missing Positive) | some lists | It's the Day 1 stretch; learn it only if you finish the core |
+| Cyclic sort / index marking (41 First Missing Positive) | some lists | Learn it only once the must-do problems are solid |

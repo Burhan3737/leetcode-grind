@@ -16,14 +16,12 @@ don't get one.** On Day 14 you'll be able to clear the OA format each company us
 
 ## The Grind board (web app)
 Double-click **`grind.bat`**, or run `node app/server.js` and open **http://localhost:4321**. No install needed.
-- **Today**: your review queue, today's core problems, tasks, stretch, and anything you've fallen behind on.
-  Each problem has **Start timer** (a stopwatch that warns you at the time caps) and **Log** (writes the same `tracker.csv` the terminal tools use).
-- **The 14-column strip** at the top is your whole two weeks: one square per problem, filled green / yellow / red as you log.
-- **Journal**: your learning notes, one page per day. **Start timer** opens a notes box under the problem, so you can
-  write down approaches, dead ends and what clicked *while* you work. Each day also has a "What I learned today" section
-  for techniques and patterns. Notes save as you type to `notes/YYYY-MM-DD.md`, plain markdown you can also open in VS Code.
-  The search covers all your days.
-- **14-day plan**, **Notebook** (every attempt + your insight lines, searchable), and every guide in this repo, rendered.
+- **Problems**: the whole catalog, mixed with the pattern hidden (**Blind Practice**) or grouped **By Pattern**, with search
+  and filters. Each problem has **Timer** (a stopwatch that warns you at the time caps) and **Log** (writes the same
+  `tracker.csv` the terminal tools use). Its **Review queue** sub-tab lists what is due to re-solve.
+- **Interview Prep**: every behavioral, system design, LLD and fundamentals item has a **Learn page** (what the
+  interviewer scores, the material, a worked example, common mistakes, the follow-ups you will get, an exercise). They
+  live in `rounds/*.md`, and each item has buttons to learn it with the coach or run a mock.
 - **Agent**: chats with Claude about your prep, listed in a sidebar like any chat app (search them, filter by mode,
   reopen and continue them). Six modes:
   - **Chat** (the default): ask anything, with no coaching rules. Every turn it knows your full attempt log, your
@@ -59,7 +57,7 @@ Double-click **`grind.bat`**, or run `node app/server.js` and open **http://loca
     **General** at the top of a track for an open chat (or a general mock) about that whole round, no specific item.
 
   The loop that gets you through interviews: **Understand** a problem until every checkpoint is green, then
-  **Grill me on this** to prove it under the clock. A new chat also lists what's up next (reviews due, today's problems).
+  **Grill me on this** to prove it under the clock. A new chat also suggests one next step, such as a review that is due.
   **It can draw.** When something moves or has a shape, the reply holds a picture you step through (Back, Next, Play, arrow
   keys, full screen): arrays with pointers and windows, bars, hash maps, stacks, queues, heaps, grids and DP tables, trees,
   linked lists, graphs, intervals, box diagrams and free sketches. The agent does not type the values: it writes a few lines of
@@ -78,26 +76,30 @@ Double-click **`grind.bat`**, or run `node app/server.js` and open **http://loca
   process on your machine. Scoring, locking, timers and button names follow the platform. You get a report with every
   hidden test, the reference solution and a debrief. The topics are drawn at random from researched lists and nothing about you is used.
   [OA_PLATFORMS.md](OA_PLATFORMS.md) says what is official, what is reported and what is assumed. Tests are saved in `oa_sessions/`.
-- **Interview Prep**: every behavioral, system design, LLD and fundamentals item has a **Learn page** (what the
-  interviewer scores, the material, a worked example, common mistakes, the follow-ups you will get, an exercise). They
-  live in `rounds/*.md`, and each item has buttons to learn it with the coach or run a mock.
-- It reads `ROADMAP.md` and `tracker.csv` live: edit the markdown or log from the terminal, refresh, and it's there.
+- **Notebook**: every attempt you have logged, with your insight lines, searchable.
+- **Journal**: your learning notes, one page per day. The **Timer** opens a notes box under the problem, so you can
+  write down approaches, dead ends and what clicked *while* you work. Each day also has a "What I learned today" section
+  for techniques and patterns. Notes save as you type to `notes/YYYY-MM-DD.md`, plain markdown you can also open in VS Code.
+  The search covers all your days.
+- **Patterns**, **Companies** and **Guides**: the markdown guides in this repo, rendered.
+- The app reads the guides and `tracker.csv` live: edit the markdown or log from the terminal, refresh, and it's there.
 
-**Your data stays on your machine.** The first run creates `tools/config.json`, which sets your start date: today is
-Day 0 (setup) and tomorrow is Day 1. To pick another day, click **"Day 1: ... · change"** under the big day number. Your attempt log (`tracker.csv`),
+**Your data stays on your machine.** The first run creates `tools/config.json` (your settings). Your attempt log (`tracker.csv`),
 task checkmarks (`progress.json`), journal (`notes/`), Agent chats (`chats/`), OA tests (`oa_sessions/`), solution files and `config.json` are all in `.gitignore`, so you
 can fork or pull this repo without ever committing your progress.
 
 ## Start here (in order)
 1. This file (10 min)
-2. [ROADMAP.md](ROADMAP.md): the day-by-day plan with every problem linked. **Your daily driver.**
+2. [ROADMAP.md](ROADMAP.md): an optional 14-day order with every problem linked, if you want one.
 3. [JS_SURVIVAL_KIT.md](JS_SURVIVAL_KIT.md): the 12 JS traps that silently fail OAs (10 min, re-read on Day 7).
    Interviewing in Python instead? Read [PYTHON_SURVIVAL_KIT.md](PYTHON_SURVIVAL_KIT.md), set `"language": "py"` in
    `tools/config.json`, and pick **Python** in the app's header so Patterns shows Python code. Decide by Day 2.
-4. [PATTERNS.md](PATTERNS.md): read **only the section for the day**. Don't read ahead.
+4. [PATTERNS.md](PATTERNS.md): read the section for the pattern you are practising.
 5. [INTERVIEW_PLAYBOOK.md](INTERVIEW_PLAYBOOK.md): the solving protocol (now), the OA and live-round scripts (Day 7+)
-6. [COMPANY_INTEL.md](COMPANY_INTEL.md): what each company asks + Day 13 company packs
-7. [RESEARCH.md](RESEARCH.md): the GitHub frequency data behind the problem choices, and what changed because of it
+6. [COMPANY_INTEL.md](COMPANY_INTEL.md): what each company asks + company packs
+
+Background, not needed to start: [RESEARCH.md](RESEARCH.md), the GitHub frequency data behind the problem choices and
+what changed because of it.
 
 | Folder | What it is |
 |---|---|

@@ -1,5 +1,8 @@
 # The 14-day roadmap
 
+> **This is an optional 14-day order, not the main path.** The main way to practise is the app's **Problems** tab and its
+> review queue. Use this page only if you want a day-by-day sequence to follow.
+
 **Day 0 = tonight (Wed Dec 2). Day 1 = Thu Dec 3. Day 14 = Wed Dec 16.**
 
 > **Updated Dec 2 after the GitHub research** ([RESEARCH.md](RESEARCH.md)): 11 swaps backed by LeetCode company-frequency data
@@ -237,5 +240,5 @@ If nothing is scheduled yet, do the **Amazon** pack (the most likely OA in your 
 
 ## What we are deliberately NOT studying (and why)
 Segment trees, Fenwick trees, KMP / string hashing, bitmask DP, interval DP, max-flow, advanced geometry, heavy bit
-manipulation, tries beyond insert / search / startsWith. **None of these appear in the reported intern processes of any target company.**
+manipulation, tries beyond insert / search / startsWith. **These are rare in the reported intern processes of the target companies.**
 If one shows up as Q4 on a CodeSignal OA, you can still pass by fully solving Q1-Q3, so don't trade core reps for them.
