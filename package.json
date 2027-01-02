@@ -10,7 +10,7 @@
     "remote": "node app/server.js --remote",
     "login": "node app/agent.js login",
     "agent-status": "node app/agent.js status",
-    "test": "node --test app/draw/draw.test.js && node --test toolkit/ds.test.js app/oa/runner.test.js app/oa/sessions.test.js app/agent_paths.test.js app/server.test.js tools/csv.test.js tools/private_check.test.js",
+    "test": "node --test app/draw/draw.test.js && node --test toolkit/ds.test.js app/oa/runner.test.js app/oa/sessions.test.js app/agent_paths.test.js app/server.test.js tools/csv.test.js tools/schedule.test.js tools/private_check.test.js",
     "hooks": "node tools/private_check.js install"
   },
   "repository": {
