@@ -37,7 +37,7 @@ Read the problem, find the closest line, then jump to the section. If two lines 
    - tree: [§8](#8-tree-dfs-recursion); by level or by distance from a node [§9](#9-tree-bfs-level-order); search tree [§10](#10-bst)
 3. Must you list every arrangement, subset or combination of a tiny input, or search a grid for a word? [§20](#20-backtracking). Prefix lookups, or many words searched letter by letter: [§21](#21-trie-prefix-tree)
 4. Must you move around, turn or update a grid, or follow links between things?
-   - rotate, spiral, follow given moves: [§18](#18-matrix-simulation)
+   - rotate, spiral, follow given moves, or rewrite cells by a rule (not by spreading or regions): [§18](#18-matrix-simulation)
    - only right or down, or always uphill: DP, [§19](#19-dynamic-programming-1-d-first) or [§25](#25-dynamic-programming-2-d-grids-and-strings)
    - prerequisites [§14](#14-topological-sort); pairs to group, or one link too many [§15](#15-union-find); cheapest route with unequal costs [§16](#16-dijkstra)
    - otherwise (reach, spread, fewest steps): [§13](#13-graphs-bfs--dfs-grids-and-adjacency-lists)
@@ -47,7 +47,8 @@ Read the problem, find the closest line, then jump to the section. If two lines 
 6. Is it about stretches?
    - start and end times (meetings, bookings, trips): overlaps [§12](#12-intervals), how many at once [§23](#23-line-sweep--difference-array)
    - a palindrome: [§2](#2-two-pointers)
-   - one run of neighbours (its length, sum or count), or sums over ranges: largest sum or product with negatives [§19](#19-dynamic-programming-1-d-first); else [§3](#3-sliding-window) if its length is fixed, or a longer run only helps or only hurts; else (an exact sum, negatives, many range queries) [§4](#4-prefix-sum--hashmap)
+   - splitting the whole list into several runs is not this question: read on
+   - one run of neighbours (its length, sum or count), sums over ranges, or all except each item: largest sum or product with negatives [§19](#19-dynamic-programming-1-d-first); else [§3](#3-sliding-window) if its length is fixed, a longer run only helps or only hurts, or you count runs with exactly k distinct; else (an exact sum, negatives, many range queries, all except each item) [§4](#4-prefix-sum--hashmap)
 7. Is it sorted (or is O(log n) asked), done in place, or a number to hunt for?
    - both ends, reversing, rewriting in place, merging sorted data, or a triple or sorted pair with a given sum: [§2](#2-two-pointers)
    - find a value or boundary in sorted data, or O(log n) is asked: [§6](#6-binary-search)
