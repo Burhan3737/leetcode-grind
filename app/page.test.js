@@ -270,17 +270,28 @@ describe('a Hints first chat when reopened', () => {
 });
 
 // the guides mark templates and sections with HTML comments, which are for tools and not for the reader
-describe('comment lines in a guide', () => {
-  const render = (src) => { const p = page(); p.run('S = null'); return p.run(`md(${JSON.stringify(src)})`); };
+describe('comment lines in markdown', () => {
+  const render = (src, args = 'false, false, true') => { const p = page(); p.run('S = null'); return p.run(`md(${JSON.stringify(src)}, ${args})`); };
 
-  it('are not shown, also right after a paragraph or inside a solved problem', () => {
+  it('are not shown in a guide, also right after a paragraph or inside a solved problem', () => {
     const html = render('Some text\n<!-- code: a-name -->\n```js\nlet x;\n```\n\n<details id="lc-1">\n<summary>One</summary>\n\n<!-- solved:end -->\n</details>');
     assert.doesNotMatch(html, /code: a-name|solved:end|&lt;!--/);
     assert.match(html, /<p>Some text<\/p>/);
     assert.match(html, /<code>let x;<\/code>/);
   });
-  it('are kept inside a code block, and a comment mentioned in a sentence stays', () => {
+  it('are not shown when the app opens a guide', async () => {
+    const p = page(); p.setState({ docs: ['PATTERNS'] });
+    p.run("docCache.PATTERNS = '## One\\n\\n<!-- code: a-name -->\\ntext'");
+    const html = await p.run("viewDoc('PATTERNS')");
+    assert.match(html, /text/);
+    assert.doesNotMatch(html, /code: a-name/);
+  });
+  it('stay in a note, a chat message and a reply, where someone may have typed one', () => {
+    for (const args of ['true', 'true, true']) assert.match(render('before\n<!-- my own line -->\nafter', args), /&lt;!-- my own line --&gt;/, args);
+  });
+  it('stay in a guide inside code, also an indented block under a list item, and in a sentence', () => {
     assert.match(render('```html\n<!-- keep me -->\n```'), /&lt;!-- keep me --&gt;/);
+    assert.match(render('- item\n\n  ```html\n  <!-- keep me too -->\n  ```'), /&lt;!-- keep me too --&gt;/);
     assert.match(render('Write `<!-- note -->` first'), /<code>&lt;!-- note --&gt;<\/code>/);
     assert.match(render('<!-- one --> and text'), /and text/);
   });

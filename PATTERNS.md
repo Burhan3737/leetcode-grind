@@ -29,18 +29,31 @@ problem and say **"this is a sliding window"** within 2 minutes. Each section ha
 ## Pattern picker: what the problem says → what to try
 Read the problem, find the closest line, then jump to the section. If two lines match, the constraints table above decides.
 
-**Not sure which line is closest?** Ask these in order and stop at the first yes:
+**Not sure which line is closest?** Ask these in order and stop at the first yes. They give a first guess; the table below decides.
 
-1. Must you build a class that answers one call after another? [§17](#17-design--oop-build-then-extend) (prefix lookups: [§21](#21-trie-prefix-tree))
-2. Is the input a linked list, tree, graph or grid? List [§7](#7-linked-list). Tree [§8](#8-tree-dfs-recursion), [§9](#9-tree-bfs-level-order), [§10](#10-bst). Graph or grid [§13](#13-graphs-bfs--dfs-grids-and-adjacency-lists) to [§16](#16-dijkstra), but only-right-or-down paths are [§25](#25-dynamic-programming-2-d-grids-and-strings) and rotating or walking a board is [§18](#18-matrix-simulation)
-3. Must you list every answer, with n about 20 or less? [§20](#20-backtracking)
-4. Is the answer about one run of neighbours (substring, subarray)? [§3](#3-sliding-window) if a longer run is only ever better for the condition, or only ever worse; if not (negative numbers, an exact sum) [§4](#4-prefix-sum--hashmap); largest sum [§19](#19-dynamic-programming-1-d-first)
-5. If `x` works, does every bigger (or every smaller) `x` work too? [§6](#6-binary-search) on the answer
-6. Does sorting (or sorted input) make it easy? Pairs [§2](#2-two-pointers), overlaps [§12](#12-intervals) and [§23](#23-line-sweep--difference-array), best item first [§22](#22-greedy-sort-then-take-the-best-option-each-step), find one value [§6](#6-binary-search)
-7. Do you need the next bigger or smaller item, or matching brackets? [§5](#5-stack--monotonic-stack). The best k so far? [§11](#11-heap--top-k)
-8. Is it a count, minimum or maximum over many choices? [§22](#22-greedy-sort-then-take-the-best-option-each-step) only if you can say why the local choice is safe, else [§19](#19-dynamic-programming-1-d-first) or [§25](#25-dynamic-programming-2-d-grids-and-strings)
-
-None of these? Think "seen before" or counting ([§1](#1-hashing--frequency-map)), or bits ([§24](#24-bit-tricks-xor-and-n--n---1)).
+1. Must you write your own class that keeps data between calls (a cache, store, bank, counter or feed)? [§17](#17-design--oop-build-then-extend). One classic structure (stack, map, median, range sum, trie) is not this: read on.
+2. Is it a linked list or a tree?
+   - list: [§7](#7-linked-list) (merging k of them: [§11](#11-heap--top-k))
+   - tree: [§8](#8-tree-dfs-recursion); by level or by distance from a node [§9](#9-tree-bfs-level-order); search tree [§10](#10-bst)
+3. Must you list every arrangement, subset or combination of a tiny input, or search a grid for a word? [§20](#20-backtracking). Prefix lookups, or many words searched letter by letter: [§21](#21-trie-prefix-tree)
+4. Must you move around, turn or update a grid, or follow links between things?
+   - rotate, spiral, follow given moves: [§18](#18-matrix-simulation)
+   - only right or down, or always uphill: DP, [§19](#19-dynamic-programming-1-d-first) or [§25](#25-dynamic-programming-2-d-grids-and-strings)
+   - prerequisites [§14](#14-topological-sort); pairs to group, or one link too many [§15](#15-union-find); cheapest route with unequal costs [§16](#16-dijkstra)
+   - otherwise (reach, spread, fewest steps): [§13](#13-graphs-bfs--dfs-grids-and-adjacency-lists)
+5. Do you keep needing one particular item?
+   - the latest unfinished one (a stack: brackets, nesting, collisions, a calculator), the next bigger or smaller item in the list, or the max of each window: [§5](#5-stack--monotonic-stack)
+   - the best of what is left or waiting (k largest, closest or most frequent, running median, next task): [§11](#11-heap--top-k)
+6. Is it about stretches?
+   - start and end times (meetings, bookings, trips): overlaps [§12](#12-intervals), how many at once [§23](#23-line-sweep--difference-array)
+   - a palindrome: [§2](#2-two-pointers)
+   - one run of neighbours (its length, sum or count), or sums over ranges: largest sum or product with negatives [§19](#19-dynamic-programming-1-d-first); else [§3](#3-sliding-window) if its length is fixed, or a longer run only helps or only hurts; else (an exact sum, negatives, many range queries) [§4](#4-prefix-sum--hashmap)
+7. Is it sorted (or is O(log n) asked), done in place, or a number to hunt for?
+   - both ends, reversing, rewriting in place, merging sorted data, or a triple or sorted pair with a given sum: [§2](#2-two-pointers)
+   - find a value or boundary in sorted data, or O(log n) is asked: [§6](#6-binary-search)
+   - the smallest or largest number that works (a speed, capacity or limit), easy to check for one guess but hard to work out directly: [§6](#6-binary-search)
+8. Is it about looking things up (seen before, how often, what matches)? [§1](#1-hashing--frequency-map). About the bits, or all numbers but one come in pairs: [§24](#24-bit-tricks-xor-and-n--n---1)
+9. A count, minimum, maximum or "can it be done?" over many choices? [§22](#22-greedy-sort-then-take-the-best-option-each-step) only if you can say why the local choice is safe, else [§19](#19-dynamic-programming-1-d-first), or [§25](#25-dynamic-programming-2-d-grids-and-strings) for two strings
 
 | The problem says… | Try | Example |
 |---|---|---|
@@ -1500,7 +1513,7 @@ Answer `3` (`"abc"`).
 - "Does s2 contain a permutation of s1?" → FIXED window of size `len(s1)`, compare counts ([567](#lc-567)).
 - "Shortest subarray with sum ≥ target (all positive)" → shrink while valid, record the minimum ([209](#lc-209)).
 
-**True on every pass** (longest window, after the shrink loop): `[left, right]` is the longest valid window that ends at `right`.
+**True on every pass** (longest window with an exact validity check, after the shrink loop): `[left, right]` is the longest valid window that ends at `right`. 424 is the exception: its `maxCount` may be out of date, so the window can be invalid. Only `best` is right there.
 
 **Template:**
 ```js
@@ -1594,7 +1607,8 @@ return best
 ```
 
 **Exactly k** does not fit one window: a valid window can stop being valid whether you grow it or shrink it. "At most k"
-does fit, so **exactly(k) = atMost(k) − atMost(k − 1)**.
+does fit, so **exactly(k) = atMost(k) − atMost(k − 1)**. This is for **counting** windows only (it gives wrong answers for
+"longest with exactly k"), and "at most k" must stay true as the window shrinks (not so for sums with negative numbers).
 
 <!-- code: window-exactly-k -->
 ```js
@@ -1640,7 +1654,7 @@ def at_most(limit):
 return at_most(k) - at_most(k - 1)
 ```
 
-**Traps:** sliding window needs the "shrinking keeps it valid" property. With **negative numbers** it usually breaks. Use prefix sums (§4) instead.
+**Traps:** a longest window needs "shrinking keeps it valid"; a shortest window needs "growing keeps it valid". With **negative numbers** a sum condition usually has neither. Use prefix sums (§4) instead.
 
 <!-- solved:begin -->
 ### Solved problems for this pattern
@@ -9234,7 +9248,7 @@ def best(i):
 ```
 If you can't see the table: write the brute-force recursion, then add a `memo` Map. That is a valid DP and fully acceptable in interviews.
 
-**Knapsack loop order** (items are positive, and all different for the two counts; `target` ≥ 0). Amounts going **down** = use each item once; **up** = reuse it.
+**Knapsack loop order** (items are positive, and all different for the two counts; `target` ≥ 0). With the item loop outside, amounts going **down** = use each item once; **up** = reuse it.
 With reuse, item loop outside counts **combinations** (1+2 and 2+1 are one way), amount loop outside counts **ordered ways**
 (they are two). For a minimum or a yes/no with reuse, as in coin change, either nesting works.
 

@@ -744,13 +744,14 @@ function inline(src) {
 }
 
 // draws: a ```draw block becomes a drawing (the Agent's replies only; mountDrawings() fills the slot)
-function md(src, brk = false, draws = false) {
+function md(src, brk = false, draws = false, guide = false) {
   const lines = src.replace(/\r/g, '').split('\n');
   const out = [];
   let i = 0;
   const isTableSep = (l) => /^\s*\|?\s*:?-{2,}/.test(l) && l.includes('|');
   const listRe = /^(\s*)([-*]|\d+\.)\s+(.*)$/;
-  const isComment = (l) => /^\s*<!--(?:(?!-->).)*-->\s*$/.test(l);
+  // in a guide, comments are notes for tools; elsewhere someone may have typed one. Indented ones stay: they can be code
+  const isComment = (l) => guide && /^<!--(?:(?!-->).)*-->\s*$/.test(l);
   while (i < lines.length) {
     const l = lines[i];
     if (/^<details\b/.test(l.trim())) {
@@ -767,7 +768,7 @@ function md(src, brk = false, draws = false) {
       if (si >= 0) { summary = buf[si].trim().replace(/^<summary>|<\/summary>$/g, '').replace(/<\/?b>/g, '**'); buf.splice(si, 1); }
       const lcId = id && id.match(/^lc-(\d+)$/);
       const back = lcId && currentDoc === 'PATTERNS' ? catalogBackLink(lcId[1]) : '';
-      out.push(`<details${id ? ` id="${esc(id)}"` : ''}><summary>${inline(summary)}</summary><div class="det">${back}${md(buf.join('\n'), brk, draws)}</div></details>`);
+      out.push(`<details${id ? ` id="${esc(id)}"` : ''}><summary>${inline(summary)}</summary><div class="det">${back}${md(buf.join('\n'), brk, draws, guide)}</div></details>`);
       i = j + 1; continue;
     }
     if (/^<\/?(details|summary)\b/.test(l.trim())) { i++; continue; }   // stray tags outside a <details> block
@@ -780,14 +781,14 @@ function md(src, brk = false, draws = false) {
       if (draws && lang === 'draw' && window.Draw) { out.push(Draw.slot(buf.join('\n'), open)); continue; }
       out.push(`<pre${lang ? ` data-lang="${esc(lang)}"` : ''}><code>${esc(buf.join('\n'))}</code></pre>`); continue;
     }
-    if (isComment(l)) { i++; continue; }   // the guides mark things for tools with HTML comments
+    if (isComment(l)) { i++; continue; }
     const h = l.match(/^(#{1,6})\s+(.*)$/);
     if (h) { const n = h[1].length; out.push(`<h${n} id="${slug(h[2])}">${inline(h[2])}</h${n}>`); i++; continue; }
     if (/^\s*---+\s*$/.test(l)) { out.push('<hr>'); i++; continue; }
     if (/^>/.test(l)) {
       const buf = [];
       while (i < lines.length && /^>/.test(lines[i])) buf.push(lines[i++].replace(/^>\s?/, ''));
-      out.push(`<blockquote>${md(buf.join('\n'), brk, draws)}</blockquote>`); continue;
+      out.push(`<blockquote>${md(buf.join('\n'), brk, draws, guide)}</blockquote>`); continue;
     }
     if (/^\s*\|/.test(l) && i + 1 < lines.length && isTableSep(lines[i + 1])) {
       const cells = (row) => row.trim().replace(/^\|/, '').replace(/\|$/, '').split(/(?<!\\)\|/).map((c) => inline(c.trim().replace(/\\\|/g, '|')));
@@ -1280,7 +1281,7 @@ async function viewLearn(id) {
     <h2>Checklist</h2>
     <ul class="prep-checks">${it.checklist.map((c, idx) => `<li class="${checks.has(idx) ? 'checked' : ''}"><label>
       <input type="checkbox" data-prep-check="${esc(it.id)}|${idx}" ${checks.has(idx) ? 'checked' : ''}> <span>${inline(c)}</span></label></li>`).join('')}</ul>
-    ${j && j.md ? md(j.md.replace(/^## .*\r?\n/, '')) : '<p class="sub">No Learn page for this item yet. The coach can still teach it.</p>'}
+    ${j && j.md ? md(j.md.replace(/^## .*\r?\n/, ''), false, false, true) : '<p class="sub">No Learn page for this item yet. The coach can still teach it.</p>'}
     ${hist}
   </div>`;
 }
@@ -1527,7 +1528,7 @@ async function viewDoc(key) {
     if (!r.ok) return `<div class="err-screen"><h2 class="sec">That guide isn't here</h2><p>No document called ${esc(key)}.</p></div>`;
     docCache[key] = await r.text();
   }
-  const html = md(docCache[key]);
+  const html = md(docCache[key], false, false, true);
   const heads = [...docCache[key].matchAll(/^##\s+(.+)$/gm)].map((m) => m[1]);
   const order = ['INTERVIEW_PREP', 'PATTERNS', 'COMPANY_INTEL', 'INTERVIEW_PLAYBOOK', 'OA_PLATFORMS', 'JS_SURVIVAL_KIT', 'PYTHON_SURVIVAL_KIT', 'P1', 'P2', 'P3', 'RESEARCH', 'README', 'ROADMAP'];
   const list = order.filter((k) => S.docs.includes(k));
