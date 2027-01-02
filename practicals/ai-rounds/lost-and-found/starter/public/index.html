@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lost and found</title>
+  <link rel="icon" href="data:,">
+  <style>
+    body { font: 16px/1.5 system-ui, sans-serif; max-width: 60rem; margin: 2rem auto; padding: 0 1rem; }
+    form { margin: 1rem 0; display: flex; flex-wrap: wrap; gap: .5rem; align-items: end; }
+    label { display: grid; font-size: .85rem; }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { text-align: left; padding: .4rem .6rem; border-bottom: 1px solid #ccc; }
+    #message { min-height: 1.5rem; }
+  </style>
+</head>
+<body>
+  <h1>Lost and found</h1>
+  <form id="filter">
+    <label>Category <input name="category"></label>
+    <label>Status
+      <select name="status"><option value="">all</option><option>open</option><option>claimed</option></select>
+    </label>
+    <button>Show</button>
+  </form>
+  <p id="message" role="status"></p>
+  <table>
+    <thead><tr><th>Item</th><th>Category</th><th>Place</th><th>Found</th><th>Status</th><th></th></tr></thead>
+    <tbody id="items"></tbody>
+  </table>
+  <h2>Hand in an item</h2>
+  <form id="add">
+    <label>Item <input name="title" required></label>
+    <label>Category <input name="category" required></label>
+    <label>Place <input name="place" required></label>
+    <label>Phone of the finder <input name="finderPhone" required></label>
+    <button>Add</button>
+  </form>
+  <script src="/page.js"></script>
+</body>
+</html>

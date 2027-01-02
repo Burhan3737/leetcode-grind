@@ -1,0 +1,155 @@
+// Tests for the AI-round exercises themselves: each starter fails exactly the tests of its planted bugs, the reference
+// passes everything, and the quick fix that breaks a README rule is caught.
+// Run: node --test practicals/ai-rounds/ai_rounds.test.js      (this file names the bugs, so do the exercises first)
+//
+// To add an exercise: add its folder, its entry in run.js, its reference (and wrong-fix) under _solutions/ai-rounds/,
+// and an entry here. Tests have the same titles in both languages.
+const { describe, it, before, after } = require('node:test');
+const assert = require('node:assert');
+const { spawnSync } = require('node:child_process');
+const fs = require('node:fs');
+const os = require('node:os');
+const path = require('node:path');
+const { runVariants, cleanEnv } = require('../_lib/variants');
+const { EXERCISES } = require('./run');
+
+const SOLUTIONS = path.join(__dirname, '../_solutions/ai-rounds');
+
+// starterFails: the tests tied to the planted bugs. wrongFixFails: the tests that catch the quick fix.
+const EXPECTED = {
+  'lost-and-found': {
+    starterFails: [
+      'a claimed item is still claimed when it is read again',
+      'a claimed item cannot be claimed by a second person',
+      'the category filter finds every spelling of a category',
+      'the category filter works together with the status filter',
+      'reopening one item leaves the other items as they were',
+    ],
+    wrongFixFails: ['the contact page shows the full phone number'],
+  },
+  'plant-reminders': {
+    starterFails: [
+      'the list for a later date has every plant that is due by then',
+      'the list for an earlier date has only the plants that were due by then',
+      'a date that does not exist gives 400',
+      'after a plant is removed, snoozing moves the chosen plant',
+      'after a plant is removed, the other plants can still be watered',
+      'plants can be removed one after the other',
+      'every plant is on exactly one page',
+      'a single page shows all its plants',
+    ],
+    wrongFixFails: ['late means due before today'],
+  },
+};
+
+const filesIn = (dir) => fs.readdirSync(dir, { recursive: true, withFileTypes: true })
+  .filter((entry) => entry.isFile()).map((entry) => path.join(entry.parentPath, entry.name));
+const read = (file) => fs.readFileSync(file, 'utf8');
+const isOwnWork = (file) => /^work(\.bak-.*)?$/.test(path.basename(file));
+
+describe('the exercises', () => {
+  let outcome;
+  before(() => { outcome = runVariants({ dir: __dirname, solutions: SOLUTIONS, exercises: EXERCISES }); });
+
+  it('are all described in this file', () => {
+    assert.deepStrictEqual(Object.keys(EXPECTED).sort(), Object.keys(EXERCISES).sort());
+  });
+  for (const [name, { languages }] of Object.entries(EXERCISES)) {
+    for (const lang of languages) {
+      const failed = (version) => Object.keys(outcome.results[name][lang][version].failed).sort();
+      it(`${name} (${lang}): the starter fails exactly the tests of its planted bugs`, () => {
+        assert.deepStrictEqual(failed('starter'), [...EXPECTED[name].starterFails].sort());
+        assert.ok(outcome.results[name][lang].starter.passed.length > 0);
+      });
+      it(`${name} (${lang}): the reference passes every test`, () => {
+        const { reference, starter } = outcome.results[name][lang];
+        assert.deepStrictEqual(reference.failed, {});
+        assert.strictEqual(reference.passed.length, starter.passed.length + Object.keys(starter.failed).length);
+        assert.strictEqual(new Set(reference.passed).size, reference.passed.length, 'every title is used once');
+      });
+      it(`${name} (${lang}): the quick fix that breaks a rule is caught`, () => {
+        assert.deepStrictEqual(failed('wrong-fix'), [...EXPECTED[name].wrongFixFails].sort());
+      });
+    }
+  }
+  it('close every server they start', () => {
+    assert.strictEqual(outcome.openPorts, 0);
+  });
+});
+
+describe('what the learner can see', () => {
+  for (const name of Object.keys(EXERCISES)) {
+    const dir = path.join(__dirname, name);
+    it(`${name}: starter/ does not point at its bugs`, () => {
+      const hint = /\b(bugs?|buggy|fix(es|ed|me)?|todo|hack|wrong|broken|mistakes?|oops|xxx|planted|trap|careful|tickets?|stretch|solutions?)\b/i;
+      for (const file of filesIn(path.join(dir, 'starter'))) {
+        read(file).split('\n').forEach((line, i) => assert.doesNotMatch(line, hint, `${path.relative(dir, file)}:${i + 1}`));
+      }
+    });
+    it(`${name}: its tickets describe what a user saw, without naming files or functions`, { skip: !fs.existsSync(path.join(dir, 'tickets')) }, () => {
+      const code = filesIn(path.join(dir, 'starter')).filter((file) => file.endsWith('.js')).map(read).join('\n');
+      const functions = [...code.matchAll(/\bfunction (\w+)|\bconst (\w+) = (?:async )?\(/g)].map((m) => m[1] || m[2]);
+      assert.ok(functions.length > 5);
+      const tickets = filesIn(path.join(dir, 'tickets'));
+      assert.strictEqual(tickets.length, Object.keys(EXERCISES[name].parts).length, 'one ticket per part');
+      for (const ticket of tickets) {
+        const text = read(ticket);
+        assert.doesNotMatch(text, /\b[\w-]+\.(js|py|html|json)\b/, ticket);
+        // plain words such as "show" can also be function names; a name in camelCase cannot be an accident
+        const named = functions.filter((f) => /[a-z][A-Z]/.test(f) && text.includes(f));
+        assert.deepStrictEqual(named, [], ticket);
+        for (const heading of ['## Steps', '## Expected', '## What happens']) assert.ok(text.includes(heading), `${ticket}: ${heading}`);
+      }
+    });
+  }
+});
+
+describe('run.js', () => {
+  let tmp, practicals, exercise;
+  const NAME = 'lost-and-found';
+  const starter = () => path.join(exercise, 'starter');
+  const snapshot = (dir) => Object.fromEntries(filesIn(dir).map((file) => [path.relative(dir, file), read(file)]));
+  const run = (...args) => {
+    const r = spawnSync(process.execPath, [path.join(practicals, 'ai-rounds/run.js'), ...args], { encoding: 'utf8', cwd: tmp, env: cleanEnv(), windowsHide: true });
+    return { status: r.status, output: r.stdout + r.stderr };
+  };
+  const ownFolders = () => fs.readdirSync(exercise).filter(isOwnWork).sort();
+
+  before(() => {
+    tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'grind-ai-rounds-'));
+    practicals = path.join(tmp, 'practicals');
+    // a copy without the learner's own work, so that this test never touches it
+    fs.cpSync(path.join(__dirname, '..'), practicals, { recursive: true, filter: (from) => !isOwnWork(from) });
+    exercise = path.join(practicals, 'ai-rounds', NAME);
+  });
+  after(() => fs.rmSync(tmp, { recursive: true, force: true }));
+
+  it('refuses a name that is not in its list', () => {
+    const { status, output } = run(`../ai-rounds/${NAME}`, '1');
+    assert.strictEqual(status, 1);
+    assert.match(output, /There is no exercise[\s\S]*Usage: node [\s\S]*lost-and-found/);
+    assert.deepStrictEqual(ownFolders(), []);
+  });
+  it('creates work/, keeps what you wrote in it, and starts over only with --reset', () => {
+    const first = run(NAME, '1');
+    assert.strictEqual(first.status, 1, first.output);
+    assert.match(first.output, /Created .*work/);
+    assert.deepStrictEqual(snapshot(path.join(exercise, 'work')), snapshot(starter()));
+
+    fs.cpSync(path.join(SOLUTIONS, NAME, 'reference'), path.join(exercise, 'work'), { recursive: true });
+    fs.writeFileSync(path.join(exercise, 'work', 'my-notes.txt'), 'mine');
+    const mine = snapshot(path.join(exercise, 'work'));
+    const second = run(NAME);
+    assert.strictEqual(second.status, 0, second.output);
+    assert.deepStrictEqual(snapshot(path.join(exercise, 'work')), mine);
+
+    const third = run(NAME, '2', '--reset');
+    assert.strictEqual(third.status, 1, third.output);
+    const [work, backup, ...others] = ownFolders();
+    assert.deepStrictEqual([work, others], ['work', []]);
+    assert.match(backup, /^work\.bak-\d{8}-\d{6}$/);
+    assert.ok(third.output.includes(backup), third.output);
+    assert.deepStrictEqual(snapshot(path.join(exercise, backup)), mine);
+    assert.deepStrictEqual(snapshot(path.join(exercise, 'work')), snapshot(starter()));
+  });
+});

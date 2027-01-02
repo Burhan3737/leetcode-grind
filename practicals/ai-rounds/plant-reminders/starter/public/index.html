@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Plant reminders</title>
+  <link rel="icon" href="data:,">
+  <style>
+    body { font: 16px/1.5 system-ui, sans-serif; max-width: 48rem; margin: 2rem auto; padding: 0 1rem; }
+    table { border-collapse: collapse; width: 100%; margin: .5rem 0; }
+    th, td { text-align: left; padding: .4rem .6rem; border-bottom: 1px solid #ccc; }
+    button { margin-right: .4rem; }
+    #message { min-height: 1.5rem; }
+  </style>
+</head>
+<body>
+  <h1>Plant reminders</h1>
+  <label>Show what is due by <input type="date" id="date"></label>
+  <p id="message" role="status"></p>
+  <h2>Due by <span id="shown-date"></span></h2>
+  <table>
+    <thead><tr><th>Plant</th><th>Room</th><th>Due</th><th></th></tr></thead>
+    <tbody id="reminders"></tbody>
+  </table>
+  <h2>All plants (<span id="total"></span>)</h2>
+  <table>
+    <thead><tr><th>Plant</th><th>Room</th><th>Water every</th><th></th></tr></thead>
+    <tbody id="plants"></tbody>
+  </table>
+  <button id="back">Back</button><button id="next">Next</button> page <span id="page"></span>
+  <script src="/page.js"></script>
+</body>
+</html>

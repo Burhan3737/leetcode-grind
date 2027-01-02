@@ -25,6 +25,9 @@ solutions/*
 # Your practical solutions (created from starter.* the first time you run the tests)
 practicals/*/solution.js
 practicals/*/solution.py
+# Your copy of an exercise that has a starter/ folder, and the old copies that --reset keeps
+practicals/*/*/work/
+practicals/*/*/work.bak-*/
 
 # ---- Local / generated ----
 .agentTempWork/
