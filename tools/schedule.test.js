@@ -102,6 +102,10 @@ describe('the daily limit on later checks', () => {
     const three = analyze([...laters(5), redo(101), redo(102), redo(103, 'R')], now);
     assert.deepStrictEqual([dueLcs(three), three.laterWaiting], [[], 2]);
   });
+  it('counts a later check re-done on the very day it falls due', () => {
+    const a = analyze([...laters(5), row(103, 'G', 30, 'E')], day(30));   // day 30 is the third one's due day
+    assert.deepStrictEqual([dueLcs(a), a.laterWaiting], [['101'], 1]);
+  });
   it('has the full limit again the next day', () => {
     const a = analyze([...laters(5), redo(101), redo(102)], day(41));
     assert.deepStrictEqual([dueLcs(a), a.laterWaiting], [['103', '104'], 1]);

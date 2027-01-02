@@ -170,7 +170,7 @@ h2.sec:first-child { margin-top: 0; }
 .sq.Y, .dot.Y { background: var(--y); border-color: var(--y); }
 .sq.R, .dot.R { background: var(--r); border-color: var(--r); }
 
-.diff, .tier-tag, .co-tag, .due-tag {
+.diff, .tier-tag, .co-tag, .due-tag, .later-tag {
   display: inline-flex; align-items: center; height: 20px; padding: 0 6px;
   border-radius: 3px; font-size: 11px; font-weight: 700; line-height: 1; white-space: nowrap;
 }
@@ -182,6 +182,9 @@ h2.sec:first-child { margin-top: 0; }
 .tier-tag.must { background: var(--signal); color: var(--ink); }
 .tier-tag.good { background: var(--panel); color: var(--ink-2); }
 .due-tag { background: rgba(194,65,45,.12); color: var(--r); border: 1px solid rgba(194,65,45,.3); }
+.later-tag { background: var(--panel); color: var(--ink-2); border: 1px solid var(--rule); }
+.missed { display: block; font-size: 12.5px; color: var(--ink-2); }
+table.log .missed { min-width: 14ch; }
 .co-tags { display: inline-flex; gap: 4px; flex-wrap: wrap; align-items: center; }
 .co-tag { font-weight: 600; background: var(--white); border: 1px solid var(--rule); color: var(--ink-2); }
 
@@ -360,6 +363,7 @@ dialog form { padding: 24px 26px 22px; }
 dialog h2 { margin: 0 0 4px; font-size: 24px; font-variation-settings: "wdth" 115; }
 .field { margin: 14px 0 0; }
 .field > label, .field > .lbl { display: block; font-weight: 600; font-size: 14px; margin-bottom: 5px; }
+.field .opt { font-weight: 400; color: var(--ink-2); }
 .grid2 { display: grid; grid-template-columns: 110px 1fr; gap: 12px; }
 .grid3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; }
 .seg { display: flex; gap: 6px; }
@@ -648,6 +652,10 @@ input.w100, select.w100 { width: 100%; }
         <input type="radio" name="result" id="r-Y" value="Y"><label class="Y" for="r-Y"><b>Yellow</b>Over the cap, or one small hint</label>
         <input type="radio" name="result" id="r-R" value="R"><label class="R" for="r-R"><b>Red</b>Needed the solution</label>
       </div></div>
+    <div class="field" id="f-mistake-field" hidden>
+      <label for="f-mistake">What went wrong? <span class="opt">(optional)</span></label>
+      <select class="w100" id="f-mistake" name="mistake"></select>
+    </div>
     <div class="field"><label for="f-ins">Key insight, in one line</label>
       <textarea id="f-ins" name="insight" placeholder="Sorted + pair sum -> two pointers from both ends"></textarea></div>
     <ul class="errors" id="logErr" hidden></ul>
@@ -830,6 +838,12 @@ const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', '
 function niceDate(ymd) { const d = ymdToDate(ymd); return `${WEEKDAYS[d.getDay()]} ${MONTHS[d.getMonth()]} ${d.getDate()}`; }
 function localDate(d = new Date()) { return dateToYmd(d); }
 
+// the tag on a yellow or red attempt ('' for none, or when the server is an older one that sends no tags)
+function missedHtml(r) {
+  const m = (S.mistakes || []).find((x) => x.id === r.mistake);
+  return m ? `<span class="missed"><span class="vh">What went wrong: </span>${esc(m.label)}</span>` : '';
+}
+
 // ---- logs panel
 const openLogs = new Set();
 const revealedHints = new Set();
@@ -842,7 +856,7 @@ function logPanel(lc) {
     const body = !ins ? '<span class="sub">No insight written.</span>'
       : ins.includes('\n') ? `<pre class="logcode">${esc(ins)}</pre>` : `<p>${esc(ins)}</p>`;
     return `<li><div class="loghead"><span class="dot ${esc(r.result)}" aria-hidden="true"></span>
-      <b>${esc(word[r.result] || r.result)}</b><span>${esc(r.date)} · ${esc(r.minutes || '?')} min · ${esc(r.pattern)}</span></div>${body}</li>`;
+      <b>${esc(word[r.result] || r.result)}</b><span>${esc(r.date)} · ${esc(r.minutes || '?')} min · ${esc(r.pattern)}</span></div>${missedHtml(r)}${body}</li>`;
   }).join('');
   return `<div class="logpanel"><p class="sub">${logs.length} attempt${logs.length === 1 ? '' : 's'} logged, newest first.</p><ol>${items}</ol></div>`;
 }
@@ -974,6 +988,7 @@ function problemRow(item, opts = {}) {
         ${item.diff ? `<span class="diff ${item.diff}">${DIFF[item.diff]}</span>` : ''}
         ${tierPill}
         ${due && !opts.review ? '<span class="due-tag">Review due</span>' : ''}
+        ${opts.review && item.later ? '<span class="later-tag">later check</span>' : ''}
       </div>
       <div class="row-meta">${cos}${sep}${xref}</div>
       ${extra}
@@ -1012,13 +1027,17 @@ function viewProblems(tab) {
     <a href="#/problems/review" ${tab === 'review' ? 'aria-current="page"' : ''}>Review queue <span class="count ${S.due.length ? 'due' : ''}">${S.due.length ? `${S.due.length} due` : '0'}</span></a>
   </nav>`;
   if (tab === 'review') {
+    // an older server sends no laterWaiting and has no later checks, so say nothing about them
+    const month = S.laterWaiting === undefined ? '' : ' Green problems come back once more after about a month.';
+    const n = S.laterWaiting || 0;
+    const waiting = n ? `<p class="sub" style="margin-top:8px">${n} more later check${n === 1 ? ' is' : 's are'} waiting. Two a day is enough.</p>` : '';
     const review = S.due.length
-      ? `<p class="sub">Spaced repetition from your logged attempts. Re-solve each from a blank file, then log it again.</p>
+      ? `<p class="sub">Spaced repetition from your logged attempts. Re-solve each from a blank file, then log it again.${month}</p>
          <ul class="rows">${S.due.map((x) => {
            const catItem = S.catByLc.get(String(x.lc));
            return problemRow({ ...(catItem || {}), ...x, title: x.name }, { review: true, blind: false });
-         }).join('')}</ul>`
-      : `<p class="empty">Nothing is due for review. Problems come back here on a spaced schedule after you log them.</p>
+         }).join('')}</ul>${waiting}`
+      : `<p class="empty">Nothing is due for review. Problems come back here on a spaced schedule after you log them.</p>${waiting}
          <p><a class="btn" href="#/problems">Back to the problems</a></p>`;
     return `${masterySummaryHtml()}
       <div class="cols">
@@ -1115,6 +1134,18 @@ function viewProblems(tab) {
     </div>`;
 }
 
+// what went wrong on the latest yellows and reds: the commonest tag as a sentence, then the rest
+function missesHtml() {
+  const { window: latest, tagged, counts } = S.misses || {};
+  if (!tagged) return '';
+  const short = (c) => esc(c.id === 'speed' ? 'over time' : FAILURE_LABEL[c.id] || c.label);   // 'too slow' would read like complexity
+  const [top, ...rest] = counts;
+  return `<section><h3>Recent misses</h3>
+      <p class="sub" style="margin:0">${latest === 1 ? 'Your last miss' : `${top.count} of your last ${latest} misses`}: <b>${short(top)}</b></p>
+      ${rest.length ? `<ul class="sub" style="margin:4px 0 0;padding-left:18px">${rest.map((c) => `<li>${c.count} ${short(c)}</li>`).join('')}</ul>` : ''}
+    </section>`;
+}
+
 function sidePanel() {
   const t = S.totals;
   const pats = S.patterns;
@@ -1144,6 +1175,7 @@ function sidePanel() {
         <div><div class="big" style="color:var(--r)">${t.R}</div><span>red</span></div>
       </div>
     </section>
+    ${missesHtml()}
     <section><h3>Pattern strength</h3>
       ${pats.length ? pats.map((p) => `<div class="pat"><span>${esc(p.pattern)}</span>
         <span class="bar" role="img" aria-label="${p.G} green, ${p.Y} yellow, ${p.R} red of ${p.total}"><i style="width:${100 * p.G / p.total}%;background:var(--g)"></i><i style="width:${100 * p.Y / p.total}%;background:var(--y)"></i><i style="width:${100 * p.R / p.total}%;background:var(--r)"></i></span>
@@ -1364,7 +1396,7 @@ function viewNotebook() {
     ${S.rows.length === 0 ? '<p class="empty">No attempts yet. Log one from Problems, or run node tools/log.js in the terminal.</p>' :
     `<div style="overflow-x:auto"><table class="log"><thead><tr><th>Date</th><th>Problem</th><th>Pattern</th><th>Diff</th><th>Min</th><th>Result</th><th>Insight</th></tr></thead><tbody>
     ${rows.map((r) => `<tr><td>${esc(r.date)}</td><td>${esc(r.lc)}. ${esc(r.name)}</td><td>${esc(r.pattern)}</td><td>${esc(r.diff)}</td><td>${esc(r.minutes)}</td>
-      <td><span class="dot ${esc(r.result)}" role="img" aria-label="${esc(r.result)}"></span> ${esc(r.result)}</td><td class="ins">${esc(r.insight)}</td></tr>`).join('')}
+      <td><span class="dot ${esc(r.result)}" role="img" aria-label="${esc(r.result)}"></span> ${esc(r.result)}${missedHtml(r)}</td><td class="ins">${esc(r.insight)}</td></tr>`).join('')}
     </tbody></table></div>`}`;
 }
 
@@ -2409,6 +2441,14 @@ function renderTimer() {
 // ===================================================================== Log dialog
 const dlg = $('#logDlg'), form = $('#logForm');
 let fromTimer = false;
+// "What went wrong?" is only for yellow and red; hidden means cleared, so a tag picked earlier is never sent
+function syncMistake() {
+  const picked = form.querySelector('input[name=result]:checked');
+  const show = !!picked && picked.value !== 'G' && !!S.mistakes;
+  $('#f-mistake-field').hidden = !show;
+  if (!show) $('#f-mistake').value = '';
+}
+form.addEventListener('change', (e) => { if (e.target.name === 'result') syncMistake(); });
 function openLog(p = {}, minutes = '', viaTimer = false) {
   fromTimer = viaTimer;
   form.reset();
@@ -2419,6 +2459,8 @@ function openLog(p = {}, minutes = '', viaTimer = false) {
   $('#f-name').value = p.name || '';
   $('#f-pattern').value = p.blind ? '' : (p.pattern || 'hashing');
   if (p.diff) form.querySelector(`#d-${p.diff}`).checked = true;
+  $('#f-mistake').innerHTML = '<option value="">Not sure</option>' + (S.mistakes || []).map((m) => `<option value="${esc(m.id)}">${esc(m.label)}</option>`).join('');
+  syncMistake();
   $('#f-min').value = minutes;
   const prev = S.byLc.get(String(p.lc));
   $('#logSub').textContent = prev ? `Tried ${prev.attempts}× before. Last result: ${{ G: 'green', Y: 'yellow', R: 'red' }[prev.last]}.`
@@ -2560,6 +2602,7 @@ document.addEventListener('click', async (e) => {
   if (t.closest('[data-agent-log]')) {
     openLog({ lc: c.lc, name: c.name, diff: c.diff, pattern: c.pattern }, String(Math.max(1, Math.round(chatElapsedSec(c) / 60))));
     $('#r-' + c.result).checked = true;
+    syncMistake();   // setting it from code fires no change event
     if (c.insight) $('#f-ins').value = c.insight;
   }
 });
