@@ -1,4 +1,4 @@
-// Checks what the guides teach: the string sort advice is run against Python, and the pattern picker reaches every section.
+// Checks what the guides teach: advice that can be run is run, and the marked pattern templates are compared with brute force.
 // Run: node --test tools/guide_code.test.js
 const { describe, it } = require('node:test');
 const assert = require('node:assert');
@@ -76,5 +76,124 @@ describe('limits and language facts', () => {
   it('says which Python versions have no max-heap', () => {
     const row = read('PYTHON_SURVIVAL_KIT.md').split('\n').find((line) => /^\| \d+ \| \*\*Max-heap\*\* \|/.test(line));
     assert.match(row, /before Python 3\.14 `heapq` has no max-heap/);
+  });
+});
+
+// A template under test has `<!-- code: name -->` on its own line, then its ```js block, then its ```python block.
+// Each block is the body of a function: TEMPLATES names its inputs, and the block uses them and returns the answer.
+const TEMPLATES = {
+  'window-shortest': ['nums', 'target'],
+  'window-exactly-k': ['nums', 'k'],
+  'knapsack-loops': ['items', 'target'],
+  'subsets-duplicates': ['nums'],
+  'dp-two-strings': ['a', 'b'],
+  'dp-grid': ['grid'],
+};
+const RANDOM_CASES = 300;
+
+function template(name) {
+  const block = (lang) => '```' + lang + '\\n([\\s\\S]*?)^```';
+  const m = read('PATTERNS.md').match(new RegExp('^<!-- code: ' + name + ' -->\\n' + block('js') + '\\n' + block('python'), 'm'));
+  assert.ok(m, 'PATTERNS.md has no js + python template marked ' + name);
+  return { js: m[1], py: m[2] };
+}
+
+// the same "random" inputs on every run, so a failure can be repeated
+function seeded(seed) {
+  return (lo, hi) => {
+    seed = (seed * 48271) % 2147483647;
+    return lo + (seed % (hi - lo + 1));
+  };
+}
+const rand = seeded(20270101);
+const list = (maxLen, lo, hi) => Array.from({ length: rand(0, maxLen) }, () => rand(lo, hi));
+const word = () => list(7, 0, 2).map((i) => 'abc'[i]).join('');
+const subarrays = (a) => a.flatMap((_, i) => a.slice(i).map((__, j) => a.slice(i, i + j + 1)));
+const subsets = (a) => a.reduce((all, x) => all.concat(all.map((s) => [...s, x])), [[]]);
+const sum = (a) => a.reduce((t, x) => t + x, 0);
+// subsets come in any order, so compare them as a sorted list of strings
+const asSet = (lists) => lists.map((l) => JSON.stringify(l)).sort();
+
+// per template: the edge cases that must be there, a random case, and the slow answer that is obviously right
+const CHECKS = {
+  'window-shortest': {
+    edges: [[[], 1], [[5], 5], [[5], 6], [[1, 1, 1], 4], [[1, 2, 3], 6], [[0, 0, 4, 0], 4]],
+    random: () => [list(8, 0, 6), rand(1, 20)],
+    brute: (nums, target) => Math.min(...subarrays(nums).filter((s) => sum(s) >= target).map((s) => s.length), Infinity) % Infinity || 0,
+  },
+  'window-exactly-k': {
+    edges: [[[], 0], [[], 1], [[7], 0], [[7], 1], [[7], 2], [[2, 2, 2], 1], [[1, 2, 1], 0], [[1, 2, 1], 3]],
+    random: () => [list(8, 1, 4), rand(0, 6)],
+    brute: (nums, k) => subarrays(nums).filter((s) => new Set(s).size === k).length,
+  },
+  'knapsack-loops': {
+    edges: [[[], 0], [[], 3], [[3], 0], [[3], 3], [[3], 2], [[4, 6], 5], [[1, 2, 5], 5], [[2, 2], 4]],
+    random: () => [list(4, 1, 5), rand(0, 8)],
+    brute: (items, target) => {
+      // every way to pick items by position: `from` stops a combination being counted again in another order
+      const count = (left, from, ordered) => (left === 0 ? 1
+        : sum(items.map((x, i) => (x <= left && (ordered || i >= from) ? count(left - x, i, ordered) : 0))));
+      return [subsets(items).some((s) => sum(s) === target), count(target, 0, false), count(target, 0, true)];
+    },
+  },
+  'subsets-duplicates': {
+    edges: [[[]], [[1]], [[2, 2]], [[2, 1, 2]], [[3, 3, 3, 3]], [[10, 9, 10, 1]]],
+    random: () => [list(6, 1, 3)],
+    brute: (nums) => [...new Set(asSet(subsets([...nums].sort((x, y) => x - y))))],
+    shape: asSet,
+  },
+  'dp-two-strings': {
+    edges: [['', ''], ['', 'abc'], ['abc', ''], ['a', 'a'], ['a', 'b']],
+    random: () => [word(), word()],
+    brute: (a, b) => {
+      const inB = (s) => { let at = 0; return s.every((ch) => { at = b.indexOf(ch, at) + 1; return at > 0; }); };
+      return Math.max(...subsets([...a]).filter(inB).map((s) => s.length));
+    },
+  },
+  'dp-grid': {
+    edges: [[[]], [[[]]], [[[7]]], [[[1, 2, 3]]], [[[1], [2], [3]]]],
+    random: () => {
+      const cols = rand(1, 5);
+      return [Array.from({ length: rand(1, 5) }, () => Array.from({ length: cols }, () => rand(-3, 9)))];
+    },
+    brute: (grid) => {
+      if (!grid.length || !grid[0].length) return 0;
+      const best = (r, c) => {
+        const next = [[r + 1, c], [r, c + 1]].filter(([y, x]) => y < grid.length && x < grid[0].length);
+        return grid[r][c] + (next.length ? Math.min(...next.map(([y, x]) => best(y, x))) : 0);
+      };
+      return best(0, 0);
+    },
+  },
+};
+
+describe('pattern templates against brute force', () => {
+  const cases = Object.fromEntries(Object.entries(CHECKS).map(([name, c]) =>
+    [name, [...c.edges, ...Array.from({ length: RANDOM_CASES }, c.random)]]));
+  const expected = (name) => cases[name].map((args) => CHECKS[name].brute(...args));
+  const shaped = (name, answers) => (CHECKS[name].shape ? answers.map(CHECKS[name].shape) : answers);
+
+  it('tests every marked template', () => {
+    const marked = [...read('PATTERNS.md').matchAll(/^<!-- code: (.+) -->$/gm)].map((m) => m[1]);
+    assert.deepStrictEqual(marked.sort(), Object.keys(TEMPLATES).sort());
+  });
+
+  for (const [name, params] of Object.entries(TEMPLATES)) {
+    it(name + ' in JavaScript', () => {
+      const run = new Function(...params, template(name).js);
+      // a copy of the input, as some templates sort it
+      const got = cases[name].map((args) => run(...structuredClone(args)));
+      assert.deepStrictEqual(shaped(name, got), expected(name));
+    });
+  }
+
+  // one Python process for every template and case
+  it('all of them in Python', () => {
+    const defs = Object.entries(TEMPLATES).map(([name, params]) =>
+      `def ${name.replace(/-/g, '_')}(${params.join(', ')}):\n` + template(name).py.replace(/^(?=.)/gm, '    '));
+    const code = ['import json, sys', 'from math import inf', ...defs,
+      'print(json.dumps({name: [globals()[name.replace("-", "_")](*args) for args in cases] for name, cases in json.load(sys.stdin).items()}))'].join('\n');
+    const got = python(code, cases);
+    for (const name of Object.keys(TEMPLATES)) assert.deepStrictEqual(shaped(name, got[name]), expected(name), name);
   });
 });

@@ -29,6 +29,19 @@ problem and say **"this is a sliding window"** within 2 minutes. Each section ha
 ## Pattern picker: what the problem says → what to try
 Read the problem, find the closest line, then jump to the section. If two lines match, the constraints table above decides.
 
+**Not sure which line is closest?** Ask these in order and stop at the first yes:
+
+1. Must you build a class that answers one call after another? [§17](#17-design--oop-build-then-extend) (prefix lookups: [§21](#21-trie-prefix-tree))
+2. Is the input a linked list, tree, graph or grid? List [§7](#7-linked-list). Tree [§8](#8-tree-dfs-recursion), [§9](#9-tree-bfs-level-order), [§10](#10-bst). Graph or grid [§13](#13-graphs-bfs--dfs-grids-and-adjacency-lists) to [§16](#16-dijkstra), but only-right-or-down paths are [§25](#25-dynamic-programming-2-d-grids-and-strings) and rotating or walking a board is [§18](#18-matrix-simulation)
+3. Must you list every answer, with n about 20 or less? [§20](#20-backtracking)
+4. Is the answer about one run of neighbours (substring, subarray)? [§3](#3-sliding-window) if a longer run is only ever better for the condition, or only ever worse; if not (negative numbers, an exact sum) [§4](#4-prefix-sum--hashmap); largest sum [§19](#19-dynamic-programming-1-d-first)
+5. If `x` works, does every bigger (or every smaller) `x` work too? [§6](#6-binary-search) on the answer
+6. Does sorting (or sorted input) make it easy? Pairs [§2](#2-two-pointers), overlaps [§12](#12-intervals) and [§23](#23-line-sweep--difference-array), best item first [§22](#22-greedy-sort-then-take-the-best-option-each-step), find one value [§6](#6-binary-search)
+7. Do you need the next bigger or smaller item, or matching brackets? [§5](#5-stack--monotonic-stack). The best k so far? [§11](#11-heap--top-k)
+8. Is it a count, minimum or maximum over many choices? [§22](#22-greedy-sort-then-take-the-best-option-each-step) only if you can say why the local choice is safe, else [§19](#19-dynamic-programming-1-d-first) or [§25](#25-dynamic-programming-2-d-grids-and-strings)
+
+None of these? Think "seen before" or counting ([§1](#1-hashing--frequency-map)), or bits ([§24](#24-bit-tricks-xor-and-n--n---1)).
+
 | The problem says… | Try | Example |
 |---|---|---|
 | "find a pair / duplicate / anagram", "seen before", "count occurrences" | [§1 Hashing](#1-hashing--frequency-map) | Two Sum |
@@ -776,6 +789,8 @@ Answer `[3, 4]` (1-indexed).
 - "Two lines that hold the most water" → start wide, always move the shorter side ([11](#lc-11)).
 - "Remove duplicates from a sorted array in place" → slow writer + fast reader pointer ([26](#lc-26)).
 
+**True on every pass** (top of the loop, until the first hit): every pair that adds up to `target` has both its indexes in `[l, r]`.
+
 **Template:**
 ```js
 let l = 0;
@@ -1485,6 +1500,8 @@ Answer `3` (`"abc"`).
 - "Does s2 contain a permutation of s1?" → FIXED window of size `len(s1)`, compare counts ([567](#lc-567)).
 - "Shortest subarray with sum ≥ target (all positive)" → shrink while valid, record the minimum ([209](#lc-209)).
 
+**True on every pass** (longest window, after the shrink loop): `[left, right]` is the longest valid window that ends at `right`.
+
 **Template:**
 ```js
 // VARIABLE window: grow right always, shrink left while the window is invalid
@@ -1538,6 +1555,91 @@ for i in range(len(arr)):
     if i >= k - 1:
         best = max(best, total)
 ```
+
+**Shortest window:** the same two pointers, but record inside the shrink loop. It needs numbers ≥ 0 (a longer window never
+has a smaller sum) and `target > 0`.
+
+<!-- code: window-shortest -->
+```js
+// shortest run with sum >= target
+let left = 0;
+let total = 0;
+let best = Infinity;
+for (let right = 0; right < nums.length; right++) {
+  total += nums[right];                                  // 1. add right
+  while (total >= target) {                              // 2. while valid...
+    best = Math.min(best, right - left + 1);             //    record INSIDE the loop
+    total -= nums[left];                                 //    then try a shorter one
+    left++;
+  }
+}
+if (best === Infinity) {
+  return 0;                                              // no valid window
+}
+return best;
+```
+```python
+left = 0
+total = 0
+best = inf                                   # from math import inf
+for right in range(len(nums)):
+    total += nums[right]                     # 1. add right
+    while total >= target:                   # 2. while valid...
+        best = min(best, right - left + 1)   #    record INSIDE the loop
+        total -= nums[left]                  #    then try a shorter one
+        left += 1
+if best == inf:
+    return 0                                 # no valid window
+return best
+```
+
+**Exactly k** does not fit one window: a valid window can stop being valid whether you grow it or shrink it. "At most k"
+does fit, so **exactly(k) = atMost(k) − atMost(k − 1)**.
+
+<!-- code: window-exactly-k -->
+```js
+// subarrays with exactly k distinct values
+function atMost(limit) {
+  if (limit < 0) {
+    return 0;                                // k = 0 asks for atMost(-1)
+  }
+  let left = 0;
+  let count = 0;
+  const win = new Map();
+  for (let right = 0; right < nums.length; right++) {
+    win.set(nums[right], (win.get(nums[right]) || 0) + 1);
+    while (win.size > limit) {
+      win.set(nums[left], win.get(nums[left]) - 1);
+      if (win.get(nums[left]) === 0) {
+        win.delete(nums[left]);
+      }
+      left++;
+    }
+    count += right - left + 1;               // windows ending at right: start anywhere in left..right
+  }
+  return count;
+}
+return atMost(k) - atMost(k - 1);
+```
+```python
+def at_most(limit):
+    if limit < 0:
+        return 0                             # k = 0 asks for at_most(-1)
+    left = 0
+    count = 0
+    win = {}
+    for right in range(len(nums)):
+        win[nums[right]] = win.get(nums[right], 0) + 1
+        while len(win) > limit:
+            win[nums[left]] -= 1
+            if win[nums[left]] == 0:
+                del win[nums[left]]
+            left += 1
+        count += right - left + 1            # windows ending at right: start anywhere in left..right
+    return count
+return at_most(k) - at_most(k - 1)
+```
+
 **Traps:** sliding window needs the "shrinking keeps it valid" property. With **negative numbers** it usually breaks. Use prefix sums (§4) instead.
 
 <!-- solved:begin -->
@@ -2435,7 +2537,7 @@ class Solution:
 
 **Worked example: [739. Daily Temperatures](https://leetcode.com/problems/daily-temperatures/)**. `temps = [73, 74, 75, 71, 69, 72, 76, 73]`.
 
-Brute force scans forward from every day: O(n²). **Key idea:** keep a stack of days still *waiting* for a warmer day. Their temperatures are always decreasing from bottom to top. A warmer day pops (answers) every cooler day on top.
+Brute force scans forward from every day: O(n²). **Key idea:** keep a stack of days still *waiting* for a warmer day. Their temperatures never go up from bottom to top. A warmer day pops (answers) every cooler day on top.
 
 | day | temp | pops (answered now) | stack after (temps) |
 |---|---|---|---|
@@ -2455,6 +2557,8 @@ Answer `[1, 1, 4, 2, 1, 1, 0, 0]`. Days left on the stack never get a warmer day
 - "Next greater element for each number" → the same monotonic stack as above ([496](#lc-496)).
 - "Stack with getMin() in O(1)" → a second stack holding the minimum so far ([155](#lc-155)).
 - "Evaluate this expression / decode `3[a2[c]]`" → stack of partial results ([150](#lc-150), [394](#lc-394)).
+
+**True on every pass** (top of the loop): `st` holds exactly the days before `i` that have no warmer day yet, and their temperatures never rise from bottom to top.
 
 **Template:**
 ```js
@@ -3180,6 +3284,8 @@ Answer `4`. 4 checks instead of trying all 11 speeds; for speeds up to 10⁹ it'
 - "Least ship capacity to deliver all packages within D days" → binary search the capacity ([1011](#lc-1011)).
 - "Value for key at timestamp ≤ t" → binary search inside each key's sorted history ([981](#lc-981)).
 
+**True on every pass** (top of the loop): `ok` is false for every index before `lo` and true for every index from `hi` up to `n - 1`.
+
 **Template:**
 ```js
 // Template: find the FIRST index where ok(i) is true (ok must go F F F T T T)
@@ -3636,6 +3742,8 @@ Return `prev`: `4 → 3 → 2 → 1 → null`.
 - "Remove the nth node from the end" → move fast n steps ahead, then move both ([19](#lc-19)).
 - "Merge two sorted lists" → dummy head + one tail pointer ([21](#lc-21)).
 - "Is the list a palindrome?" → find the middle (fast/slow), reverse the second half, compare ([234](#lc-234)).
+
+**True on every pass** (reversal, top of the loop): `prev` heads the nodes already reversed, `cur` heads the untouched rest, and each node is in exactly one of the two.
 
 **Template:**
 ```js
@@ -4221,7 +4329,7 @@ def reverseKGroup(head, k: int):
 
 **Worked example: [543. Diameter of Binary Tree](https://leetcode.com/problems/diameter-of-binary-tree/)**. Tree `[1, 2, 3, 4, 5]`: 1 has children 2 and 3; 2 has children 4 and 5.
 
-**Key idea:** every recursive tree solution answers two questions. *What do I return to my parent?* Here: my height. *What do I record globally?* Here: the longest path that bends at me, `L + R`. Children are processed first (post-order), so the table runs bottom-up:
+**Key idea:** decide two things. *What do I return to my parent?* Here: my height. *What do I record globally?* Here: the longest path that bends at me, `L + R`. Children are processed first (post-order), so the table runs bottom-up:
 
 | node | L (left height) | R (right height) | path through node L + R | best so far | returns 1 + max(L, R) |
 |---|---|---|---|---|---|
@@ -4238,6 +4346,12 @@ Answer `3` (path 4 → 2 → 1 → 3, counted in edges).
 - "Is the tree height-balanced?" → return the height, or -1 as an "already unbalanced" signal ([110](#lc-110)).
 - "Lowest common ancestor of p and q" → return the node if found; the node where both sides return non-null is the answer ([236](#lc-236)).
 - "Is there a root-to-leaf path with this sum?" → pass `remaining` down, check at leaves ([112](#lc-112)).
+
+**The recursion card**, three lines to fill in before you code (a line may be "nothing"):
+
+- **I return** (child to parent): what my parent needs from my subtree. Diameter: my height.
+- **I pass down** (as arguments): what a child must know about the path above it. Path sum: the amount still needed.
+- **I record** (outside the recursion): an answer the return value cannot carry. Diameter: the best `L + R`.
 
 **Template:**
 ```js
@@ -4261,7 +4375,7 @@ def dfs(node):
     return 1 + max(L, R)                     # return to parent
 ```
 LCA (236): if node is null or p or q, return node. Recurse left/right. If both non-null, node is the LCA. Else return the non-null side.
-**Traps:** mixing up "what I return" with "what I record". Write both as comments before coding.
+**Traps:** mixing up "what I return" with "what I record". Write the card as comments before coding.
 
 <!-- solved:begin -->
 ### Solved problems for this pattern
@@ -9065,12 +9179,23 @@ Answer `2`. Each cell only looks at smaller cells, so filling left to right work
 - "Can the string be split into dictionary words?" → `dp[i]` = some word ends at i and `dp[start]` is true ([139](#lc-139)).
 - "Largest-sum subarray" → Kadane: `cur = max(x, cur + x)` is a 1-D DP with one variable ([53](#lc-53)).
 
-**Template:**
 **The recipe (say it out loud in interviews):**
 1. **State:** `dp[i]` = the answer for the first i items / ending at i.
 2. **Transition:** how `dp[i]` comes from smaller states (`dp[i] = dp[i-1] + dp[i-2]`).
 3. **Base case(s).**
 4. **Order:** fill from small to large. Answer at `dp[n]`.
+
+**Pick the state from this menu:**
+
+| State | `dp` is the answer for | Example |
+|---|---|---|
+| prefix `dp[i]` | the first i items, or ending at i | [198](#lc-198), [300](#lc-300) |
+| prefix + capacity `dp[i][s]`, often kept as `dp[s]` | the first i items with s of room or sum | [416](#lc-416) |
+| two prefixes `dp[i][j]` | first i of one string, first j of the other | [1143](#lc-1143), [§25](#25-dynamic-programming-2-d-grids-and-strings) |
+| cell `dp[r][c]` | reaching, or starting at, one grid cell | [62](#lc-62), [§25](#25-dynamic-programming-2-d-grids-and-strings) |
+| range `dp[i][j]` | items i to j; fill short ranges first | rare, see [Not on the list](#not-on-the-list-on-purpose) |
+
+**Template:**
 ```js
 // Coin change: fewest coins to make amount
 const dp = new Array(amount + 1).fill(Infinity);   // dp[a] = fewest coins for amount a
@@ -9108,6 +9233,54 @@ def best(i):
     return result
 ```
 If you can't see the table: write the brute-force recursion, then add a `memo` Map. That is a valid DP and fully acceptable in interviews.
+
+**Knapsack loop order** (items are positive, and all different for the two counts; `target` ≥ 0). Amounts going **down** = use each item once; **up** = reuse it.
+With reuse, item loop outside counts **combinations** (1+2 and 2+1 are one way), amount loop outside counts **ordered ways**
+(they are two). For a minimum or a yes/no with reuse, as in coin change, either nesting works.
+
+<!-- code: knapsack-loops -->
+```js
+const once = new Array(target + 1).fill(false);     // can some items add up to s? each ONCE
+const combos = new Array(target + 1).fill(0);       // ways to make s with reuse, order ignored
+const ordered = new Array(target + 1).fill(0);      // ways to make s with reuse, order counts
+once[0] = true;
+combos[0] = 1;
+ordered[0] = 1;
+for (const x of items) {                            // item loop outside
+  for (let s = target; s >= x; s--) {               // DOWN: once[s - x] does not use x yet
+    once[s] = once[s] || once[s - x];
+  }
+  for (let s = x; s <= target; s++) {               // UP: combos[s - x] may already use x
+    combos[s] += combos[s - x];
+  }
+}
+for (let s = 1; s <= target; s++) {                 // amount loop outside: any item can be last
+  for (const x of items) {
+    if (x <= s) {
+      ordered[s] += ordered[s - x];
+    }
+  }
+}
+return [once[target], combos[target], ordered[target]];
+```
+```python
+once = [False] * (target + 1)                # can some items add up to s? each ONCE
+combos = [0] * (target + 1)                  # ways to make s with reuse, order ignored
+ordered = [0] * (target + 1)                 # ways to make s with reuse, order counts
+once[0] = True
+combos[0] = 1
+ordered[0] = 1
+for x in items:                              # item loop outside
+    for s in range(target, x - 1, -1):       # DOWN: once[s - x] does not use x yet
+        once[s] = once[s] or once[s - x]
+    for s in range(x, target + 1):           # UP: combos[s - x] may already use x
+        combos[s] += combos[s - x]
+for s in range(1, target + 1):               # amount loop outside: any item can be last
+    for x in items:
+        if x <= s:
+            ordered[s] += ordered[s - x]
+return [once[target], combos[target], ordered[target]]
+```
 
 <!-- solved:begin -->
 ### Solved problems for this pattern
@@ -9578,6 +9751,8 @@ Answer (in that order): `[[], [1], [1, 2], [1, 2, 3], [1, 3], [2], [2, 3], [3]]`
 - "Letter combinations of a phone number" → one level of recursion per digit ([17](#lc-17)).
 - "Does the word exist in the grid?" → DFS with backtracking: mark the cell, recurse, unmark ([79](#lc-79)).
 
+**Two questions** to answer before the code: *Am I done?* (when to record the path) and *What are my choices here?* (what the loop runs over). For subsets: every path counts, and the choices are the numbers from `start` on.
+
 **Template:**
 ```js
 const res = [];
@@ -9602,6 +9777,45 @@ def bt(start):
         bt(i + 1)                            # explore
         path.pop()                           # un-choose
 bt(0)
+```
+
+**Repeated values** ([90. Subsets II](https://leetcode.com/problems/subsets-ii/)): sort, then try each value only once **at
+each position**. That is why the test is `i > start`, not `i > 0`: at `i === start` you are making the first choice for this
+position, and it must be allowed even if it equals the number before it. With `i > 0`, `[2, 2]` is never built.
+
+<!-- code: subsets-duplicates -->
+```js
+nums.sort((a, b) => a - b);             // equal values become neighbours
+const res = [];
+const path = [];
+function bt(start) {
+  res.push(path.slice());
+  for (let i = start; i < nums.length; i++) {
+    if (i > start && nums[i] === nums[i - 1]) {
+      continue;                          // this value was already tried at this position
+    }
+    path.push(nums[i]);
+    bt(i + 1);
+    path.pop();
+  }
+}
+bt(0);
+return res;
+```
+```python
+nums.sort()                                  # equal values become neighbours
+res = []
+path = []
+def bt(start):
+    res.append(path.copy())
+    for i in range(start, len(nums)):
+        if i > start and nums[i] == nums[i - 1]:
+            continue                         # this value was already tried at this position
+        path.append(nums[i])
+        bt(i + 1)
+        path.pop()
+bt(0)
+return res
 ```
 
 <!-- solved:begin -->
@@ -10461,7 +10675,10 @@ Answer `"ababac"`. If something is still held when the heap is empty (`"aaab"`),
 **The recipe:**
 1. Find the order that makes a local choice safe: sort by end time, by value, by deadline, or take the largest from a heap.
 2. Make the choice; never revisit it.
-3. **Check with a tiny counter-example** before coding: if greedy fails on a 3-element case, it's DP, not greedy.
+3. **Try to break it** with tiny cases before coding. One failure kills the rule (find another, or use DP). Passing examples prove nothing.
+4. **Say why it is safe**, one of two ways. **Never behind:** after every step, your choices have done at least as well as any
+   other way could (55: nothing reaches further). **Swap it in:** take a best answer that chose differently, swap your choice
+   in, and show it gets no worse (435: the interval that ends first leaves the most room).
 
 **Template:**
 ```js
@@ -11264,6 +11481,74 @@ def isPowerOfTwo(n):
 2. Set base cases for row `0` and column `0` (empty prefix).
 3. Write the transition from `(i-1, j-1)`, `(i-1, j)`, `(i, j-1)`.
 4. Mention space optimization (`O(min(m, n))` rolling 1-D row) as the follow-up.
+
+**Template, two strings:**
+
+<!-- code: dp-two-strings -->
+```js
+// longest common subsequence: dp[i][j] = answer for the first i chars of a and the first j of b
+const dp = [];
+for (let i = 0; i <= a.length; i++) {
+  dp.push(new Array(b.length + 1).fill(0));          // row 0 and column 0: an empty prefix
+}
+for (let i = 1; i <= a.length; i++) {
+  for (let j = 1; j <= b.length; j++) {
+    if (a[i - 1] === b[j - 1]) {                     // last chars match: use both
+      dp[i][j] = dp[i - 1][j - 1] + 1;
+    } else {                                         // drop one of them
+      dp[i][j] = Math.max(dp[i - 1][j], dp[i][j - 1]);
+    }
+  }
+}
+return dp[a.length][b.length];
+```
+```python
+# longest common subsequence: dp[i][j] = answer for the first i chars of a and the first j of b
+dp = [[0] * (len(b) + 1) for _ in range(len(a) + 1)]   # row 0 and column 0: an empty prefix
+for i in range(1, len(a) + 1):
+    for j in range(1, len(b) + 1):
+        if a[i - 1] == b[j - 1]:             # last chars match: use both
+            dp[i][j] = dp[i - 1][j - 1] + 1
+        else:                                # drop one of them
+            dp[i][j] = max(dp[i - 1][j], dp[i][j - 1])
+return dp[len(a)][len(b)]
+```
+
+**Template, grid:**
+
+<!-- code: dp-grid -->
+```js
+// cheapest path from top left to bottom right, moving right or down
+if (grid.length === 0 || grid[0].length === 0) {
+  return 0;
+}
+const dp = grid.map((row) => row.slice());           // dp[r][c] = cheapest cost to reach (r, c)
+for (let r = 0; r < dp.length; r++) {
+  for (let c = 0; c < dp[0].length; c++) {
+    if (r === 0 && c === 0) {
+      continue;                                      // the start costs just itself
+    }
+    const up = r > 0 ? dp[r - 1][c] : Infinity;
+    const left = c > 0 ? dp[r][c - 1] : Infinity;
+    dp[r][c] += Math.min(up, left);
+  }
+}
+return dp[dp.length - 1][dp[0].length - 1];
+```
+```python
+# cheapest path from top left to bottom right, moving right or down
+if not grid or not grid[0]:
+    return 0
+dp = [row[:] for row in grid]                # dp[r][c] = cheapest cost to reach (r, c)
+for r in range(len(dp)):
+    for c in range(len(dp[0])):
+        if r == 0 and c == 0:
+            continue                         # the start costs just itself
+        up = dp[r - 1][c] if r > 0 else inf  # from math import inf
+        left = dp[r][c - 1] if c > 0 else inf
+        dp[r][c] += min(up, left)
+return dp[-1][-1]
+```
 
 <!-- solved:begin -->
 ### Solved problems for this pattern

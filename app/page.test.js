@@ -268,3 +268,20 @@ describe('a Hints first chat when reopened', () => {
     assert.doesNotMatch(page().run('MODE_INFO.chat'), /no rules/i);
   });
 });
+
+// the guides mark templates and sections with HTML comments, which are for tools and not for the reader
+describe('comment lines in a guide', () => {
+  const render = (src) => { const p = page(); p.run('S = null'); return p.run(`md(${JSON.stringify(src)})`); };
+
+  it('are not shown, also right after a paragraph or inside a solved problem', () => {
+    const html = render('Some text\n<!-- code: a-name -->\n```js\nlet x;\n```\n\n<details id="lc-1">\n<summary>One</summary>\n\n<!-- solved:end -->\n</details>');
+    assert.doesNotMatch(html, /code: a-name|solved:end|&lt;!--/);
+    assert.match(html, /<p>Some text<\/p>/);
+    assert.match(html, /<code>let x;<\/code>/);
+  });
+  it('are kept inside a code block, and a comment mentioned in a sentence stays', () => {
+    assert.match(render('```html\n<!-- keep me -->\n```'), /&lt;!-- keep me --&gt;/);
+    assert.match(render('Write `<!-- note -->` first'), /<code>&lt;!-- note --&gt;<\/code>/);
+    assert.match(render('<!-- one --> and text'), /and text/);
+  });
+});

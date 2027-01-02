@@ -750,6 +750,7 @@ function md(src, brk = false, draws = false) {
   let i = 0;
   const isTableSep = (l) => /^\s*\|?\s*:?-{2,}/.test(l) && l.includes('|');
   const listRe = /^(\s*)([-*]|\d+\.)\s+(.*)$/;
+  const isComment = (l) => /^\s*<!--(?:(?!-->).)*-->\s*$/.test(l);
   while (i < lines.length) {
     const l = lines[i];
     if (/^<details\b/.test(l.trim())) {
@@ -779,6 +780,7 @@ function md(src, brk = false, draws = false) {
       if (draws && lang === 'draw' && window.Draw) { out.push(Draw.slot(buf.join('\n'), open)); continue; }
       out.push(`<pre${lang ? ` data-lang="${esc(lang)}"` : ''}><code>${esc(buf.join('\n'))}</code></pre>`); continue;
     }
+    if (isComment(l)) { i++; continue; }   // the guides mark things for tools with HTML comments
     const h = l.match(/^(#{1,6})\s+(.*)$/);
     if (h) { const n = h[1].length; out.push(`<h${n} id="${slug(h[2])}">${inline(h[2])}</h${n}>`); i++; continue; }
     if (/^\s*---+\s*$/.test(l)) { out.push('<hr>'); i++; continue; }
@@ -808,7 +810,7 @@ function md(src, brk = false, draws = false) {
     }
     if (!l.trim()) { i++; continue; }
     const buf = [];
-    while (i < lines.length && lines[i].trim() && !/^(#{1,6}\s|```|>|\s*\||\s*---+\s*$|\s*<\/?(details|summary)\b)/.test(lines[i]) && !listRe.test(lines[i])) buf.push(lines[i++].trim());
+    while (i < lines.length && lines[i].trim() && !/^(#{1,6}\s|```|>|\s*\||\s*---+\s*$|\s*<\/?(details|summary)\b)/.test(lines[i]) && !listRe.test(lines[i]) && !isComment(lines[i])) buf.push(lines[i++].trim());
     // always consume at least one line: a "|" line that is not a table (no separator under it, e.g. "|x - y|" or a
     // table header still streaming in) would otherwise match nothing and loop forever
     if (!buf.length) buf.push(lines[i++].trim());
