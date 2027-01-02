@@ -2,7 +2,7 @@
 
 ## Default: you interview in JavaScript
 A full **Python track** also exists ([PYTHON_SURVIVAL_KIT.md](PYTHON_SURVIVAL_KIT.md) has the comparison and when
-Python is worth it). Pick one by Day 2 and stick with it. With 14 days, learning a second language's syntax under time
+Python is worth it). Pick one before you start and stick with it. Learning a second language's syntax under time
 pressure usually costs more than JS's quirks do. Every platform your targets use supports
 JavaScript: **CodeSignal, HackerRank, Codility, CoderPad, LeetCode, and Google's plain-doc rounds** (any mainstream
 language is accepted). The only real JS gaps are the **missing heap / queue / union-find**, and those are solved by

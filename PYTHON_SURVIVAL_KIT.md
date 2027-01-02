@@ -1,6 +1,6 @@
 # Python survival kit for coding interviews
 
-## JavaScript or Python? Pick one by Day 2, then don't switch
+## JavaScript or Python? Pick one before you start, then don't switch
 Everything in this repo now exists in both languages: pattern templates ([PATTERNS.md](PATTERNS.md), switch language in
 the app), the toolkit (`toolkit/ds.py`), the solution template (`node tools/new.js <n> <slug> --py`), and all three
 practicals (`solution.py` + `test.py`).
@@ -13,7 +13,7 @@ practicals (`solution.py` + `test.py`).
 | Where it's preferred | Accepted everywhere | **Cohere's OA** was reported as Python string parsing. **Databricks'** posting names Python/Java/C++. Every CodeSignal multi-level practice repo is in Python |
 
 **Recommendation:** stay with JavaScript unless an invite specifically requires Python or lists languages without JS.
-Fluency beats a nicer standard library when you only have 14 days. If you do choose Python, commit fully: every
+Fluency beats a nicer standard library when time is short. If you do choose Python, commit fully: every
 problem in Python from that day on, and read this page twice. Switching back and forth costs more than either language does.
 
 Whatever you pick, say it at the start of a live round: *"I'll use Python, if that works."* It always does.

@@ -19,6 +19,8 @@ The problems, review queue, guides, notes and critical-line drill need no instal
 3. **Solve new problems** of that pattern, easy ones first, with the **Timer**. Follow
    [the protocol and time caps](INTERVIEW_PLAYBOOK.md#time-caps-practice).
 4. **Log every attempt** as Green, Yellow or Red, with a one-line insight ("sorted + pair → two pointers from both ends").
+   Be honest: if you reach the cap, read the approach (not the code), close it, write it yourself and log Red. On an Easy
+   where a small hint was enough, Yellow is fine.
 5. **Talk-aloud rep.** Solve one of yesterday's problems in a plain text editor, out loud, as in
    [the 45-minute script](INTERVIEW_PLAYBOOK.md#the-45-minute-live-round-script). Record it and listen to two minutes.
 

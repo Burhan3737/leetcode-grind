@@ -1,5 +1,5 @@
 // Self-paced, frequency-ranked Big Tech LeetCode problem catalog.
-// Replaces the rigid 14-day schedule with:
+// What it gives you:
 //   - Two priority tiers: 'must' (Essential Core) and 'good' (High-Value Practice)
 //   - Strict Big Tech frequency/importance ordering (freq 1..100) within every pattern, NOT by difficulty
 //   - Deterministic pattern-interleaved Blind order so consecutive problems never spoil the pattern

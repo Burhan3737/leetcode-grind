@@ -54,7 +54,7 @@ Compiled from LeetCode company-frequency data, dated 2025-26 online-assessment r
 
 ## Company packs (whenever an invite arrives)
 Do the pack for the company that's next in your pipeline. All are free LeetCode problems unless noted. Problems
-you already did in the roadmap are marked ✓ and go first as **re-solves from blank**.
+marked ✓ are common ones you may have done already. They go first, as **re-solves from blank**.
 
 ### Amazon pack (also Intuit)
 **What the 2026 Amazon coding questions look like (reports):** long "story" problems (a warehouse, VM rentals, delivery centres) that reduce to

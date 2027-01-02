@@ -7,7 +7,7 @@
 //   node tools/log.js 1 "Two Sum" hashing E 9 G "store value->index; look up target-x before inserting"
 //
 // Result codes (be honest, this drives your review schedule):
-//   G = green : solved alone, inside the time cap (Easy 15 min, Medium 25 min)
+//   G = green : solved alone, inside the time cap (Easy 20 min, Medium 40 min)
 //   Y = yellow: solved alone but over the cap, OR needed one small hint
 //   R = red   : needed the solution / could not finish
 //

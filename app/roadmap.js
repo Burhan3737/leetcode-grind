@@ -13,6 +13,8 @@ const DAY_PATTERN = {
 };
 
 // Stable id from the task text, so editing other lines of ROADMAP.md doesn't move your checkmarks.
+// Leave /s+/g as it is, although /\s+/g was meant: these ids are the keys of ticked tasks in progress.json, so another
+// result here would lose the ticks that are already saved.
 function taskId(dayNum, text) {
   let h = 5381;
   const norm = text.replace(/s+/g, ' ').trim().slice(0, 80);
