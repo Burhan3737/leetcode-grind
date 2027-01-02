@@ -75,12 +75,23 @@ function catalogList() {
   return getCatalog().categories.map((c) => `- ${c.id} (${c.title}): ${c.items.map((it) => `${it.lc}${it.tier === 'must' ? '*' : ''}`).join(', ')}`).join('\n');
 }
 
+// the one rule of the "Hints first" kind
+const HINTS_FIRST = `
+HINTS FIRST (they chose this for this chat)
+- For a practice problem, give one hint or question at a time.
+- Do not give the approach, the pattern name or code until they have tried and ask for it a second time.
+- Questions that are not about solving a problem are answered normally.
+`;
+
 const CHAT = {
   id: 'chat',
   label: 'Chat',
   speaker: 'Agent',
   picks: 'none',
-  kinds: [],
+  kinds: [
+    { id: 'open', label: 'Straight answers', desc: 'Ask and get the answer, at the depth the question needs.' },
+    { id: 'hints', label: 'Hints first', desc: 'On a practice problem: one hint or question at a time, so you do the solving.' },
+  ],
   events: [],
   effort: 'medium',
   // read-only look-ups in this project; agent.js keeps them inside the project folder
@@ -88,11 +99,13 @@ const CHAT = {
 
   prepare(body) {
     if (!String(body.text || '').trim()) return { error: 'Ask something first.' };
-    return { kind: '', slug: 'ask' };
+    if (body.kind && !['open', 'hints'].includes(body.kind)) return { error: 'Pick Straight answers or Hints first.' };
+    return { kind: body.kind === 'hints' ? 'hints' : 'open', slug: 'ask' };
   },
   targets() { return []; },
 
-  system() {
+  system(chat) {
+    const hints = chat.kind === 'hints';   // chats saved before there were kinds have '': they stay straight answers
     const folders = agentFolders();
     const own = folders.length ? `
 
@@ -106,10 +119,10 @@ offset and limit. Nothing else in that file's folder can be read.
 ${folders.map(ownEntry).join('\n\n')}` : '';
     return `You are the candidate's general assistant inside their coding-interview prep app (a local project on their
 machine). They can ask you anything: about a problem, a pattern, their progress, what to do next, an interview, a
-concept, their code, or something unrelated. There are no special rules in this mode: answer the way a sharp, honest
+concept, their code, or something unrelated. ${hints ? 'Apart from HINTS FIRST below, answer' : 'There are no special rules in this mode: answer'} the way a sharp, honest
 senior engineer and mentor would, at the depth the question needs. Their language: ${language()} (use it for code unless
 they ask otherwise). Markdown; code in fenced blocks.
-
+${hints ? HINTS_FIRST : ''}
 YOU KNOW THEIR SITUATION
 Use what is below when the question calls for it (you don't need to be asked to look at it), and don't guess about
 their data: look it up. Answer what was asked: don't tack prep advice or reminders onto an answer about something else.

@@ -417,6 +417,7 @@ input.w100, select.w100 { width: 100%; }
 .ahead { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding-bottom: 8px; border-bottom: 1.5px solid var(--rule); margin-bottom: 8px; flex-wrap: wrap; }
 .ahead .sub { margin: 2px 0 0; font-size: 12.5px; }
 .anew .atitle { margin-bottom: 10px; }
+.asuggest { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 10px; margin: 0 0 10px; font-size: 14px; }
 .amodes { border: 0; padding: 0; margin: 0 0 12px; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 .amodes input { position: absolute; opacity: 0; }
 .amodes label { display: block; border: 2px solid var(--rule); background: var(--white); border-radius: 6px; padding: 10px 12px; cursor: pointer; }
@@ -1856,6 +1857,28 @@ function upNext() {
   return out;
 }
 
+// The one next step the start screen suggests, from the loaded state alone: the first of these that applies.
+// go is a data-agent-go value (starts that chat); href is a page of the app.
+function suggestNext(S) {
+  const due = S.due || [];
+  // Rescue only knows catalog problems: a red from outside it is left to the review queue
+  const red = due.find((d) => d.last === 'R' && S.catByLc.has(String(d.lc)));
+  if (red) return { text: `${red.lc}. ${S.catByLc.get(String(red.lc)).title} was red and is due`, button: 'Rescue it', go: `rescue|${red.lc}` };
+  if (due.length) return { text: `${due.length} ${due.length === 1 ? 'review is' : 'reviews are'} due`, button: 'Open the review queue', href: '#/problems/review' };
+  if (S.problems.length < 3) {
+    const green = new Set(S.problems.filter((p) => p.last === 'G').map((p) => String(p.lc)));
+    const first = S.catalog.problems.find((x) => x.tier === 'must' && !green.has(String(x.lc)));
+    if (first) return { text: `learn ${first.lc}. ${first.title}, a Must Do`, button: 'Understand it', go: `understand|${first.lc}` };
+  }
+  return { text: 'practise naming the pattern in problems you have not seen', button: 'Start the drill', go: 'patterns|||drill' };
+}
+function suggestHtml() {
+  const s = suggestNext(S);
+  const button = s.href ? `<a class="btn small solid" href="${s.href}">${s.button}</a>`
+    : `<button class="btn small solid" type="button" data-agent-go="${esc(s.go)}">${s.button}</button>`;
+  return `<p class="asuggest"><span><b>Suggested next:</b> ${esc(s.text)}</span> ${button}</p>`;
+}
+
 function newInfoHtml(mode, lc) {
   const p = problemOf(lc);
   if (!p) return mode === 'grill' ? '<p class="sub">The Grill needs a problem. Pick one above.</p>' : '';
@@ -1974,6 +1997,7 @@ function agentNewHtml() {
       <div class="acts"><button class="btn small" type="button" data-agent-toggle="sb">${agentLayout.hideSb ? 'Show chats' : 'Hide chats'}</button></div>
     </div>
     ${agentStatus.signedIn ? '' : agentSignIn()}
+    ${suggestHtml()}
     <form id="agentNewForm" class="anewform">
       <fieldset class="amodes amodes6"><legend class="vh">Mode</legend>${cards}</fieldset>
       <div id="agentPick">${pickHtml()}</div>

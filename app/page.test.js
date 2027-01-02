@@ -7,6 +7,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
 const { MISTAKES } = require('../tools/mistakes');
+const { CHAT } = require('./modes_chat');
 
 const HTML = fs.readFileSync(path.join(__dirname, 'index.html'), 'utf8');
 const SCRIPT = HTML.match(/<script>\r?\n([\s\S]*?)<\/script>/)[1];
@@ -183,4 +184,58 @@ describe('the tag on past attempts', () => {
       assert.doesNotMatch(p.run(view), /What went wrong|undefined/);
     });
   }
+});
+
+describe('suggested next step on the Agent start screen', () => {
+  const must = (lc, title) => ({ lc, title, tier: 'must', diff: 'E' });
+  const CATALOG = [{ lc: '9', title: 'Side One', tier: 'good', diff: 'E' }, must('1', 'Two Sum'), must('2', 'Add Two'), must('3', 'Third')];
+  const due = (lc, last, later = false) => ({ lc, name: `P${lc}`, last, later });
+  const logged = (...lcs) => lcs.map((lc) => ({ lc, last: 'G' }));
+  const state = (extra) => ({ catalog: { problems: CATALOG, categories: [] }, catByLc: new Map(CATALOG.map((x) => [x.lc, x])), ...extra });
+  const suggest = (extra) => { const p = page(); p.setState(state(extra)); return JSON.parse(p.run('JSON.stringify(suggestNext(S))')); };
+
+  it('rescues a red that is due, ahead of other reviews', () => {
+    const s = suggest({ due: [due('1', 'Y'), due('2', 'R')], problems: logged('1') });
+    assert.strictEqual(s.go, 'rescue|2');
+    assert.match(s.text, /2\. Add Two/);
+  });
+  it('opens the review queue for any other due review, later checks too', () => {
+    for (const d of [due('1', 'Y'), due('1', 'G'), due('1', 'G', true)]) {
+      const s = suggest({ due: [d], problems: [] });
+      assert.deepStrictEqual([s.href, s.go], ['#/problems/review', undefined], d.last);
+    }
+  });
+  it('uses the review queue when the due red is not in the catalog (Rescue cannot open it)', () => {
+    assert.strictEqual(suggest({ due: [due('999', 'R')] }).href, '#/problems/review');
+  });
+  it('starts an empty log on the first Must Do', () => {
+    assert.strictEqual(suggest({ due: [], problems: [] }).go, 'understand|1');
+  });
+  it('keeps to Must Do while fewer than 3 problems are logged, skipping green ones', () => {
+    assert.strictEqual(suggest({ problems: logged('1', '9') }).go, 'understand|2');
+  });
+  it('moves on to the drill after that', () => {
+    assert.strictEqual(suggest({ problems: logged('1', '2', '9') }).go, 'patterns|||drill');
+  });
+
+  const screen = (extra, kind = '') => {
+    const p = page(); p.setState(state(extra));
+    p.run(`agentStatus = { signedIn: true, modes: [{ id: 'chat', label: 'Chat', picks: 'none', kinds: ${JSON.stringify(CHAT.kinds)} }] }; newSel.kind = '${kind}'`);
+    return { p, html: p.run('agentNewHtml()') };
+  };
+  it('shows one line with one button above the modes', () => {
+    const { html } = screen({ due: [due('2', 'R')] });
+    assert.strictEqual(html.split('Suggested next').length, 2);
+    const line = html.match(/<p class="asuggest">[\s\S]*?<\/p>/)[0];
+    assert.strictEqual(line.split(/<button|<a /).length, 2);
+    assert.match(line, /data-agent-go="rescue\|2"/);
+    assert.ok(html.indexOf('asuggest') < html.indexOf('name="amode"'));
+    assert.match(screen({ due: [due('2', 'Y')] }).html, /<a class="btn small solid" href="#\/problems\/review">/);
+  });
+  it('offers the two kinds of Chat, open unless the link says hints', () => {
+    const open = screen({});
+    assert.match(open.html, /value="open" checked[\s\S]*Straight answers[\s\S]*value="hints" >[\s\S]*Hints first/);
+    assert.strictEqual(open.p.run('newHash()'), '#/agent/new/chat/k-open');
+    assert.match(screen({}, 'hints').html, /value="hints" checked/);
+  });
 });
