@@ -236,7 +236,7 @@ If nothing is scheduled yet, do the **Amazon** pack (the most likely OA in your 
 - **One AI-assisted drill (45 min), once.** 2026 reports show AI-assisted rounds at Amazon (intern OA: fix bugs in a small repo
   with an AI assistant), DoorDash, Stripe, Instacart and Shopify. Clone any small Node/Express repo, plant 3 bugs (or have
   someone do it), and fix them *with* an assistant while narrating what you check. See
-  [the playbook](INTERVIEW_PLAYBOOK.md#ai-allowed-rounds-shopify-ai-optional--ai-required-meta-pilot). Days 0-14 stay AI-free.
+  [the playbook](INTERVIEW_PLAYBOOK.md#ai-allowed-rounds-amazon-meta-shopify-and-others). Days 0-14 stay AI-free.
 
 ## What we are deliberately NOT studying (and why)
 Segment trees, Fenwick trees, KMP / string hashing, bitmask DP, interval DP, max-flow, advanced geometry, heavy bit

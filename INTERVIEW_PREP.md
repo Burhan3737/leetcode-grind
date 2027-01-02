@@ -70,6 +70,6 @@ This repo includes 3 full 4-level timed practicals with tests in JS and Python:
 
 ## 4. CS Fundamentals, Debugging & AI-Assisted Rounds
 
-- **AI-Assisted Rounds (Meta, Shopify, Stripe, Amazon, Instacart):** You are graded as the **Senior Driver / Reviewer**. Read the full repo first, ask for a plan before codegen, run tests after every checkpoint, and catch/narrate AI mistakes out loud. Never accept code you cannot explain line by line.
+- **AI-Assisted Rounds (Meta, Shopify, Amazon, Instacart, DoorDash; Stripe in candidate reports only):** You are graded as the **Senior Driver / Reviewer**. Read the full repo first, ask for a plan before codegen, run tests after every checkpoint, and catch/narrate AI mistakes out loud. Never accept code you cannot explain line by line.
 - **Debugging / Code Review (Amazon, Cohere, Stripe):** Reproduce via failing test → binary-search state (don't guess) → fix root cause → add regression test.
 - **CS Core:** Processes vs Threads, Mutex/Semaphore/Deadlocks, DNS/TCP/HTTP2-3/WebSockets, B+ Tree vs LSM indexes, ACID, Isolation Levels, MVCC vs OCC, HashMap internals.

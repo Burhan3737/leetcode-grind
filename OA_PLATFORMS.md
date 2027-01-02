@@ -47,7 +47,9 @@ managers, text editors and package managers. Official: 15-20 lines at level 1, 3
 level 4. These are cumulative, the size of the whole solution so far, not of each level. Earlier behaviour must keep working. Assumed:
 running a level also runs the tests of the levels before it, so breaking earlier work shows. CodeSignal publishes no table from levels to a score, so the simulator reports levels.
 
-CodeSignal also sells AI-assisted and agentic assessments (2026). Those are not simulated.
+CodeSignal also sells AI-assisted and agentic assessments (2026). It is not the only one: HackerRank and Codility offer AI
+assistants inside tests, CoderPad has one in its live interview pads, and Karat has a rubric for interviews where AI is allowed.
+None of these is simulated.
 
 ## HackerRank
 
@@ -69,7 +71,7 @@ CodeSignal also sells AI-assisted and agentic assessments (2026). Those are not 
 
 - Official: you only see the example tests, and they are worth nothing. Hidden tests cover **correctness and performance**. A
   submitted task is locked. At time-up, the code in the editor is submitted for you.
-- Reported: Microsoft 2 tasks in 60 minutes; others 3 tasks in about 2 hours. Topics are spread widely: strings, graphs and trees, then
+- Reported: Microsoft 2-3 tasks in 60-110 minutes, on Codility or HackerRank; others 3 tasks in about 2 hours. Topics are spread widely: strings, graphs and trees, then
   arrays, counting, hashing and prefix sums, greedy and sorting, some DP.
 - Wording is distinctive: "Write a function: ... that, given ..., returns ..." and "Write an efficient algorithm for the following assumptions".
 - No time limit is published; the simulator assumes 6 seconds per test.
@@ -166,6 +168,8 @@ A rating counts as a miss when it is 150 or more outside the range.
 - CodeSignal: General Coding Framework technical paper (discover.codesignal.com), support.codesignal.com, the CodeSignal blog. Reports: fastprep.io, leetcode.com/discuss,
   teamblind.com, interviewcake.com. The help pages could only be read as search excerpts.
 - HackerRank: support.hackerrank.com, candidatesupport.hackerrank.com. Reports: leetcode.com/discuss, prachub.com.
+- AI assistants (checked January 2027): codility.com/ai-native-tasks, coderpad.io/resources/docs, karat.com/resource.
+- Microsoft timing (reports and prep sites): finalroundai.com/blog/microsoft-online-assessment, leetcode.com/discuss.
 - Codility: support.codility.com, codility.com/candidates, app.codility.com. Reports: leetcode.com/discuss, teamblind.com, candidates' blogs.
 - HackerEarth: help.hackerearth.com, hackerearth.com/docs. Reports: leetcode.com/discuss, geeksforgeeks.org.
 - HireVue: hirevue.com/blog, hvclassichelp.zendesk.com. Reports: interviewlegend.com, prachub.com.

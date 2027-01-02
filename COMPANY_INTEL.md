@@ -1,24 +1,24 @@
 # Company intel: what each target actually asks
 
-Compiled from LeetCode company-frequency data, dated 2025-26 online-assessment reports, and public candidate interview reports. Full evidence and methodology are in [RESEARCH.md](RESEARCH.md). Treat this as a strong signal of style and high-frequency topics, not a fixed script.
+Compiled from LeetCode company-frequency data, dated 2025-26 online-assessment reports, and public candidate interview reports. Full evidence and methodology are in [RESEARCH.md](RESEARCH.md). Treat this as a strong signal of style and high-frequency topics, not a fixed script. Where a cell about a test or interview does not say *official*, treat it as candidate reports.
 
 ## Summary: one table
 
 | Company | OA platform & format | Live rounds | Style | Priority pack |
 |---|---|---|---|---|
-| **Amazon** | HackerRank: **2 coding problems / 90 min** + work simulation + work-style survey; 7-day window. 2026 intern reports: the debugging part may now be an **AI-assisted bug fix in a small repo** | 1-2 × 45-60 min: 1 DSA problem + Leadership Principles behavioral each | 2026 OA coding = **long story problems: greedy + sort + heap, prefix sums, sliding window** (not the 2019-era classics). Live: LC medium | Amazon |
+| **Amazon** | HackerRank. Interns (official): coding ~70 min + work style ~15 + survey ~5, **no Work Simulation**. Coding, then repository section (HackerRank). *Reported:* **1 algorithm problem + 1 repo bug fix** with limited AI; some get 2 algorithm problems | 1-2 × 45-60 min: 1 DSA problem + Leadership Principles behavioral each | 2026 OA coding = **long story problems: greedy + sort + heap, prefix sums, sliding window** (not the 2019-era classics). Live: LC medium | Amazon |
 | **Shopify** | "Shopify Assessments" (~1 h): Criteria cognitive test + CoderPad coding (some report 3 problems, all tests must pass). Most repeated item: **robot-on-a-grid command simulation** (LC 874 is Shopify's #1; 3 sources). Single reports: a DP question, a short "Ruby only" snippet | **Craft** (pair programming or project deep dive; may be "no AI / AI optional / AI required") → **Life Story** (decides offer) | LC easy-medium + practical | Practical |
 | **Google** | Sometimes an OA + a **work-style questionnaire** (2026 reports) | 2 × 45 min in a **plain doc, no IDE**, + host matching | LC medium-hard: **graphs, trees, hashing, DP, intervals** | Google |
 | **Microsoft** | Online coding assessment | Virtual rounds, team match | LC easy-medium: **LRU cache, rotated sorted array, linked-list reversal, O(1) setAll dictionary** | Microsoft |
-| **Meta** | CodeSignal ~90 min, ~4 easy-medium | 45-min CoderPad screen, **execution OFF**, ~2 problems | Arrays, strings, hashmaps, trees, graphs, intervals | Meta |
+| **Meta** | CodeSignal, two reported formats: 4 questions / ~70 min, or 1 system in 4 levels / 90 min | 45-min screen, ~2 problems, no AI, **execution OFF** (reported). Official: **many interviews now include an AI assistant**; it does not say which intern rounds | Arrays, strings, hashmaps, trees, graphs, intervals | Meta |
 | **Uber** | **CodeSignal GCA: 4 Q / 70 min, proctored, 3-day window** | 2 × 60 min, LC medium (sometimes hard) | **Graphs, BFS/shortest path, heaps, intervals, hashmaps** | Marketplace |
-| **DoorDash** | CodeSignal (4 Q, med-hard, 2023) **or HackerRank** ("calculate Dasher payout", Toronto, Nov 2025) | Live LC-style: array/sorting, graph traversal; "K nearest restaurants"; two sum; reverse linked list | Practical + LC medium | Marketplace + Practical |
+| **DoorDash** | CodeSignal (4 Q, med-hard, 2023) **or HackerRank** ("calculate Dasher payout", Toronto, Nov 2025) | Official, early career (search excerpts only): 2 coding rounds + Engineering Values chat; coding is moving to a **60-min AI-assisted session in your own editor** (interns not named). Older reports: array/sorting, graph traversal, "K nearest restaurants", two sum, reverse linked list | Practical + LC medium | Marketplace + Practical |
 | **Lyft** | Emailed questionnaire; intern loop reported a **Byteboard** round (frontend+backend practical) | Technical + domain. 2026 repeats: **key-value store with versions / transactions**, paginated fetch; top LC: 994, 76, 981. ("Median in a sliding window" is one Glassdoor report, no frequency support) | Practical + BFS + sliding window | Marketplace + Practical |
-| **Stripe** | HackerRank: **1 practical coding Q + 1 written free-response** | 2 engineers; **multi-part "build then extend"** (2026: transaction fee calculator, ledger, reconcile CSVs, record linkage = union-find), parsing, HTTP/API, hashmaps | Practical, NOT puzzles | Practical |
-| **Pinterest** | CodeSignal GCA 4 Q / 70 min (some: HackerRank) | 1-2 × 60 min CoderPad, LC medium-hard: **graphs/DFS, DP, heaps, hashing** | LC medium-hard | Google (similar) |
-| **Databricks** | **CodeSignal 4 Q / 70 min, camera on; OA is the main gate** | Algorithmic + implementation rounds | **Grid simulation, tree ancestors (LCA), hit counter / time windows** (#1 is Design Hit Counter), IP-range queries, small-class implementation | Marketplace + Day 11 |
+| **Stripe** | HackerRank, ~60 min: **1 practical problem in several parts** (reported). Older reports add a written free-response question | 2 engineers; **multi-part "build then extend"** (2026: transaction fee calculator, ledger, reconcile CSVs, record linkage = union-find), parsing, HTTP/API, hashmaps | Practical, NOT puzzles | Practical |
+| **Pinterest** | CodeSignal GCA 4 Q / 70 min (some: HackerRank) | Interns (official, 2024): 30-min recruiter call, then **1 × 60-min technical**. Reported topics, LC medium-hard: **graphs/DFS, DP, heaps, hashing** | LC medium-hard | Google (similar) |
+| **Databricks** | **CodeSignal 4 Q / 70 min, camera on; OA is the main gate** | Algorithmic + implementation rounds | **Grid simulation, tree ancestors (LCA), hit counter / time windows** (#1 is Design Hit Counter), IP-range queries, small-class implementation | Marketplace + matrix and design problems |
 | **Instacart** | **Updated (2026 reports):** CodeSignal **multi-level industry assessment** (banking system, worker payroll, task manager) + a full-stack **AI-pairing** assessment. Older reports: 4-Q GCA | CoderPad live (no debugger), onsite 2 coding | Multi-level "build then extend" + arrays/hashmaps at speed | **Practical** (P3 banking first) |
-| **NVIDIA** | Usually **no OA** | 2 rounds, LC easy-medium: **linked-list palindrome O(1) space**, edge cases, complexity | Fundamentals | Microsoft (similar) |
+| **NVIDIA** | **Varies by team.** Official: coding exercises are usually on HackerRank. Reported: 2-3 problems, sometimes with multiple choice | Interns: typically **phone interviews only** (official). Reported: LC easy-medium, **linked-list palindrome O(1) space**, edge cases, complexity | Fundamentals | Microsoft (similar) |
 | **Wealthsimple** | **No OA**: video submission | 1 h pair programming (**OOP modelling: stocks / portfolio**) + project review | Practical, collaboration scored | Practical |
 | **Faire** | Optional CodeSignal practice | 1 h pair programming: **text justification, interval counting, in-memory file system**, likes system | Practical medium | Practical |
 | **Cohere** | Python string-parsing OA | **Debugging rounds** + coding | Practical + debugging | Practical |
@@ -31,37 +31,39 @@ Compiled from LeetCode company-frequency data, dated 2025-26 online-assessment r
 
 | Pattern | Amz | Shop | Goog | MSFT | Meta | Uber | DD | Stripe | Pin | Dbx | Banks | Verdict |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
-| Arrays / hashing / strings | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | **Must own** (Days 1-3) |
+| Arrays / hashing / strings | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | **Must own** |
 | Two pointers / sliding window | ● | ● | ● | ● | ● | ● | ● |  | ● | ● | ● | **Must own** |
-| Stack / binary search | ● |  | ● | ● | ● | ● |  |  | ● |  | ● | Core (Day 4) |
-| Linked list | ● |  |  | ● | ● |  | ● |  |  |  | ● | Core (Day 5) |
-| Trees | ● |  | ● | ● | ● | ● |  |  | ● | ● |  | Core (Days 6-7) |
-| Heap / top-K | ● |  | ● |  | ● | ● | ● |  | ● |  |  | Core (Day 8) |
-| Intervals | ● |  | ● |  | ● | ● |  |  |  |  |  | Core (Day 8) |
-| Graphs BFS/DFS | ● |  | ● |  | ● | ● | ● |  | ● |  |  | Core (Days 9-10) |
-| Design / OOP / practical | ● | ● |  | ● |  |  | ● | ● |  | ● | ● | Core (Day 11) |
-| Matrix simulation |  |  |  |  |  | ● |  |  | ● | ● | ● | Core (Day 11) |
+| Stack / binary search | ● |  | ● | ● | ● | ● |  |  | ● |  | ● | Core |
+| Linked list | ● |  |  | ● | ● |  | ● |  |  |  | ● | Core |
+| Trees | ● |  | ● | ● | ● | ● |  |  | ● | ● |  | Core |
+| Heap / top-K | ● |  | ● |  | ● | ● | ● |  | ● |  |  | Core |
+| Intervals | ● |  | ● |  | ● | ● |  |  |  |  |  | Core |
+| Graphs BFS/DFS | ● |  | ● |  | ● | ● | ● |  | ● |  |  | Core |
+| Design / OOP / practical | ● | ● |  | ● |  |  | ● | ● |  | ● | ● | Core |
+| Matrix simulation |  |  |  |  |  | ● |  |  | ● | ● | ● | Core |
 | Greedy (sort-and-pick story problems) | ● |  | ○ |  |  | ○ |  |  |  |  |  | Amazon pack (767, 3413, 621) |
-| Monotonic deque / time windows | ○ |  |  | ● |  | ● |  |  |  | ● |  | Day 4 stretch (239) + Marketplace pack |
-| Trie | ○ |  |  |  |  |  | ○ |  | ○ |  |  | Day 10 (208) |
+| Monotonic deque / time windows | ○ |  |  | ● |  | ● |  |  |  | ● |  | Stretch (239) + Marketplace pack |
+| Trie | ○ |  |  |  |  |  | ○ |  | ○ |  |  | Learn 208 |
 | Multi-level "industry" OA | ○ |  |  |  |  |  |  | ● |  |  |  | P2 + P3 (also **Instacart, Intuit**) |
-| DP | ○ | ○ | ● |  |  |  |  |  | ● |  |  | Light (Day 12) |
-| Backtracking |  |  | ○ |  | ○ |  |  |  |  |  |  | Light (Day 12) |
+| DP | ○ | ○ | ● |  |  |  |  |  | ● |  |  | Light |
+| Backtracking |  |  | ○ |  | ○ |  |  |  |  |  |  | Light |
 
 ● reported for this company · ○ occasionally · blank = not reported for intern processes
 
 ---
 
-## Company packs (Day 13, and whenever an invite arrives)
+## Company packs (whenever an invite arrives)
 Do the pack for the company that's next in your pipeline. All are free LeetCode problems unless noted. Problems
 you already did in the roadmap are marked ✓ and go first as **re-solves from blank**.
 
 ### Amazon pack (also Intuit)
-**What the 2026 Amazon OA looks like:** two long "story" problems (a warehouse, VM rentals, delivery centres) that reduce to
+**What the 2026 Amazon coding questions look like (reports):** long "story" problems (a warehouse, VM rentals, delivery centres) that reduce to
 **sort + greedy + heap, prefix sums, or a sliding window**, with tie-break rules buried in the text. Read the whole
 statement, underline every tie-break rule, and write them as comments before coding.
+For interns, candidates report one of these plus a bug fix in a small repository, so practise both. The "2 problems in 90 minutes" you may
+see elsewhere is the format on Amazon's SDE II page, not the intern one.
 - ✓ re-solve: 42 Trapping Rain Water, 3 Longest Substring, 49 Group Anagrams, 56 Merge Intervals, 146 LRU Cache, 994 Rotting Oranges, 973 K Closest Points, 692 Top K Frequent Words
-- New: [3413. Maximum Coins From K Consecutive Bags](https://leetcode.com/problems/maximum-coins-from-k-consecutive-bags/) (M; **Amazon's #2 problem this quarter**, reported in an Amazon OA Oct 2026: sort + prefix sum + sliding window), [767. Reorganize String](https://leetcode.com/problems/reorganize-string/) (M, heap-greedy), [621. Task Scheduler](https://leetcode.com/problems/task-scheduler/) (M, greedy), [1268. Search Suggestions System](https://leetcode.com/problems/search-suggestions-system/) (M, sort + binary search, or your Day 10 trie), [763. Partition Labels](https://leetcode.com/problems/partition-labels/) (M, greedy), [23. Merge k Sorted Lists](https://leetcode.com/problems/merge-k-sorted-lists/) (H, heap)
+- New: [3413. Maximum Coins From K Consecutive Bags](https://leetcode.com/problems/maximum-coins-from-k-consecutive-bags/) (M; **Amazon's #2 problem this quarter**, reported in an Amazon OA Oct 2026: sort + prefix sum + sliding window), [767. Reorganize String](https://leetcode.com/problems/reorganize-string/) (M, heap-greedy), [621. Task Scheduler](https://leetcode.com/problems/task-scheduler/) (M, greedy), [1268. Search Suggestions System](https://leetcode.com/problems/search-suggestions-system/) (M, sort + binary search, or a trie), [763. Partition Labels](https://leetcode.com/problems/partition-labels/) (M, greedy), [23. Merge k Sorted Lists](https://leetcode.com/problems/merge-k-sorted-lists/) (H, heap)
 - Plus: practice 2 Leadership Principle stories out loud (see the Behavioral track in [INTERVIEW_PREP.md](INTERVIEW_PREP.md)).
 
 ### Google pack (also Pinterest)
@@ -78,7 +80,7 @@ problems that are distinctive to Google or common across several companies.
 ### Meta pack
 - ✓ re-solve: 680 Valid Palindrome II, 236 LCA of Binary Tree, 973 K Closest Points, 560 Subarray Sum Equals K
 - New: [1249. Minimum Remove to Make Valid Parentheses](https://leetcode.com/problems/minimum-remove-to-make-valid-parentheses/) (M), [921. Minimum Add to Make Parentheses Valid](https://leetcode.com/problems/minimum-add-to-make-parentheses-valid/) (M), [162. Find Peak Element](https://leetcode.com/problems/find-peak-element/) (M), [938. Range Sum of BST](https://leetcode.com/problems/range-sum-of-bst/) (E), [528. Random Pick with Weight](https://leetcode.com/problems/random-pick-with-weight/) (M)
-- **Format drill:** CoderPad-style with **execution off**: write, trace by hand, only then run.
+- **Format drill** (traditional round): CoderPad-style with **execution off**: write, trace by hand, only then run.
 
 ### Marketplace pack: Uber, Lyft, DoorDash, Databricks
 - ✓ re-solve: 743 Network Delay Time, 1091 Shortest Path in Binary Matrix, 827 Making A Large Island, 973 K Closest Points, 981 Time Based Key-Value Store, 54 Spiral Matrix
@@ -118,3 +120,18 @@ problems that are distinctive to Google or common across several companies.
   [report](https://www.glassdoor.ca/Interview/Lyft-Interview-E700614-RVW101247928.htm)
 - GitHub frequency data and dated OA reports: see [RESEARCH.md](RESEARCH.md) §8 for every repo and file used.
 - DoorDash and Lyft come from web checks only, so their rows are less certain.
+- Official pages, checked January 2027:
+  Amazon [student assessment page](https://atoz.amazon/en-us/jobs/hiring-process/online-assessment/university/software-development-engineer),
+  [SDE II assessment page](https://atoz.amazon/en-us/jobs/hiring-process/online-assessment/software-development-engineer-ii),
+  [HackerRank's Amazon page](https://candidatesupport.hackerrank.com/articles/1494260168-preparing-for-your-amazon-oa);
+  [Meta hiring process](https://www.metacareers.com/hiring-process/);
+  [Pinterest intern and new-grad process](https://www.pinterestcareers.com/life-at-pinterest-blog/interviewing/interview-process-general-software-engineering-interns-and-new-grads/) (April 2024);
+  [NVIDIA how we hire](https://www.nvidia.com/en-us/about-nvidia/careers/how-we-hire/) (it also says unapproved AI tools such as ChatGPT disqualify you)
+- Official pages that we could only read as search excerpts (January 2027): DoorDash
+  [university careers](https://careersatdoordash.com/university-careers/) and
+  [interviews around AI](https://careersatdoordash.com/blog/doordash-is-rebuilding-its-engineering-interviews-around-ai/) (2026)
+- Reports and prep sites (not official): [Amazon OA reports](https://aicodinginterview.com/interviews/amazon/),
+  [an Amazon intern OA with two coding questions](https://medium.com/@sreejaguduguntla/amazon-sde-i-intern-6-months-2026-interview-experience-off-campus-fa9098f5b737) (April 2026, search excerpt only),
+  [Meta OA formats](https://www.finalroundai.com/blog/meta-online-assessment),
+  [Stripe OA](https://www.educative.io/interview/companies/stripe/online-assessment),
+  [NVIDIA OA](https://www.educative.io/interview/companies/nvidia/online-assessment)

@@ -13,7 +13,7 @@ In an AI-allowed round the AI is your junior pair, and you are graded as the sen
 - **Critical reading.** Can you explain every line you keep? Do you spot the AI's bug and say it out loud?
 - **Ownership.** When the AI is wrong, you fix it or re-prompt with a sharper spec. You never say "the AI did that".
 
-Formats are still changing. Commonly reported: Meta has piloted an AI-enabled round with a built-in assistant and a multi-part problem in a small codebase; Shopify labels some rounds "AI optional" or "AI required". Ask at the start which tools are allowed. Blindly accepting diffs, or failing to explain generated code, is treated as a fail.
+Formats are still changing. Meta says many of its interviews now include a built-in AI assistant (it does not say which intern rounds), and candidates report a multi-part problem in a small codebase. Shopify uses three modes: no AI, AI optional, AI mandatory. Ask at the start which tools are allowed. Blindly accepting diffs, or failing to explain generated code, is treated as a fail.
 
 ### Learn it
 
