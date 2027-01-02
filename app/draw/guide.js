@@ -107,7 +107,14 @@ Prefer a drawing over a table of variables for every trace.`;
 // what each mode may show. '' = this mode does not draw.
 function drawing(chat) {
   const { mode, kind, track } = chat;
-  if (mode === 'chat') return HOW;
+  if (mode === 'chat') {
+    return kind !== 'hints' ? HOW : HOW + `
+
+DRAWING IN THIS MODE
+They chose hints first. On a practice problem, draw only the input, the brute force or THEIR approach until they have tried
+and asked for the approach a second time, and never name the approach or the pattern in a title, a sentence or the code:
+they can read the drawing's code. Anything else you may draw freely.`;
+  }
   if (mode === 'understand') {
     return HOW + OPEN + ` Draw the idea you are teaching right now, not the ones they should still find:
 first the brute force or the problem itself, and the optimal run once they have the insight or are stuck. A good question is

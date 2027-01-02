@@ -9,6 +9,7 @@ const path = require('node:path');
 const DATA = fs.mkdtempSync(path.join(os.tmpdir(), 'grind-chat-'));
 process.env.GRIND_DATA = DATA;   // before the require: it decides where the attempt log is read from
 const { CHAT } = require('./modes_chat');
+const { render } = require('./agent');
 after(() => fs.rmSync(DATA, { recursive: true, force: true }));
 
 const HINTS = [
@@ -38,5 +39,19 @@ describe('chat kinds', () => {
     for (const re of HINTS) assert.doesNotMatch(open, re);
     assert.strictEqual(CHAT.system({ kind: '' }), open);
     assert.strictEqual(CHAT.system({}), open);
+  });
+});
+
+describe('the saved markdown of a chat', () => {
+  // render() only builds the text: nothing is written
+  const facts = (mode, kind) => render({ mode, kind, startedAt: 0, title: 't', messages: [], met: [], targets: [] })
+    .split('\n').find((l) => l.includes(' mode'));
+
+  it('says Hints first for hints, and no kind for straight answers', () => {
+    assert.match(facts('chat', 'hints'), /^Chat mode \(Hints first\) · started /);
+    for (const kind of ['open', '']) assert.match(facts('chat', kind), /^Chat mode · started /, kind);
+  });
+  it('still shows the kind of the other modes', () => {
+    assert.match(facts('patterns', 'drill'), /^Patterns mode \(drill\) · /);
   });
 });

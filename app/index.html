@@ -1626,7 +1626,7 @@ $('#btt').addEventListener('click', () => window.scrollTo({ top: 0, behavior: 's
 // ===================================================================== the Agent (preserved & wired to catalog)
 const ADRAFT = 'grind.agent.draft.';
 const MODE_INFO = {
-  chat: 'Ask anything, no rules. It knows your attempts, notes, past chats and everything in this project, and looks things up when it needs to.',
+  chat: 'Ask anything. It knows your attempts, notes, past chats and everything in this project, and looks things up when it needs to.',
   understand: 'Learn a problem or anything else until you can explain it back. No clock. Ask anything.',
   grill: 'Prove it: a timed mock on one problem. Every checkpoint, inside the cap, no hints. It is not nice.',
   patterns: 'Learn a pattern from zero, or drill recognising patterns in problems you have never seen.',
@@ -1701,6 +1701,7 @@ function nTargets() { return (agentStatus && agentStatus.targets && agentStatus.
 function chatTag(sum) {
   const met = Array.isArray(sum.met) ? sum.met.length : sum.met;
   const total = Array.isArray(sum.targets) ? sum.targets.length : (sum.total ?? (sum.lc ? nTargets() : 0));
+  if (sum.mode === 'chat') return sum.kind === 'hints' ? '<span class="gtag">Hints first</span>' : '';
   if (sum.abandoned) return '<span class="gtag">abandoned</span>';
   if (sum.mode === 'grill') {
     if (!sum.done) return `<span class="gtag">in progress · ${met} of ${total}</span>`;
@@ -2208,7 +2209,7 @@ function agentChatHtml(c) {
   const hasPanel = !!agentPanelHtml(c);
   return `<div class="achat" id="agentChat">
     <div class="ahead">
-      <div><h2 class="atitle">${esc(c.title)}</h2><p class="sub">${esc(sub)}</p></div>
+      <div><h2 class="atitle">${esc(c.title)}</h2><p class="sub">${esc(sub)}${c.mode === 'chat' ? chatTag(c) : ''}</p></div>
       <div class="acts">
         <button class="btn small" type="button" data-agent-toggle="sb">${agentLayout.hideSb ? 'Show chats' : 'Hide chats'}</button>
         ${hasPanel ? `<button class="btn small" type="button" data-agent-toggle="panel">${agentLayout.hidePanel ? 'Show panel' : 'Hide panel'}</button>` : ''}

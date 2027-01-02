@@ -142,6 +142,13 @@ test('every pattern in the catalog has an example drawing', () => {
 test('who may draw: teaching modes freely, Grill without helping, tests not at all', () => {
   for (const c of [{ mode: 'chat' }, { mode: 'understand' }, { mode: 'patterns', kind: 'learn' }, { mode: 'rescue', kind: 'repair' }, { mode: 'rounds', kind: 'learn', track: 'system-design' }]) assert.match(drawing(c), /DRAWING/);
   assert.match(drawing({ mode: 'grill' }), /Never draw\s+a correct approach/);
+  const hints = drawing({ mode: 'chat', kind: 'hints' });
+  assert.match(hints, /practice problem, draw only the input, the brute force or THEIR approach/);
+  assert.match(hints, /tried\s+and asked for the approach a second time/);
+  assert.match(hints, /never name the approach or the pattern in a title, a sentence or the code/);
+  // straight answers, and chats saved without a kind, draw as before
+  for (const kind of ['open', '']) assert.strictEqual(drawing({ mode: 'chat', kind }), drawing({ mode: 'chat' }));
+  assert.doesNotMatch(drawing({ mode: 'chat' }), /DRAWING IN THIS MODE/);
   assert.match(drawing({ mode: 'rescue', kind: 'repair' }), /Never draw the insight/);
   for (const c of [{ mode: 'patterns', kind: 'drill' }, { mode: 'rescue', kind: 'triage' }, { mode: 'rounds', kind: 'mock', track: 'system-design' }, { mode: 'rounds', kind: 'learn', track: 'behavioral' }]) assert.strictEqual(drawing(c), '');
 });

@@ -218,9 +218,9 @@ describe('suggested next step on the Agent start screen', () => {
     assert.strictEqual(suggest({ problems: logged('1', '2', '9') }).go, 'patterns|||drill');
   });
 
-  const screen = (extra, kind = '') => {
+  const screen = (extra) => {
     const p = page(); p.setState(state(extra));
-    p.run(`agentStatus = { signedIn: true, modes: [{ id: 'chat', label: 'Chat', picks: 'none', kinds: ${JSON.stringify(CHAT.kinds)} }] }; newSel.kind = '${kind}'`);
+    p.run(`agentStatus = { signedIn: true, modes: [{ id: 'chat', label: 'Chat', picks: 'none', kinds: ${JSON.stringify(CHAT.kinds)} }] }`);
     return { p, html: p.run('agentNewHtml()') };
   };
   it('shows one line with one button above the modes', () => {
@@ -232,10 +232,39 @@ describe('suggested next step on the Agent start screen', () => {
     assert.ok(html.indexOf('asuggest') < html.indexOf('name="amode"'));
     assert.match(screen({ due: [due('2', 'Y')] }).html, /<a class="btn small solid" href="#\/problems\/review">/);
   });
-  it('offers the two kinds of Chat, open unless the link says hints', () => {
+  it('offers the two kinds of Chat, open unless the link says hints', async () => {
     const open = screen({});
     assert.match(open.html, /value="open" checked[\s\S]*Straight answers[\s\S]*value="hints" >[\s\S]*Hints first/);
     assert.strictEqual(open.p.run('newHash()'), '#/agent/new/chat/k-open');
-    assert.match(screen({}, 'hints').html, /value="hints" checked/);
+    // through the route, as a link or a reload arrives
+    open.p.run('fetchChats = async () => []');
+    const at = (...parts) => open.p.run(`viewAgent(${JSON.stringify(parts)})`);
+    assert.match(await at('new', 'chat', 'k-hints'), /value="hints" checked/);
+    assert.match(await at('new', 'chat'), /value="open" checked/);
+  });
+});
+
+describe('a Hints first chat when reopened', () => {
+  const chat = (kind) => ({ id: 'c1', mode: 'chat', kind, title: 'A question', lc: '', startedAt: 0, updatedAt: 0, messages: [], met: [], targets: [] });
+  const open = (kind) => {
+    const p = page(); p.setState();
+    p.run(`agentStatus = { signedIn: true, modes: [{ id: 'chat', label: 'Chat', picks: 'none', kinds: [] }] };
+      agentChats = [${JSON.stringify(chat(kind))}]`);
+    return { header: p.run(`agentChatHtml(${JSON.stringify(chat(kind))})`), list: p.run("agentListHtml('')") };
+  };
+
+  it('says so in its header and in the chat list', () => {
+    const { header, list } = open('hints');
+    assert.match(header.match(/<div class="ahead">[\s\S]*?<div class="acts">/)[0], /<span class="gtag">Hints first<\/span>/);
+    assert.match(list, /<span class="gtag">Hints first<\/span>/);
+  });
+  it('adds nothing to a straight-answers chat, or one saved without a kind', () => {
+    for (const kind of ['open', '']) {
+      const { header, list } = open(kind);
+      assert.doesNotMatch(header + list, /Hints first|gtag/, kind);
+    }
+  });
+  it('the Chat card no longer says there are no rules', () => {
+    assert.doesNotMatch(page().run('MODE_INFO.chat'), /no rules/i);
   });
 });

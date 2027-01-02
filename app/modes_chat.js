@@ -1,8 +1,9 @@
 // chat: the general agent (see app/modes.js for the list of all modes). The default mode.
 //
-// No coaching rules, no checkpoints: ask anything. It always knows where you are (your progress, your full attempt
-// log, the problem catalog and what the project contains), and it can look things up in this project with read-only
-// tools (Read, Grep, Glob). app/agent.js enforces that those tools stay inside the project folder and only read.
+// No checkpoints: ask anything (its one rule is the "Hints first" kind, which you choose). It always knows where you
+// are (your progress, your full attempt log, the problem catalog and what the project contains), and it can look
+// things up in this project with read-only tools (Read, Grep, Glob). app/agent.js enforces that those tools stay inside
+// the project folder and only read.
 const fs = require('fs');
 const path = require('path');
 const { ROOT, readRows } = require('../tools/csv');

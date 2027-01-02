@@ -507,7 +507,9 @@ function render(c) {
   const mode = MODES[c.mode];
   const json = JSON.stringify(c).replace(/--(!?)>/g, '--$1\\u003e');   // keep the comment closed ("-->" and "--!>")
   const when = new Date(c.startedAt).toLocaleString('en-US', { dateStyle: 'medium', timeStyle: 'short' });
-  const facts = [`${mode.label} mode${c.kind ? ` (${c.kind})` : ''}`, `started ${when}`];
+  // Chat's default kind is not printed: "(open)" would read as "not finished"
+  const kind = c.mode !== 'chat' ? c.kind : c.kind === 'hints' ? 'Hints first' : '';
+  const facts = [`${mode.label} mode${kind ? ` (${kind})` : ''}`, `started ${when}`];
   if (c.lc) facts.push(`LeetCode ${c.lc}. ${c.name} (${DIFF[c.diff] || c.diff})`);
   if (c.topic) facts.push(c.topic);
   if (c.mode === 'grill') {
@@ -767,7 +769,7 @@ function importLegacy(body) {
   return { status: 200, body: { imported: n } };
 }
 
-module.exports = { askOnce, status, openLoginTerminal, list, get, start, turn, remove, importLegacy };
+module.exports = { askOnce, status, openLoginTerminal, list, get, start, turn, remove, importLegacy, render };
 
 // ---------------------------------------------------------------- npm run login / node app/agent.js status
 if (require.main === module) {
