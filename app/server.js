@@ -24,6 +24,7 @@ const notes = require('../tools/notes');
 require('./mode_kit').ensureProfile();   // first run: me/profile.md from me/_template.md (your own context, gitignored)
 const agent = require('./agent');   // the Agent: chats in several modes (Claude Agent SDK); optional: needs npm install
 const oa = require('./oa/sessions');   // the OA simulator (#/oa): platform profiles, tests written by Claude, code runner
+const lines = require('./lines/lines');   // the critical-line drill: type the one missing line, it runs against tests
 
 const PORT = Number(process.env.PORT || 4321);
 const LAN_MODE = process.argv.includes('--lan') || process.argv.includes('--mobile');
@@ -297,6 +298,10 @@ const server = http.createServer(async (req, res) => {
     if (req.method === 'GET' && (STATIC[url.pathname] || url.pathname.startsWith('/vendor/monaco/'))) return sendStatic(res, url.pathname);
     if (url.pathname.startsWith('/api/oa/') && (req.method === 'GET' || req.method === 'POST')) {
       const r = await oa.handle(req.method, url.pathname.slice('/api/oa/'.length), url.searchParams, req.method === 'POST' ? await readBody(req) : {});
+      return send(res, r.status, r.body);
+    }
+    if (/^\/api\/lines(\/|$)/.test(url.pathname) && (req.method === 'GET' || req.method === 'POST')) {
+      const r = await lines.handle(req.method, url.pathname.slice('/api/lines'.length).replace(/^\//, ''), url.searchParams, req.method === 'POST' ? await readBody(req) : {});
       return send(res, r.status, r.body);
     }
     if (req.method === 'GET' && url.pathname === '/api/state') return send(res, 200, state());

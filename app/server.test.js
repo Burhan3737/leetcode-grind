@@ -100,6 +100,50 @@ describe('server', () => {
     assert.deepStrictEqual(['AI_ROUNDS', 'AI_HOLDS_4', 'AI_NOISE'].filter((key) => !docs.includes(key)), []);
     assert.match(await (await fetch(`${base}/api/doc/AI_ROUNDS`)).text(), /^# AI-round practice/);
   });
+  it('serves the critical-line drill, checks a line, and writes nothing', async () => {
+    const before = fs.readdirSync(dir).sort().concat(tracker());
+    const res = await fetch(base + '/api/lines?lang=js&seen=78');
+    assert.strictEqual(res.status, 200);
+    const text = await res.text();
+    assert.ok(!/"(answer|why|wrong|tests|out)":/.test(text));
+    const { items, next } = JSON.parse(text);
+    assert.strictEqual(items.length, 20);
+    assert.ok(next !== '78' && items.some((i) => i.lc === next));
+    assert.strictEqual((await fetch(base + '/api/lines')).status, 400);
+
+    const right = { lang: 'js', lc: '78', line: 'res.push([...path]);' };
+    const good = await post('/api/lines/check', right);
+    assert.strictEqual(good.status, 200);
+    const body = await good.json();
+    assert.strictEqual(body.ok, true);
+    assert.ok(body.answer && body.why);
+    assert.strictEqual((await post('/api/lines/check', { ...right, line: 'x'.repeat(301) })).status, 400);
+    assert.strictEqual((await post('/api/lines/check', { ...right, lc: '9999' })).status, 404);
+    const foreign = await fetch(base + '/api/lines/check', { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify(right) });
+    assert.strictEqual(foreign.status, 403);
+
+    // the browser goes away during a check: the check ends by itself and the next one can run
+    const gone = new AbortController();
+    const loop = () => fetch(base + '/api/lines/check', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ...right, line: 'while (true) {}' }), signal: gone.signal }).catch(() => 'left');
+    const pause = (ms) => new Promise((r) => { setTimeout(r, ms); });
+    let left, busy;
+    for (let i = 0; i < 10; i++) {             // again if the endless line was the one that had to wait
+      left = loop();
+      await pause(300);
+      busy = await post('/api/lines/check', right);
+      if (busy.status === 429) break;
+      await left;
+    }
+    gone.abort();
+    assert.strictEqual(await left, 'left');
+    assert.strictEqual(busy.status, 429);
+    for (let i = 0; i < 200 && busy.status === 429; i++) {
+      await pause(100);
+      busy = await post('/api/lines/check', right);
+    }
+    assert.strictEqual(busy.status, 200);
+    assert.deepStrictEqual(fs.readdirSync(dir).sort().concat(tracker()), before);
+  });
   it('keeps progress, notes and config in GRIND_DATA, and leaves your own files alone', async () => {
     assert.strictEqual((await post('/api/progress', { id: 'd1-abc', done: true })).status, 200);
     assert.strictEqual((await post('/api/notes', { date: '2026-01-02', key: 'day', text: 'a note' })).status, 200);
