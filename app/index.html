@@ -22,7 +22,7 @@
   --font: "Archivo", "Helvetica Neue", Arial, sans-serif;
   --mono: ui-monospace, "Cascadia Code", Consolas, monospace;
   --measure: 78ch;
-  --nav-h: 50px;
+  --nav-h: 50px;   /* the script sets the real height: the sections take more lines on a narrow screen */
 }
 * { box-sizing: border-box; }
 html { background: var(--paper); color: var(--ink); scroll-padding-top: calc(var(--nav-h) + 14px); }
@@ -44,7 +44,7 @@ body.is-agent .wrap, body.is-agent .top { max-width: 100%; padding-left: 16px; p
 .top {
   max-width: 1520px; margin: 0 auto; padding: 6px 18px;
   display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
-  min-height: var(--nav-h);
+  min-height: 50px;
 }
 .brand {
   font-weight: 800; font-variation-settings: "wdth" 112; letter-spacing: -.01em; font-size: 15px;
@@ -273,8 +273,8 @@ input:focus, select:focus, textarea:focus { border-color: var(--ink); }
 .toc hr { border: 0; border-top: 1px solid var(--rule); margin: 10px 0; }
 .md { max-width: 92ch; }
 .md h1 { font-variation-settings: "wdth" 120; font-weight: 800; font-size: 36px; line-height: 1.08; margin: 0 0 16px; }
-.md h2 { font-variation-settings: "wdth" 110; font-size: 24px; line-height: 1.2; margin: 36px 0 10px; padding-top: 14px; border-top: 2px solid var(--ink); scroll-margin-top: calc(var(--nav-h) + 18px); }
-.md h3 { font-size: 18.5px; margin: 24px 0 8px; scroll-margin-top: calc(var(--nav-h) + 18px); }
+.md h2 { font-variation-settings: "wdth" 110; font-size: 24px; line-height: 1.2; margin: 36px 0 10px; padding-top: 14px; border-top: 2px solid var(--ink); }
+.md h3 { font-size: 18.5px; margin: 24px 0 8px; }
 .md h4 { font-size: 16px; margin: 18px 0 6px; }
 .md p, .md li { max-width: var(--measure); }
 .md li { margin: 3px 0; }
@@ -285,7 +285,7 @@ input:focus, select:focus, textarea:focus { border-color: var(--ink); }
 .md pre { background: var(--ink); color: #E8ECF2; padding: 16px 18px; border-radius: 4px; overflow-x: auto; font-size: 13.5px; line-height: 1.55; }
 .md pre code { background: none; border: 0; padding: 0; color: inherit; font-size: inherit; }
 body[data-lang="js"] .md pre[data-lang="python"], body[data-lang="py"] .md pre[data-lang="js"] { display: none; }
-.md details { border: 1px solid var(--rule); border-radius: 4px; margin: 6px 0; background: var(--white); scroll-margin-top: calc(var(--nav-h) + 18px); }
+.md details { border: 1px solid var(--rule); border-radius: 4px; margin: 6px 0; background: var(--white); }
 .md details > summary { cursor: pointer; padding: 8px 14px; list-style: none; display: flex; gap: 10px; align-items: baseline; }
 .md details > summary::-webkit-details-marker { display: none; }
 .md details > summary::before { content: '+'; font-weight: 700; width: 1ch; flex: none; color: var(--ink-2); }
@@ -1626,7 +1626,7 @@ async function route() {
       if (t) {
         for (let d = t.closest('details'); d; d = d.parentElement && d.parentElement.closest('details')) d.open = true;
         if (t.tagName === 'DETAILS') focusTarget(t);
-        else t.scrollIntoView();
+        else showAt(t, { block: 'start' });
       }
     } else window.scrollTo(0, 0);
   } else {
@@ -1637,16 +1637,28 @@ async function route() {
   }
 }
 
-function focusTarget(el) {
-  const where = { block: el.tagName === 'DETAILS' ? 'start' : 'center' };
+// scrolls to an element, and once more when the web font has loaded (lines and the header can change), unless you
+// have scrolled on. The browser then keeps either the scroll position or the element in its place.
+function showAt(el, where) {
   el.scrollIntoView(where);
-  const y = scrollY;
-  document.fonts.ready.then(() => { if (Math.abs(scrollY - y) < 2 && el.isConnected) el.scrollIntoView(where); });
+  const y = scrollY, top = el.getBoundingClientRect().top;
+  document.fonts.ready.then(() => {
+    if (!el.isConnected || (Math.abs(scrollY - y) >= 2 && Math.abs(el.getBoundingClientRect().top - top) >= 2)) return;
+    measureHeader();
+    el.scrollIntoView(where);
+  });
+}
+function focusTarget(el) {
+  showAt(el, { block: el.tagName === 'DETAILS' ? 'start' : 'center' });
   el.classList.remove('flash');
   void el.offsetWidth;
   el.classList.add('flash');
 }
 window.addEventListener('hashchange', () => route());
+
+// everything that has to stay clear of the sticky header (a linked heading, the side panels) uses this height
+const measureHeader = () => document.documentElement.style.setProperty('--nav-h', $('.topbar').offsetHeight + 'px');
+if (window.ResizeObserver) { measureHeader(); new ResizeObserver(measureHeader).observe($('.topbar')); }
 
 // Back-to-top visibility
 window.addEventListener('scroll', () => {

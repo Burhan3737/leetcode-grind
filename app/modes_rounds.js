@@ -32,7 +32,7 @@ const RUBRICS = {
     { id: 'interfaces', label: 'Clean interfaces and data structures' },
     { id: 'extend', label: 'Absorb a new requirement without a rewrite' },
     { id: 'code', label: 'Working, readable code for the core' },
-    { id: 'tests', label: 'Edge cases and how you would test it' },
+    { id: 'tests', label: 'Trace a scenario, edge cases, and how you would test it' },
   ],
   'cs-modern': [
     { id: 'explain', label: 'Explain the mechanism from first principles' },

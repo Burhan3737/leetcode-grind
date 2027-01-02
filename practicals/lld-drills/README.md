@@ -14,7 +14,7 @@ The times are our estimate. Do them in this order. If one takes twice as long, f
 
 ## How to work
 
-These are [the seven steps](../../INTERVIEW_PREP.md#the-7-step-lld-protocol) for a full interview, made small. The README of a drill already gives you the scope, so start with step 2.
+These are [the seven steps](../../INTERVIEW_PREP.md#the-7-step-lld-protocol) for a full interview, made small. The scope is given, so you start with the entities.
 
 1. Read the README of the drill. Write down the classes you want, and what each one knows.
 2. Write the names of the methods. Who decides that a change is not allowed?

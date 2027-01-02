@@ -45,7 +45,7 @@ def run(commands):
 
     def put(person, item):
         done, consumer = queue.put(person, item)
-        if consumer:
+        if consumer is not None:
             return f'given to {consumer}'
         return 'added' if done else 'waits'
 

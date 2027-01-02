@@ -44,12 +44,12 @@ function run(commands) {
     }]],
     ['put', [2, (person, item) => {
       const { consumer, added } = queue.put(person, item);
-      if (consumer) return `given to ${consumer}`;
+      if (consumer !== undefined) return `given to ${consumer}`;
       return added ? 'added' : 'waits';
     }]],
     ['take', [1, (person) => {
       const { item, producer } = queue.take(person);
-      if (!item) return 'waits';
+      if (item === undefined) return 'waits';
       return `got ${item}${producer ? `, ${producer.person} adds ${producer.item}` : ''}`;
     }]],
     ['show', [0, () => `items ${names(queue.items)}; waiting ${names(queue.waiting)}`]],

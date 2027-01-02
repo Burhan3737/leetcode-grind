@@ -9,6 +9,7 @@ const assert = require('node:assert');
 const { spawnSync } = require('node:child_process');
 const fs = require('node:fs');
 const path = require('node:path');
+const { python } = require('../../tools/run_code');
 const { runVariants } = require('../_lib/variants');
 const { EXERCISES } = require('./run');
 
@@ -59,6 +60,16 @@ describe('the drills', () => {
       assert.strictEqual(new Set(js).size, js.length, 'every title is used once');
     });
   }
+  // the rules allow only letters and digits, so this is not in cases.json. The solutions must still not lose an item.
+  it('bounded-queue: an empty name or item is a name or item like any other, in both languages', () => {
+    const commands = ['size 1', 'take ', 'put ana bread', 'put ana milk', 'put  eggs', 'take ', 'take ben', 'take ben', 'put ana ', 'put ana ', 'take cho', 'take cho', 'take cho'];
+    const expected = ['ok', 'waits', 'given to ', 'added', 'waits', 'got milk,  adds eggs', 'got eggs', 'waits', 'given to ben', 'added', 'got ', 'waits', 'waits'];
+    const code = (version, file) => path.join(SOLUTIONS, 'bounded-queue', version, file);
+    const versions = ['reference', 'wrong-fix'];
+    const script = 'import json, runpy, sys\nfiles, commands = json.load(sys.stdin)\nprint(json.dumps([runpy.run_path(f)["run"](commands) for f in files]))';
+    assert.deepStrictEqual(versions.map((v) => require(code(v, 'drill.js')).run(commands)), [expected, expected]);
+    assert.deepStrictEqual(python(script, [versions.map((v) => code(v, 'drill.py')), commands]), [expected, expected]);
+  });
   it('are written in a folder that git ignores', () => {
     const files = Object.keys(EXERCISES).flatMap((name) => ['work', 'work.bak-20270101-120000'].map((dir) => `practicals/lld-drills/${name}/${dir}/drill.js`));
     const { stdout } = spawnSync('git', ['check-ignore', '--no-index', ...files], { cwd: path.join(__dirname, '../..'), encoding: 'utf8', windowsHide: true });
