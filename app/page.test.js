@@ -24,7 +24,8 @@ function page() {
   const result = () => ['G', 'Y', 'R'].find((r) => get('#r-' + r).checked);
   get('#f-mistake-field').hidden = true;   // as the markup has it
   const form = get('#logForm');
-  form.reset = () => { for (const r of 'GYR') get('#r-' + r).checked = false; get('#f-mistake').value = ''; };
+  // leaves #f-mistake alone (a real reset would clear it), so the checks below prove the page does
+  form.reset = () => { for (const r of 'GYR') get('#r-' + r).checked = false; };
   form.querySelector = (sel) => {
     if (sel === 'input[name=result]:checked') return result() ? { value: result() } : null;
     return get(sel);
