@@ -254,10 +254,11 @@ function validateLog(b) {
   return errors;
 }
 
-// the page files of the OA simulator and of the Agent's drawings, and the Monaco editor from node_modules (served locally, no CDN)
+// the page files of the OA simulator, the Agent's drawings and the critical-line drill, and the Monaco editor from node_modules (served locally, no CDN)
 const STATIC = {
   '/oa.js': path.join(__dirname, 'oa', 'ui.js'), '/oa.css': path.join(__dirname, 'oa', 'ui.css'),
   '/draw-kit.js': path.join(__dirname, 'draw', 'kit.js'), '/draw.js': path.join(__dirname, 'draw', 'ui.js'), '/draw.css': path.join(__dirname, 'draw', 'ui.css'),
+  '/lines.js': path.join(__dirname, 'lines', 'ui.js'), '/lines.css': path.join(__dirname, 'lines', 'ui.css'),
 };
 const MONACO = path.join(ROOT, 'node_modules', 'monaco-editor', 'min');
 const TYPES = { '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.ttf': 'font/ttf', '.json': 'application/json', '.map': 'application/json' };

@@ -596,6 +596,7 @@ input.w100, select.w100 { width: 100%; }
 </style>
 <link rel="stylesheet" href="/oa.css">
 <link rel="stylesheet" href="/draw.css">
+<link rel="stylesheet" href="/lines.css">
 </head>
 <body>
 <header class="topbar">
@@ -670,6 +671,7 @@ input.w100, select.w100 { width: 100%; }
 <script src="/oa.js"></script>
 <script src="/draw-kit.js"></script>
 <script src="/draw.js"></script>
+<script src="/lines.js"></script>
 <script>
 // ===================================================================== state
 let S = null;
@@ -1188,6 +1190,7 @@ function sidePanel() {
       <p class="gacts" style="margin:0;flex-wrap:wrap">
         <a class="btn small ${reds ? 'solid' : ''}" href="#/agent/new/rescue">Rescue my reds</a>
         <a class="btn small" href="#/agent/new/patterns/k-drill">Recognition drill</a>
+        <a class="btn small" href="#/lines">Critical line</a>
         <a class="btn small" href="#/oa">OA simulator</a>
       </p>
     </section>
@@ -1582,6 +1585,8 @@ async function route() {
   currentView = normView;
   const hasOa = typeof OA !== 'undefined';   // false when the server was started before the OA Simulator existed
   if (hasOa && normView !== 'oa') OA.leave();
+  const hasLines = typeof LINES !== 'undefined';   // the same for the critical-line drill
+  if (hasLines && normView !== 'lines') LINES.leave();
   v.classList.toggle('agent-main', normView === 'agent');
   document.body.classList.toggle('is-agent', normView === 'agent');
 
@@ -1619,6 +1624,8 @@ async function route() {
     afterAgentRender();
   } else if (normView === 'oa') {
     if (hasOa) await OA.open(v, parts.slice(1)); else v.innerHTML = '<p class="empty">The OA Simulator is new. Close the app\'s server window and start it again to use it.</p>';
+  } else if (normView === 'lines') {
+    if (hasLines) LINES.open(v); else v.innerHTML = '<p class="empty">Restart the app to use this drill.</p>';
   } else if (normView === 'doc') {
     v.innerHTML = await viewDoc(parts[1] || 'INTERVIEW_PREP');
     if (parts[2]) {
@@ -2773,6 +2780,7 @@ function setLang(l) {
   document.body.dataset.lang = lang;
   document.querySelectorAll('[data-setlang]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.setlang === lang)));
   try { localStorage.setItem(LKEY, lang); } catch {}
+  if (typeof LINES !== 'undefined') LINES.setLang(lang);
 }
 document.querySelectorAll('[data-setlang]').forEach((b) => b.addEventListener('click', () => setLang(b.dataset.setlang)));
 setLang(localStorage.getItem(LKEY) || 'js');

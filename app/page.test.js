@@ -11,14 +11,16 @@ const { CHAT } = require('./modes_chat');
 
 const HTML = fs.readFileSync(path.join(__dirname, 'index.html'), 'utf8');
 const SCRIPT = HTML.match(/<script>\r?\n([\s\S]*?)<\/script>/)[1];
+const LINES_UI = fs.readFileSync(path.join(__dirname, 'lines/ui.js'), 'utf8');
 
-function page() {
+// before: scripts that the page loads before its own, such as LINES_UI. Without them it is an app whose server is older.
+function page(...before) {
   const els = new Map(), sent = [], docOn = {};
   const el = () => {
     const on = {};
     return {
       value: '', checked: false, hidden: false, innerHTML: '', textContent: '', dataset: {}, style: {}, on,
-      addEventListener(type, fn) { on[type] = fn; }, setAttribute() {}, focus() {}, showModal() {}, close() {}, remove() {},
+      addEventListener(type, fn) { on[type] = fn; }, classList: { toggle() {} }, setAttribute() {}, removeAttribute() {}, focus() {}, showModal() {}, close() {}, remove() {},
     };
   };
   const get = (sel) => { if (!els.has(sel)) els.set(sel, el()); return els.get(sel); };
@@ -32,9 +34,9 @@ function page() {
     return get(sel);
   };
   const ctx = vm.createContext({
-    document: { querySelector: get, querySelectorAll: () => [], addEventListener: (t, fn) => { docOn[t] = fn; }, createElement: el, body: { dataset: {}, style: {}, appendChild() {} } },
+    document: { querySelector: get, querySelectorAll: () => [], addEventListener: (t, fn) => { docOn[t] = fn; }, createElement: el, body: { dataset: {}, style: {}, classList: { toggle() {} }, appendChild() {} } },
     localStorage: { getItem: () => null, setItem() {}, removeItem() {} },
-    window: { addEventListener() {} }, addEventListener() {}, location: { hash: '' }, history: {}, matchMedia: () => ({ matches: false, addEventListener() {} }),
+    window: { addEventListener() {}, scrollTo() {} }, addEventListener() {}, location: { hash: '' }, history: {}, matchMedia: () => ({ matches: false, addEventListener() {} }),
     setTimeout() {}, setInterval() {}, clearInterval() {}, requestAnimationFrame() {},
     FormData: class { entries() { return Object.entries({ lc: '1', name: 'Two Sum', result: result(), mistake: get('#f-mistake').value }); } },
     // the boot's first request never answers, so nothing renders by itself; a log is recorded and refused
@@ -44,7 +46,7 @@ function page() {
       return Promise.resolve({ ok: false, json: async () => ({ errors: ['stop here'] }) });
     },
   });
-  vm.runInContext(SCRIPT, ctx);
+  for (const script of [...before, SCRIPT]) vm.runInContext(script, ctx);
   const run = (code) => vm.runInContext(code, ctx);
   const setState = (extra) => {
     ctx.state = {
@@ -333,5 +335,40 @@ describe('exercises in the app', () => {
     const p = page();
     const titles = p.run('DOC_TITLES');
     assert.deepStrictEqual(Object.keys(DOCS).filter((key) => !titles[key]), []);
+  });
+});
+
+describe('the critical-line drill', () => {
+  // records what the page asks of the drill, in the place of the real screen
+  const FAKE = "const LINES = { log: [], open(el) { this.log.push('open'); el.innerHTML = 'the drill'; }, leave() { this.log.push('leave'); }, setLang(l) { this.log.push(l); } };";
+  const at = async (p, hash) => { p.run(`location.hash = ${JSON.stringify(hash)}`); await p.run('route()'); return p.get('#view').innerHTML; };
+
+  it('has a button next to the recognition drill, and no tab', () => {
+    const p = page(); p.setState();
+    assert.match(p.run('sidePanel()'), /Recognition drill<\/a>\s*<a class="btn small" href="#\/lines">Critical line<\/a>/);
+    assert.doesNotMatch(HTML.match(/<nav aria-label="Sections">[\s\S]*?<\/nav>/)[0], /lines/);
+  });
+  it('loads its files before the page script', () => {
+    assert.ok(HTML.includes('<link rel="stylesheet" href="/lines.css">'));
+    assert.ok(HTML.indexOf('<script src="/lines.js"></script>') > 0 && HTML.indexOf('<script src="/lines.js"></script>') < HTML.indexOf('<script>'));
+  });
+  it('opens at #/lines, is left for another page, and hears about the language', async () => {
+    const p = page(FAKE); p.setState();
+    p.run('LINES.log.length = 0');
+    assert.strictEqual(await at(p, '#/lines'), 'the drill');
+    p.run("setLang('py')");
+    await at(p, '#/notebook');
+    assert.strictEqual(p.run('LINES.log.join()'), 'open,py,leave');
+  });
+  it('asks for a restart when the server is older than the drill, and the rest of the app works', async () => {
+    const p = page(); p.setState();
+    assert.strictEqual(await at(p, '#/lines'), '<p class="empty">Restart the app to use this drill.</p>');
+    p.run("setLang('py')");
+    assert.match(await at(p, '#/notebook'), /Notebook/);
+  });
+  it('draws with the helpers of the page', async () => {
+    const p = page(LINES_UI); p.setState({ solved: { 1: '1. Hashing' } });
+    const html = p.run(`LINES.html.out({ phase: 'passed', trouble: '', q: { lc: '1', code: '' }, result: { status: 'pass', answer: '<b>x</b>', why: 'so' } })`);
+    assert.match(html, /&lt;b&gt;x&lt;\/b&gt;[\s\S]*href="#\/doc\/PATTERNS\/lc-1"/);
   });
 });

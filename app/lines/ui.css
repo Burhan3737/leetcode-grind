@@ -1,0 +1,39 @@
+/* The critical-line drill (#/lines). Colours and fonts come from the app's variables. */
+.ln { max-width: 1000px; }
+.ln-count { font-weight: 700; margin: 0 0 12px; }
+.ln-title { font-size: 19px; font-variation-settings: "wdth" 106; margin: 0 0 4px; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; }
+.ln-title a { font-size: 13.5px; font-weight: 500; }
+.ln-title + p { margin: 0 0 12px; max-width: var(--measure); }
+
+/* long lines scroll inside the box; the input is never wider than what you see of it */
+.ln-box { container-type: inline-size; }
+.ln-code { margin: 0; background: var(--ink); color: #E8ECF2; padding: 14px 0; border-radius: 4px; overflow-x: auto; font: 13.5px/1.6 var(--mono); counter-reset: ln; }
+.ln-row { display: block; width: max-content; min-width: 100%; padding-right: 14px; counter-increment: ln; }
+.ln-row::before { content: counter(ln); display: inline-block; width: 30px; margin-right: 12px; text-align: right; color: #8D99AE; }
+.ln-code input { font: inherit; line-height: 1.4; padding: 1px 6px; margin: 2px 0 2px -8px; border: 2px solid var(--signal); border-radius: 3px; width: max(18ch, min(100ch, calc(100cqw - 60px - var(--in) * 1ch))); }
+.ln-code input:focus { border-color: var(--signal); }
+.ln-code input:read-only { background: var(--panel); }
+
+.ln-acts { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0; }
+.ln-acts [hidden] { display: none; }
+
+/* the result */
+.ln-out { max-width: var(--measure); scroll-margin-bottom: 90px; }
+.ln-out p { margin: 0 0 10px; }
+.ln-head { background: var(--white); border-left: 5px solid var(--ink-2); padding: 9px 13px; overflow-wrap: anywhere; }
+.ln-head.ok { border-left-color: var(--g); }
+.ln-head.bad { border-left-color: var(--r); }
+.ln-head.warn { border-left-color: var(--signal); }
+.ln-out .ln-lbl { font-weight: 700; font-size: 14px; margin-bottom: 4px; }
+.ln-io { font: 13px/1.5 var(--mono); background: var(--white); border: 1px solid var(--rule); border-radius: 4px; padding: 7px 10px; margin: 0 0 10px; white-space: pre-wrap; overflow-wrap: anywhere; max-height: 260px; overflow: auto; }
+.ln-kv { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 0 12px; margin: 0; font-size: 14px; }
+.ln-kv dt { color: var(--ink-2); padding-top: 8px; }
+.ln-kv dd { margin: 0; }
+.ln-scroll { overflow-x: auto; }
+.ln-calls { border-collapse: collapse; font-size: 13.5px; background: var(--white); }
+.ln-calls th, .ln-calls td { text-align: left; padding: 6px 12px; border-bottom: 1px solid var(--rule); }
+.ln-calls code { font-family: var(--mono); font-size: 13px; }
+.ln-calls .bad td { background: #FBEDEA; }
+
+/* no ligatures: <= has to look like the two characters you type (last, because `font` above resets this) */
+.ln-code, .ln-code input, .ln-io, .ln-calls code { font-variant-ligatures: none; }

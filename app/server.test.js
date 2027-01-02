@@ -101,6 +101,16 @@ describe('server', () => {
     assert.match(await (await fetch(`${base}/api/doc/AI_ROUNDS`)).text(), /^# AI-round practice/);
     assert.match(await (await fetch(`${base}/api/doc/LLD_DRILLS`)).text(), /^# Object-design drills/);
   });
+  it('serves the files that the page loads', async () => {
+    const html = await (await fetch(base + '/')).text();
+    const files = [...html.matchAll(/(?:src|href)="(\/[\w-]+\.(js|css))"/g)];
+    assert.ok(files.some((m) => m[1] === '/lines.js') && files.some((m) => m[1] === '/lines.css'));
+    for (const [, file, type] of files) {
+      const res = await fetch(base + file);
+      assert.strictEqual(res.status, 200, file);
+      assert.match(res.headers.get('content-type'), type === 'js' ? /javascript/ : /css/, file);
+    }
+  });
   it('serves the critical-line drill, checks a line, and writes nothing', async () => {
     const before = fs.readdirSync(dir).sort().concat(tracker());
     const res = await fetch(base + '/api/lines?lang=js&seen=78');
