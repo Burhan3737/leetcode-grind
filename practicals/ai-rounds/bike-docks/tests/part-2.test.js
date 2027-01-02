@@ -26,6 +26,17 @@ it('the price of a trip with more rides is rounded once', () => {
   same(tripPrices([ride(0, 1), ride(10, 1)]), [101], 'one trip: two classic rides of 1 second (0.25 + 0.25 cents for the time)');
 });
 
+it('every trip is rounded on its own', () => {
+  same(tripPrices([ride(0, 90), ride(1000, 90), ride(2000, 89)]), [123, 123, 122], 'three trips: classic rides of 90, 90 and 89 seconds (22.5, 22.5 and 22.25 cents for the time)');
+});
+
 it('no rides give no trips', () => {
   same(tripPrices([]), [], 'an empty list of rides');
+});
+
+it('asking for trip prices leaves the list as it was', () => {
+  const rides = [ride(0, 600), ride(700, 600, 'electric'), ride(5000, 600)];
+  const before = structuredClone(rides);
+  tripPrices(rides);
+  same(rides, before, 'the list of rides after tripPrices');
 });

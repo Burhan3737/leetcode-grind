@@ -39,7 +39,7 @@ Node 22 or Python 3, no packages.
 **Branches.** A copy comes back at one branch.
 
 1. It goes to the first in line who picks up at that branch, on the same day.
-2. When nobody in line picks up there, it is sent to the other branch, for the first in line there. A sent copy arrives one day later. It is only sent for a hold that is in line today and still active on the day when the copy arrives.
+2. When nobody in line picks up there, it is sent to the other branch, where it arrives one day later. It goes to the first hold in line there today that is still active on the day when the copy arrives.
 3. When there is no such hold either, nobody gets the copy.
 
 **Everywhere.** When there is nobody, the answer is `null` (`None` in Python). No function changes the lists or the holds that it gets.

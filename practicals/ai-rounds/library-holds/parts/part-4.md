@@ -15,4 +15,9 @@ A returned copy looks like this: `{ "day": 12, "book": "River Maps", "branch": "
 
 ## Size
 
-There can be 100,000 holds and 100,000 returned copies. The biggest test counts how often your code reads a value of a hold, such as `placed`. It allows 400 reads per hold on average. It also allows at most 20 seconds of computing. A good solution needs far less of both.
+There can be 100,000 holds and 400,000 returned copies. The last test checks this in two steps:
+
+1. With 4,000 holds and 16,000 copies, it counts how often your code reads a value of a hold, such as `placed`. At most 400 reads per hold are allowed, on average.
+2. With 100,000 holds and 400,000 copies, your code may use at most 100 seconds of processor time.
+
+A good solution needs far less of both, also on a slow computer. A slow solution can run for a few minutes before the test stops it.

@@ -72,27 +72,34 @@ class Part4(unittest.TestCase):
         same([holds, returns], before, 'holds and returns after hand_out')
 
     def test_large(self):
-        """100,000 holds and 100,000 copies"""
-        n = 50000
-        holds, returns, expected = [], [], []
-        # River Maps: 100 new holds a day, one copy for each of them
-        for i in range(n):
-            day = i // 100
-            holds.append(hold((499 - day) * 100 + i % 100 + 1, day, 2000, 'North' if i % 2 else 'South'))
-            returns.append(back(1000, 'North' if i % 2 else 'South'))
-            expected.append(holds[i]['id'])
-        # Night Trains: the first half is over before the first copy comes back
-        for i in range(n):
-            over = i < n // 2
-            holds.append(hold(n + i + 1, i, i + 5 if over else 200000, 'North', 'Night Trains'))
-            returns.append(back(100000, 'North', 'Night Trains'))
-            expected.append(n + n // 2 + i + 1 if over else None)
-        mixed = [holds[i * 7919 % len(holds)] for i in range(len(holds))]
+        """100,000 holds and 400,000 copies"""
+        holds, returns, expected = many_holds(4000)
+        counted = counting(400 * 4000)
+        same(code.hand_out([counted(h) for h in holds], returns), expected, 'hand_out for 4,000 holds and 16,000 copies')
 
-        counted = counting(400 * len(holds))
-        timed, check_time = timing(20)
-        same(code.hand_out([counted(h) for h in mixed], [timed(r) for r in returns]), expected, 'hand_out for 100,000 holds and 100,000 copies')
+        holds, returns, expected = many_holds(100000)
+        timed, check_time = timing(100)
+        same(code.hand_out(holds, [timed(r) for r in returns]), expected, 'hand_out for 100,000 holds and 400,000 copies')
         check_time()
+
+
+def many_holds(size):
+    """Half of the holds are for each book. There are four times as many copies as holds."""
+    n = size // 2
+    holds, returns, expected = [], [], []
+    # River Maps: 100 new holds a day, one copy for each of them
+    for i in range(n):
+        day = i // 100
+        holds.append(hold((n // 100 - 1 - day) * 100 + i % 100 + 1, day, 2000, 'North' if i % 2 else 'South'))
+        returns.append(back(1000, 'North' if i % 2 else 'South'))
+        expected.append(holds[i]['id'])
+    # Night Trains: the first half is over before the first copy comes back, and there are more copies than holds
+    for i in range(n):
+        holds.append(hold(n + i + 1, i, i + 5 if i < n // 2 else 200000, 'North', 'Night Trains'))
+    for i in range(7 * n):
+        returns.append(back(100000, 'North' if i < n or i % 2 else 'South', 'Night Trains'))
+        expected.append(n + n // 2 + i + 1 if i < n // 2 else None)
+    return [holds[i * 7919 % size] for i in range(size)], returns, expected
 
 
 def counting(limit):
@@ -113,16 +120,21 @@ def counting(limit):
 
 
 def timing(limit):
-    """For code that copies the holds first, so that its reads are not counted. Only the time of this program counts, not that of
-    other programs on the computer."""
+    """Processor time. Other programs do not count, but it still goes up when the computer runs slowly, so the limit is far
+    above what a good solution needs. It is for code that copies the holds first: then the reads are not counted."""
     start = time.process_time()
 
     def check():
         if time.process_time() - start > limit:
             raise AssertionError(f'seconds of computing\n  expected: at most {limit}\n  got: more than {limit}')
 
+    reads = 0
+
     class Timed(dict):
         def __getitem__(self, key):
-            check()
+            nonlocal reads
+            reads += 1
+            if reads % 100 == 0:
+                check()   # so that slow code stops early
             return dict.__getitem__(self, key)
     return Timed, check

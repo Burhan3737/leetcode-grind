@@ -17,6 +17,12 @@ class Part3(unittest.TestCase):
              'day 0: 10 minutes classic and, much later, 10 minutes electric. Day 1, from its first second: 10 minutes classic')
         same(pricing.daily_bills([]), [], 'an empty list of rides')
 
+    def test_rounded(self):
+        """a bill adds up prices that are already rounded"""
+        same(pricing.daily_bills([ride(1000, 90), ride(5000, 90)]), [bill(0, 'Lena', 246)], 'two trips on day 0: classic rides of 90 seconds (123 cents each)')
+        same(pricing.daily_bills([ride(1000, 29, 'electric'), ride(5000, 91), ride(9000, 89)]), [bill(0, 'Lena', 357)],
+             'three trips on day 0: 29 seconds electric, 91 seconds classic and 89 seconds classic (112, 123 and 122 cents)')
+
     def test_cap(self):
         """a day costs at most 1500 cents"""
         same([pricing.daily_bills([ride(0, seconds)])[0]['cents'] for seconds in (5596, 5600, 5604)], [1499, 1500, 1500],

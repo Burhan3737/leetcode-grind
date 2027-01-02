@@ -93,7 +93,7 @@ function runTests(lang, files, { env = {}, stdio = 'inherit', input, limitMs = L
     passed: 'All chosen tests pass.',
     failed: 'Not all chosen tests pass yet.',
     stopped: `The code stopped the program before the tests finished. Look for exit() or process.exit().${during}`,
-    timeout: `Stopped after ${limit}: the code never ended, probably an endless loop.${during}`,
+    timeout: `Stopped after ${limit}: the code did not finish. It has an endless loop, or it is far too slow.${during}`,
   }[outcome];
   return { outcome, message, stdout: run.stdout, stderr: run.stderr };
 }

@@ -73,8 +73,8 @@ function counted(holds, limit) {
   }));
 }
 
-// For code that copies the holds first, so that its reads are not counted. Only the time of this program counts, not that of
-// other programs on the computer.
+// Processor time. Other programs do not count, but it still goes up when the computer runs slowly, so the limit is far above
+// what a good solution needs. It is for code that copies the holds first: then the reads are not counted.
 function stopwatch(limit) {
   const start = process.cpuUsage();
   return () => {
@@ -83,28 +83,38 @@ function stopwatch(limit) {
   };
 }
 
-it('100,000 holds and 100,000 copies', () => {
-  const n = 50000;
+// Half of the holds are for each book. There are four times as many copies as holds.
+function manyHolds(size) {
+  const n = size / 2;
   const holds = [], returns = [], expected = [];
   // River Maps: 100 new holds a day, one copy for each of them
   for (let i = 0; i < n; i++) {
     const day = Math.floor(i / 100);
-    holds.push(hold((499 - day) * 100 + (i % 100) + 1, day, 2000, i % 2 ? 'North' : 'South'));
+    holds.push(hold((n / 100 - 1 - day) * 100 + (i % 100) + 1, day, 2000, i % 2 ? 'North' : 'South'));
     returns.push(back(1000, i % 2 ? 'North' : 'South'));
     expected.push(holds[i].id);
   }
-  // Night Trains: the first half is over before the first copy comes back
-  for (let i = 0; i < n; i++) {
-    const over = i < n / 2;
-    holds.push(hold(n + i + 1, i, over ? i + 5 : 200000, 'North', 'Night Trains'));
-    returns.push(back(100000, 'North', 'Night Trains'));
-    expected.push(over ? n + n / 2 + i + 1 : null);
+  // Night Trains: the first half is over before the first copy comes back, and there are more copies than holds
+  for (let i = 0; i < n; i++) holds.push(hold(n + i + 1, i, i < n / 2 ? i + 5 : 200000, 'North', 'Night Trains'));
+  for (let i = 0; i < 7 * n; i++) {
+    returns.push(back(100000, i < n || i % 2 ? 'North' : 'South', 'Night Trains'));
+    expected.push(i < n / 2 ? n + n / 2 + i + 1 : null);
   }
-  const mixed = holds.map((_, i) => holds[(i * 7919) % holds.length]);
+  return { holds: holds.map((_, i) => holds[(i * 7919) % size]), returns, expected };
+}
 
-  const list = counted(mixed, 400 * holds.length);
-  const checkTime = stopwatch(20);
-  const copies = returns.map((r) => ({ get day() { checkTime(); return r.day; }, book: r.book, branch: r.branch }));
-  same(code.handOut(list, copies), expected, 'handOut for 100,000 holds and 100,000 copies');
+it('100,000 holds and 400,000 copies', () => {
+  const small = manyHolds(4000);
+  same(code.handOut(counted(small.holds, 400 * 4000), small.returns), small.expected, 'handOut for 4,000 holds and 16,000 copies');
+
+  const large = manyHolds(100000);
+  const checkTime = stopwatch(100);
+  let days = 0;
+  const returns = large.returns.map((r) => ({
+    get day() { if (++days % 100 === 0) checkTime(); return r.day; },   // so that slow code stops early
+    book: r.book,
+    branch: r.branch,
+  }));
+  same(code.handOut(large.holds, returns), large.expected, 'handOut for 100,000 holds and 400,000 copies');
   checkTime();
 });

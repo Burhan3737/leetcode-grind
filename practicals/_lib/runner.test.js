@@ -252,7 +252,7 @@ describe('running tests', () => {
       run = spawnSync(process.execPath, [path.join(drills, 'run.js'), 'adder', '1'], { encoding: 'utf8', env: { ...process.env, LIMIT_MS: limit }, windowsHide: true });
       assert.strictEqual(run.status, 1);
     }
-    assert.match(run.stderr, /Stopped after .*endless loop[\s\S]*adds zero/);
+    assert.match(run.stderr, /Stopped after .*endless loop.*too slow[\s\S]*adds zero/);
     assert.throws(() => process.kill(Number(fs.readFileSync(pidFile, 'utf8')), 0), { code: 'ESRCH' });
   });
   it('gives up on a version of an exercise that never ends', () => {

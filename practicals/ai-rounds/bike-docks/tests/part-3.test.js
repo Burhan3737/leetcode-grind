@@ -10,6 +10,12 @@ it('a bill adds up the trips of one day', () => {
   same(dailyBills([]), [], 'an empty list of rides');
 });
 
+it('a bill adds up prices that are already rounded', () => {
+  same(dailyBills([ride(1000, 90), ride(5000, 90)]), [bill(0, 'Lena', 246)], 'two trips on day 0: classic rides of 90 seconds (123 cents each)');
+  same(dailyBills([ride(1000, 29, 'electric'), ride(5000, 91), ride(9000, 89)]), [bill(0, 'Lena', 357)],
+    'three trips on day 0: 29 seconds electric, 91 seconds classic and 89 seconds classic (112, 123 and 122 cents)');
+});
+
 it('a day costs at most 1500 cents', () => {
   const classic = (seconds) => dailyBills([ride(0, seconds)])[0].cents;
   same([5596, 5600, 5604].map(classic), [1499, 1500, 1500], 'bills for one classic ride of 5,596, 5,600 and 5,604 seconds');

@@ -19,7 +19,7 @@ What to say in an interview: "There are two different days here: the day on whic
 
 A hold that ends today is too late for a sent copy, but it can still get a copy at its own branch later the same day. With one position for both, you would skip it forever. So every line has one position for copies that came back here and one for copies that are sent here. Both only move forward, because days only move forward.
 
-Asking part 3 again for every copy reads all the holds 100,000 times.
+Asking part 3 again for every copy reads all the holds 400,000 times.
 
 ## Questions to ask yourself
 

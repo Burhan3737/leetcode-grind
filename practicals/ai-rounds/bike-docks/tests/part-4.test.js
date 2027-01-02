@@ -28,3 +28,10 @@ it('hours are sorted as numbers, and hours without rides are left out', () => {
   same(busiestStations(rides), [top(9, 'Canal', 2), top(24, 'Museum', 2), top(100, 'Park', 2)], 'rides in hours 100, 9 and 24');
   same(busiestStations([]), [], 'an empty list of rides');
 });
+
+it('asking for the busiest stations leaves the list as it was', () => {
+  const rides = [trip(5000, 60, 'Park', 'Canal'), trip(100, 60, 'Museum', 'Park')];
+  const before = structuredClone(rides);
+  busiestStations(rides);
+  same(rides, before, 'the list of rides after busiestStations');
+});

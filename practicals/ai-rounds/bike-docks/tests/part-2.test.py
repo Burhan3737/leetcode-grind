@@ -1,3 +1,4 @@
+import copy
 import unittest
 
 import pricing
@@ -30,6 +31,17 @@ class Part2(unittest.TestCase):
         same(pricing.trip_prices([ride(0, 30), ride(100, 30, 'electric')]), [120], 'one trip: 30 seconds classic and 30 seconds electric (7.5 + 12.5 cents for the time)')
         same(pricing.trip_prices([ride(0, 1), ride(10, 1)]), [101], 'one trip: two classic rides of 1 second (0.25 + 0.25 cents for the time)')
 
+    def test_each_rounded(self):
+        """every trip is rounded on its own"""
+        same(pricing.trip_prices([ride(0, 90), ride(1000, 90), ride(2000, 89)]), [123, 123, 122], 'three trips: classic rides of 90, 90 and 89 seconds (22.5, 22.5 and 22.25 cents for the time)')
+
     def test_none(self):
         """no rides give no trips"""
         same(pricing.trip_prices([]), [], 'an empty list of rides')
+
+    def test_unchanged(self):
+        """asking for trip prices leaves the list as it was"""
+        rides = [ride(0, 600), ride(700, 600, 'electric'), ride(5000, 600)]
+        before = copy.deepcopy(rides)
+        pricing.trip_prices(rides)
+        same(rides, before, 'the list of rides after trip_prices')

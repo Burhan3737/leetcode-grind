@@ -1,3 +1,4 @@
+import copy
 import unittest
 
 import stations
@@ -37,3 +38,10 @@ class Part4(unittest.TestCase):
         rides = [trip(100 * HOUR, 60, 'Park', 'Park'), trip(9 * HOUR, 60, 'Canal', 'Canal'), trip(24 * HOUR, 60, 'Museum', 'Museum')]
         same(stations.busiest_stations(rides), [top(9, 'Canal', 2), top(24, 'Museum', 2), top(100, 'Park', 2)], 'rides in hours 100, 9 and 24')
         same(stations.busiest_stations([]), [], 'an empty list of rides')
+
+    def test_unchanged(self):
+        """asking for the busiest stations leaves the list as it was"""
+        rides = [trip(5000, 60, 'Park', 'Canal'), trip(100, 60, 'Museum', 'Park')]
+        before = copy.deepcopy(rides)
+        stations.busiest_stations(rides)
+        same(rides, before, 'the list of rides after busiest_stations')
