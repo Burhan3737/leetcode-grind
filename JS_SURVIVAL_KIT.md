@@ -17,7 +17,7 @@ Say it once at the start of a live round: *"I'll use JavaScript, if that works."
 | # | Trap | Wrong | Right |
 |---|---|---|---|
 | 1 | **Default sort is alphabetical** | `[10, 9, 1].sort()` → `[1, 10, 9]` | `arr.sort((a, b) => a - b)` |
-| 2 | Sort strings | `a - b` on strings → `NaN` | `arr.sort((a, b) => a.localeCompare(b))` |
+| 2 | Sort strings | `a - b` on strings → `NaN` | `arr.sort()`, or in a comparator `<` / `>`: `arr.sort((a, b) => a < b ? -1 : a > b ? 1 : 0)` |
 | 3 | Multi-key sort | sort twice | one comparator with an `if`: compare the first key, and only if equal compare the next (example below) |
 | 4 | 2-D array | `new Array(n).fill([])` (every row is the SAME array) | a loop: `const grid = []; for (let i = 0; i < n; i++) { grid.push([]); }` |
 | 5 | Queue | `q.shift()` is **O(n)** → TLE on big BFS | index pointer: `const x = q[head]; head++;` |
@@ -28,6 +28,8 @@ Say it once at the start of a live round: *"I'll use JavaScript, if that works."
 | 10 | Modulo of negatives | `-1 % 5` → `-1` | `((x % m) + m) % m` |
 | 11 | Strings are immutable | `s[0] = 'x'` does nothing | `const arr = s.split(''); arr[0] = 'x'; s = arr.join('');` |
 | 12 | `for...in` on arrays | gives string indices | `for (const x of arr)` / `for (let i = 0; ...)` |
+
+Do not use `localeCompare` when a judge checks the order: it sorts like a dictionary (`a` before `B`), while judges and Python compare character codes (`B` before `a`).
 
 ## Syntax you will type 50 times a day
 
@@ -83,7 +85,10 @@ items.sort((a, b) => {
   if (a.count !== b.count) {
     return b.count - a.count;
   }
-  return a.word.localeCompare(b.word);
+  if (a.word !== b.word) {
+    return a.word < b.word ? -1 : 1;    // plain string order, as judges expect
+  }
+  return 0;
 });
 
 // Strings

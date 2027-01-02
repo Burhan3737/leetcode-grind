@@ -1,6 +1,6 @@
 # Patterns: recognize → template → own it
 
-Interview problems are ~24 patterns wearing costumes. Your job is not to memorize 500 problems. It is to read a
+Interview problems are 25 patterns wearing costumes. Your job is not to memorize 500 problems. It is to read a
 problem and say **"this is a sliding window"** within 2 minutes. Each section has:
 
 - **Triggers**: words or constraints in the problem that point to the pattern
@@ -18,11 +18,13 @@ problem and say **"this is a sliding window"** within 2 minutes. Each section ha
 >
 > | n up to | You need | Usually means |
 > |---|---|---|
-> | 10-20 | O(2ⁿ) / O(n!) | backtracking, subsets |
-> | 100-500 | O(n³) | triple loop is fine |
+> | 10 | O(n!) | try every order: permutations, backtracking |
+> | 20 | O(2ⁿ) | try every subset: backtracking, bitmask |
+> | 300 | O(n³) | triple loop is fine (500 is still fine in JS, too slow in plain Python) |
 > | 1,000-5,000 | O(n²) | double loop / 2-D DP is fine |
+> | 10⁴ | O(n²) | 10⁸ steps: fine in JS, risky in plain Python |
 > | 10⁵-10⁶ | O(n log n) or O(n) | sort, heap, binary search, hashing, two pointers, sliding window |
-> | 10⁹+ | O(log n) | binary search on the answer, math |
+> | 10⁹+ | O(log n) | usually a value (a speed, a capacity), not an array length: binary search on the answer, math |
 
 ## Pattern picker: what the problem says → what to try
 Read the problem, find the closest line, then jump to the section. If two lines match, the constraints table above decides.
@@ -36,6 +38,7 @@ Read the problem, find the closest line, then jump to the section. If two lines 
 | "next greater / warmer", brackets, "evaluate expression" | [§5 Stack](#5-stack--monotonic-stack) | Daily Temperatures |
 | "max / min of every window of size k" | [§5 Monotonic deque](#5-stack--monotonic-stack) | Sliding Window Maximum |
 | sorted input, "minimum speed / capacity / time such that…", n up to 10⁹ | [§6 Binary search](#6-binary-search) | Koko Eating Bananas |
+| "minimise the maximum", "maximise the minimum" (split, ship, place) | [§6 Binary search](#6-binary-search) | Split Array Largest Sum |
 | linked list, "cycle", "middle", "kth from the end", "reverse" | [§7 Linked list](#7-linked-list) | Reverse Linked List |
 | tree: depth, path, balanced, "lowest common ancestor" | [§8 Tree DFS](#8-tree-dfs-recursion) | Diameter of Binary Tree |
 | tree: "level by level", "right side view", "minimum depth" | [§9 Tree BFS](#9-tree-bfs-level-order) | Level Order Traversal |
@@ -46,10 +49,11 @@ Read the problem, find the closest line, then jump to the section. If two lines 
 | grid of cells, "islands", "shortest path" with equal steps, "spread / rot" | [§13 Graph BFS/DFS](#13-graphs-bfs--dfs-grids-and-adjacency-lists) | Shortest Path in a Grid |
 | "prerequisites", "order of tasks with dependencies" | [§14 Topological sort](#14-topological-sort) | Course Schedule II |
 | "connected components", edges arrive one by one, "redundant edge" | [§15 Union-find](#15-union-find) | Redundant Connection |
-| shortest path with different positive weights | [§16 Dijkstra](#16-dijkstra) | Network Delay Time |
+| shortest path with different non-negative weights | [§16 Dijkstra](#16-dijkstra) | Network Delay Time |
 | "design / implement a class", multi-part "now also support…" | [§17 Design](#17-design--oop-build-then-extend) | LRU Cache |
 | rotate, spiral, game of life, robot moving on a board | [§18 Matrix simulation](#18-matrix-simulation) | Rotate Image |
 | "number of ways", "minimum cost to reach", choices where greedy fails | [§19 DP](#19-dynamic-programming-1-d-first) | Coin Change |
+| "two strings": common subsequence, edit distance; grid paths that only go right or down | [§25 2-D DP](#25-dynamic-programming-2-d-grids-and-strings) | Longest Common Subsequence |
 | "all subsets / permutations / combinations", n ≤ 20 | [§20 Backtracking](#20-backtracking) | Subsets |
 | "prefix", "autocomplete", "starts with", dictionary of words | [§21 Trie](#21-trie-prefix-tree) | Implement Trie |
 | "maximise / minimise" with a story: tasks, servers, trucks; sort then pick | [§22 Greedy](#22-greedy-sort-then-take-the-best-option-each-step) | Reorganize String |
@@ -3206,7 +3210,7 @@ while lo < hi:
 return lo
 # Stdlib shortcut on a sorted list: bisect_left(arr, x) = first index with arr[i] >= x
 ```
-**Traps:** JS: always `Math.floor((lo + hi) / 2)`. Without `Math.floor`, `mid` is a fraction like `2.5`. (You may see `(lo + hi) >> 1` in other people's code: it breaks for numbers above 2³¹.) Infinite loops come from `lo = mid` (always `mid + 1`). Python: no overflow, just use `//`.
+**Traps:** JS: always `Math.floor((lo + hi) / 2)`. Without `Math.floor`, `mid` is a fraction like `2.5`. (You may see `(lo + hi) >> 1` in other people's code: it breaks for numbers above 2³¹.) Infinite loops come from `lo = mid` (in this template `lo` always moves to `mid + 1`). Python: no overflow, just use `//`.
 
 <!-- solved:begin -->
 ### Solved problems for this pattern
@@ -5421,7 +5425,7 @@ for x in nums:
 return h[0]
 # MAX-heap: push -x. Pairs: push (priority, index, item) so ties never compare the items.
 ```
-**Traps (Python):** `heapq` is min-only (negate for max) and compares whole tuples, so add a tiebreak index. **Traps (JS):** JS has no heap. On LeetCode you *can* use `MinPriorityQueue`, but **CodeSignal / HackerRank / Codility don't have it**. Practise with your own. Sorting (O(n log n)) is often acceptable if you're stuck. Say so out loud, then mention the heap.
+**Traps (Python):** before Python 3.14 `heapq` is min-only. 3.14 added `heappush_max` and `heappop_max`, but judges often run an older version, so keep negating for a max-heap. It also compares whole tuples, so add a tiebreak index. **Traps (JS):** JS has no heap. On LeetCode you *can* use `MinPriorityQueue`, but **CodeSignal / HackerRank / Codility don't have it**. Practise with your own. Sorting (O(n log n)) is often acceptable if you're stuck. Say so out loud, then mention the heap.
 
 ### Variant: two heaps (running median)
 Example: [295. Find Median from Data Stream](https://leetcode.com/problems/find-median-from-data-stream/). Keep the smaller half in a MAX-heap and the larger half in a MIN-heap, with sizes equal or `low` one bigger. The median sits on the tops. To add x: push to `low`, move `low`'s top to `high`, and if `high` is now bigger, move its top back.
@@ -5695,7 +5699,7 @@ function topKFrequent(words, k) {
   // best first: higher count, then A to Z on ties
   const heap = new Heap((a, b) => {            // Heap: toolkit/ds.js
     if (a[0] !== b[0]) return b[0] - a[0];
-    return a[1].localeCompare(b[1]);
+    return a[1] < b[1] ? -1 : 1;              // plain string order, like Python; words are unique here
   });
   for (const word of count.keys()) {
     heap.push([count.get(word), word]);        // [count, word]
@@ -7737,11 +7741,11 @@ def accountsMerge(accounts):
 <!-- solved:end -->
 
 ## 16. Dijkstra
-**Triggers:** shortest path with **different positive weights** (time, cost, distance). If all weights are equal, BFS is simpler.
+**Triggers:** shortest path with **different non-negative weights** (time, cost, distance). If all weights are equal, BFS is simpler.
 
 **Worked example: [743. Network Delay Time (shape)](https://leetcode.com/problems/network-delay-time/)**. Edges `A→B 4`, `A→C 1`, `C→B 2`, `C→D 7`, `B→D 1`. Shortest time from A to everyone?
 
-**Key idea:** always settle the closest unsettled node next (min-heap by distance). With positive weights, once a node is popped its distance is final. Note how B improves from 4 to 3 by going through C, and D from 8 to 4 through B:
+**Key idea:** always settle the closest unsettled node next (min-heap by distance). With no negative weights, once a node is popped its distance is final. Note how B improves from 4 to 3 by going through C, and D from 8 to 4 through B:
 
 | pop (distance) | relax edges | dist after |
 |---|---|---|
@@ -10431,6 +10435,7 @@ def suggestedProducts(products, searchWord):
 
 ## 22. Greedy (sort, then take the best option each step)
 **Triggers:** "minimum number of …", "maximum you can …", scheduling, "rearrange so no two adjacent…". This is the shape
+of the **2026 Amazon OA story problems** (sort + greedy + heap, tie-break rules hidden in the text).
 
 **Worked example: [767. Reorganize String](https://leetcode.com/problems/reorganize-string/)**. `s = "aaabbc"`.
 
@@ -10451,10 +10456,9 @@ Answer `"ababac"`. If something is still held when the heap is empty (`"aaab"`),
 - "Max profit buying and selling a stock once" → track the lowest price so far ([121](#lc-121)).
 - "Can you reach the last index?" → track the furthest reachable index ([55](#lc-55)).
 - "Fewest intervals to remove so none overlap" → sort by end, keep the earliest-ending ([435](#lc-435)).
-- Amazon 2026 story problems: "assign servers / trucks / tasks to minimise cost" → sort + greedy, often with a heap ([3413](https://leetcode.com/problems/maximum-coins-from-k-consecutive-bags/)-style).
+- Amazon 2026 story problems: "assign servers / trucks / tasks to minimise cost" → sort + greedy, often with a heap ([1882](https://leetcode.com/problems/process-tasks-using-servers/)-style).
 
 **Template:**
-of the **2026 Amazon OA story problems** (sort + greedy + heap, tie-break rules hidden in the text).
 **The recipe:**
 1. Find the order that makes a local choice safe: sort by end time, by value, by deadline, or take the largest from a heap.
 2. Make the choice; never revisit it.
@@ -11399,10 +11403,8 @@ clearly, then reason toward the idea; partial credit is real.
 | Topic | Seen at | Why it's skipped |
 |---|---|---|
 | Median of Two Sorted Arrays (binary search on partitions) | Amazon, Google, Microsoft, Meta lists | Hard, and the high frequency is mostly popularity noise |
-| Basic Calculator I-III (expression parsing) | Microsoft | Stack-based; do 150 + 394 first. Basic Calculator II (227) is the one to try in maintenance |
-| Largest Rectangle in Histogram | Microsoft, DoorDash | Monotonic stack, Hard. Try it after Daily Temperatures feels easy |
+| Basic Calculator I and III (brackets) | Microsoft | Stack-based and Hard. Do 150, 394 and [Basic Calculator II](#lc-227) first |
 | Segment tree / Fenwick (BIT) | rare at intern level | Long to write, almost never required for co-op rounds |
 | KMP / rolling hash (string matching) | rare | Built-in `indexOf` / `in` is accepted in interviews |
 | Minimum spanning tree, Floyd-Warshall, A* | rare | Dijkstra + BFS + union-find cover the graph questions you'll actually see |
 | Bitmask DP, digit DP, interval DP | rare | Beyond 1-D DP and simple 2-D grids, return on time is low |
-| Cyclic sort / index marking (41 First Missing Positive) | some lists | Learn it only once the must-do problems are solid |

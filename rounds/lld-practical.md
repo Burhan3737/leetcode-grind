@@ -46,7 +46,7 @@ Price an interval as: peak minutes = sum of `overlap` with each window; off-peak
 Pricing does not change at all in Level 3. That is the sign your design is right.
 
 #### Level 4: reuse, do not copy
-The leaderboard is "group by dasher, then sum the same per-delivery price". Register every dasher you see on **any** event, so zero earners (cancelled only, or invalid only) still appear. Sort with a comparator that returns a number: cents descending, then name ascending with `localeCompare` or an explicit `<` check. Slice to `k`.
+The leaderboard is "group by dasher, then sum the same per-delivery price". Register every dasher you see on **any** event, so zero earners (cancelled only, or invalid only) still appear. Sort with a comparator that returns a number: cents descending, then name ascending with an explicit `<` / `>` check. Slice to `k`.
 
 ### Worked example
 A strong 90-minute run looks like this:

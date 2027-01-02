@@ -74,7 +74,7 @@ function topCustomers(orders, k) {
 
 **Step 4, Verify (narrate each catch):**
 - "It doesn't filter with `isPaid`, so refunded orders count. That's a spec bug."
-- "No tie-break. `sort` is stable in modern JS, so ties keep insertion order, which is not name order. I need `|| a[0].localeCompare(b[0])`."
+- "No tie-break. `sort` is stable in modern JS, so ties keep insertion order, which is not name order. I need `|| (a[0] < b[0] ? -1 : 1)`."
 - "No validation of k."
 - "The plan said a Map, but it used a plain object: a customer named `__proto__` would break it. Switching to a `Map`."
 

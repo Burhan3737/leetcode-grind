@@ -27,7 +27,7 @@ Whatever you pick, say it at the start of a live round: *"I'll use Python, if th
 | 1 | **2-D list** | `[[0] * m] * n` (every row is the SAME list) | a loop: `grid = []` then `for i in range(n): grid.append([0] * m)` |
 | 2 | **Queue** | `q.pop(0)` is **O(n)**, so a big BFS times out | `from collections import deque`; `q.popleft()` |
 | 3 | **Recursion limit** | deep DFS on 10⁵ nodes raises `RecursionError` (limit is 1000) | iterative DFS / BFS, or `sys.setrecursionlimit(10**6)` |
-| 4 | **Max-heap** | `heapq` has no max-heap | push `-x`, negate on pop |
+| 4 | **Max-heap** | before Python 3.14 `heapq` has no max-heap, and judges often run an older version | push `-x`, negate on pop |
 | 5 | **Heap ties** | `heappush(h, (dist, node))` raises `TypeError` when dists tie and nodes aren't comparable | `(dist, i, node)` with a unique index `i` |
 | 6 | **Integer division** | `-7 // 2` is `-4` (floors toward −∞) | `int(a / b)` truncates toward 0 (needed in LC 150 Evaluate RPN) |
 | 7 | **Modulo** | (opposite of JS) `-1 % 5` is `4` in Python | usually what you want. Just don't port JS's `((x % m) + m) % m` habit blindly |
