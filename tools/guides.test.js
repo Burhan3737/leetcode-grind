@@ -25,8 +25,9 @@ function anchorsOf(file) {
     ...[...md.matchAll(/<details id="(lc-\d+)">/g)].map((m) => m[1]),
   ]);
 }
-const linksOf = (file) => [...outsideCode(read(file)).replace(/`[^`\n]*`/g, '').matchAll(/\[[^\]]*\]\(([^)\s]+)\)/g)]
-  .map((m) => m[1])
+// from `](` on, so a title or brackets in the link text cannot hide a link from the check
+const hrefsIn = (md) => [...md.replace(/`[^`\n]*`/g, '').matchAll(/\]\(([^)\s]+)(?:\s+(?:"[^"\n]*"|'[^'\n]*'))?\)/g)].map((m) => m[1]);
+const linksOf = (file) => hrefsIn(outsideCode(read(file)))
   .filter((href) => !/^[a-z]+:/i.test(href));   // http:, mailto: ...
 
 // catalog problems that have no worked solution yet: take a number out when you write its solution
@@ -36,6 +37,10 @@ const patterns = read('PATTERNS.md');
 const solutions = [...patterns.matchAll(/^<details id="lc-(\d+)">\n([\s\S]*?)^<\/details>/gm)].map((m) => ({ lc: m[1], body: m[2] }));
 
 describe('guides', () => {
+  it('reads a link with a title or with brackets in its text', () => {
+    assert.deepStrictEqual(hrefsIn('[a](one.md) [b](two.md "A title") [c](three.md \'t\') [[1] d](four.md#x) [e [f] g](five.md) `[no](code.md)`'),
+      ['one.md', 'two.md', 'three.md', 'four.md#x', 'five.md']);
+  });
   it('has no broken relative link or anchor', () => {
     const broken = [];
     const anchors = new Map();

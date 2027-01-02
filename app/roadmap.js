@@ -146,7 +146,7 @@ function parseSolved(root) {
   return solved;
 }
 
-// lc -> 'E' | 'M' | 'H', from each worked solution's header: <summary><b>1. Two Sum</b> (Easy, Day 0)</summary>
+// lc -> 'E' | 'M' | 'H', from each worked solution's header: <summary><b>1. Two Sum</b> (Easy)</summary>
 function difficultiesFromPatterns(root) {
   let md = '';
   try { md = fs.readFileSync(path.join(root, 'PATTERNS.md'), 'utf8'); } catch { return {}; }
