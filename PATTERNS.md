@@ -20,7 +20,7 @@ problem and say **"this is a sliding window"** within 2 minutes. Each section ha
 > |---|---|---|
 > | 10 | O(n!) | try every order: permutations, backtracking |
 > | 20 | O(2ⁿ) | try every subset: backtracking, bitmask |
-> | 300 | O(n³) | triple loop is fine (500 is still fine in JS, too slow in plain Python) |
+> | 300 | O(n³) | triple loop: fine in JS, even at 500. In plain Python only with partial inner loops, such as `i < k < j` |
 > | 1,000-5,000 | O(n²) | double loop / 2-D DP is fine |
 > | 10⁴ | O(n²) | 10⁸ steps: fine in JS, risky in plain Python |
 > | 10⁵-10⁶ | O(n log n) or O(n) | sort, heap, binary search, hashing, two pointers, sliding window |
@@ -10456,13 +10456,14 @@ Answer `"ababac"`. If something is still held when the heap is empty (`"aaab"`),
 - "Max profit buying and selling a stock once" → track the lowest price so far ([121](#lc-121)).
 - "Can you reach the last index?" → track the furthest reachable index ([55](#lc-55)).
 - "Fewest intervals to remove so none overlap" → sort by end, keep the earliest-ending ([435](#lc-435)).
-- Amazon 2026 story problems: "assign servers / trucks / tasks to minimise cost" → sort + greedy, often with a heap ([1882](https://leetcode.com/problems/process-tasks-using-servers/)-style).
+- Amazon 2026 story problems: "run all these tasks, with a cooldown, in the least time" → greedy, often with a heap ([621](#lc-621)-style).
 
-**Template:**
 **The recipe:**
 1. Find the order that makes a local choice safe: sort by end time, by value, by deadline, or take the largest from a heap.
 2. Make the choice; never revisit it.
 3. **Check with a tiny counter-example** before coding: if greedy fails on a 3-element case, it's DP, not greedy.
+
+**Template:**
 ```js
 // Reorganize String (767): always place the most frequent char that isn't the last one placed
 const cnt = new Map();

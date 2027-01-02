@@ -66,3 +66,15 @@ describe('pattern picker', () => {
     assert.deepStrictEqual(sections.filter((n) => !linked.has(n)), []);
   });
 });
+
+// two corrections that are easy to undo by accident while tidying
+describe('limits and language facts', () => {
+  it('gives O(n!) and O(2ⁿ) their own rows in the input size table', () => {
+    const rows = read('PATTERNS.md').split('\n').filter((line) => /^> \|.*O\((n!|2ⁿ)\)/.test(line));
+    assert.deepStrictEqual(rows.map((row) => row.split('|').slice(1, 3).map((cell) => cell.trim())), [['10', 'O(n!)'], ['20', 'O(2ⁿ)']]);
+  });
+  it('says which Python versions have no max-heap', () => {
+    const row = read('PYTHON_SURVIVAL_KIT.md').split('\n').find((line) => /^\| \d+ \| \*\*Max-heap\*\* \|/.test(line));
+    assert.match(row, /before Python 3\.14 `heapq` has no max-heap/);
+  });
+});

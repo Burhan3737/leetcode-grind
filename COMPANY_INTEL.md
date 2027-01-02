@@ -32,7 +32,7 @@ Compiled from LeetCode company-frequency data, dated 2025-26 online-assessment r
 | Pattern | Amz | Shop | Goog | MSFT | Meta | Uber | DD | Stripe | Pin | Dbx | Banks | Verdict |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
 | Arrays / hashing / strings | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | **Must own** |
-| Two pointers / sliding window | ● | ● | ● | ● | ● | ● | ● |  | ● | ● | ● | **Must own** |
+| Two pointers / sliding window | ● | ● | ● | ● | ● | ● | ● |  | ● | ● | ● | **Must own** (3413 in the Amazon pack: sort + prefix sum + window) |
 | Stack / binary search | ● |  | ● | ● | ● | ● |  |  | ● |  | ● | Core |
 | Linked list | ● |  |  | ● | ● |  | ● |  |  |  | ● | Core |
 | Trees | ● |  | ● | ● | ● | ● |  |  | ● | ● |  | Core |
@@ -41,7 +41,7 @@ Compiled from LeetCode company-frequency data, dated 2025-26 online-assessment r
 | Graphs BFS/DFS | ● |  | ● |  | ● | ● | ● |  | ● |  |  | Core |
 | Design / OOP / practical | ● | ● |  | ● |  |  | ● | ● |  | ● | ● | Core |
 | Matrix simulation |  |  |  |  |  | ● |  |  | ● | ● | ● | Core |
-| Greedy (sort-and-pick story problems) | ● |  | ○ |  |  | ○ |  |  |  |  |  | Amazon pack (767, 3413, 621) |
+| Greedy (sort-and-pick story problems) | ● |  | ○ |  |  | ○ |  |  |  |  |  | Amazon pack (767, 621) |
 | Monotonic deque / time windows | ○ |  |  | ● |  | ● |  |  |  | ● |  | Stretch (239) + Marketplace pack |
 | Trie | ○ |  |  |  |  |  | ○ |  | ○ |  |  | Learn 208 |
 | Multi-level "industry" OA | ○ |  |  |  |  |  |  | ● |  |  |  | P2 + P3 (also **Instacart, Intuit**) |
