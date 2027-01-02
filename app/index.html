@@ -704,7 +704,7 @@ const DOC_TITLES = {
   INTERVIEW_PREP: 'Non-DSA Prep Guide', PATTERNS: 'Patterns & Solutions', COMPANY_INTEL: 'Company Intel',
   INTERVIEW_PLAYBOOK: 'Interview Playbook', OA_PLATFORMS: 'OA Platforms', JS_SURVIVAL_KIT: 'JS Survival Kit', PYTHON_SURVIVAL_KIT: 'Python Survival Kit',
   RESEARCH: 'Frequency Research', P1: 'Practical 1: Dasher Payout', P2: 'Practical 2: In-Memory DB', P3: 'Practical 3: Banking System',
-  README: 'Repo README', ROADMAP: 'Legacy 14-day Roadmap',
+  README: 'Repo README', ROADMAP: 'Optional 14-day order',
   LLD_DRILLS: 'Object-Design Drills',
   LLD_SEATS: 'Seat Booking', LLD_LOGGER: 'Logger', LLD_ROOMS: 'Room Dates', LLD_UPDATES: 'Lost Update', LLD_QUEUE: 'Bounded Queue',
   AI_ROUNDS: 'AI-Round Practice',
@@ -1554,7 +1554,9 @@ async function viewDoc(key) {
   currentDoc = key;
   if (!docCache[key]) {
     const r = await fetch('/api/doc/' + encodeURIComponent(key));
-    if (!r.ok) return `<div class="err-screen"><h2 class="sec">That guide isn't here</h2><p>No document called ${esc(key)}.</p></div>`;
+    // the page knows it, so the server was started before the last update
+    const restart = r.status === 404 && DOC_TITLES[key] ? ' Restart the app to open it.' : '';
+    if (!r.ok) return `<div class="err-screen"><h2 class="sec">That guide isn't here</h2><p>No document called ${esc(key)}.${restart}</p></div>`;
     docCache[key] = await r.text();
   }
   const html = md(docCache[key], false, false, true);

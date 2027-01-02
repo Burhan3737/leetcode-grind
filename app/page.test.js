@@ -338,6 +338,23 @@ describe('exercises in the app', () => {
   });
 });
 
+describe('a document that the server does not have', () => {
+  const missing = async (key, status = 404) => {
+    const p = page(); p.setState({ docs: [] });
+    p.run(`fetch = async () => ({ ok: false, status: ${status} })`);
+    return p.run(`viewDoc(${JSON.stringify(key)})`);
+  };
+  it('asks for a restart when the page knows it, so the server is older', async () => {
+    assert.match(await missing('AI_ROUNDS'), /No document called AI_ROUNDS\. Restart the app to open it\./);
+  });
+  it('does not when the page does not know it either, or something else went wrong', async () => {
+    for (const html of [await missing('NOPE'), await missing('AI_ROUNDS', 500)]) {
+      assert.match(html, /No document called/);
+      assert.doesNotMatch(html, /Restart/);
+    }
+  });
+});
+
 describe('the critical-line drill', () => {
   // records what the page asks of the drill, in the place of the real screen
   const FAKE = "const LINES = { log: [], open(el) { this.log.push('open'); el.innerHTML = 'the drill'; }, leave() { this.log.push('leave'); }, setLang(l) { this.log.push(l); } };";

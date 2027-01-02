@@ -1,9 +1,11 @@
 // Tests for the screen of the critical-line drill, without a browser and without a server: what happens after each
 // answer, which question comes next, late replies, and the HTML that is made from your line and the results.
-// How the screen is opened from the app is tested in app/page.test.js.
+// The last part draws the screen on a very small stand-in for the page. How the app opens it is tested in app/page.test.js.
 // Run: node --test app/lines/ui.test.js
 const { describe, it, before, after } = require('node:test');
 const assert = require('node:assert');
+const fs = require('node:fs');
+const vm = require('node:vm');
 const LINES = require('./ui');
 
 const LCS = ['1', '2', '3', '4', '5', '6'];
@@ -208,6 +210,41 @@ describe('the order of the questions', () => {
   });
 });
 
+describe('a question that is open when an old server takes over', () => {
+  const old = { status: 404, body: { error: 'Not found' } };
+  it('comes back after the restart, and nothing is counted twice', async () => {
+    for (const how of ['check', 'reveal']) {
+      const two = ['1', '2'], t = await opened('1', two);
+      await answer(t, pass);
+      await next(t, two);
+      if (how === 'check') t.d.check('x = 1'); else t.d.reveal();
+      await t.last().reply(old);
+      assert.deepStrictEqual([t.s.phase, t.s.q], ['old', null], how);
+      assert.strictEqual(await next(t, two), '2', how);
+      await answer(t, pass);
+      assert.deepStrictEqual(t.s.passed, two, how);
+      assert.strictEqual(await next(t, two), null, how);
+      assert.strictEqual(t.s.phase, 'done', how);
+    }
+  });
+  it('comes back when the language was switched at that moment', async () => {
+    const t = await opened('1', ['1', '2']);
+    await answer(t, pass);
+    await next(t, ['1', '2']);
+    t.d.go('py');
+    await t.last().reply(old);
+    assert.strictEqual(await next(t, ['1', '2']), '2');
+  });
+  it('is counted once, also when the server offers a passed question again', async () => {
+    const t = await opened('1', ['1', '2']);
+    await answer(t, pass);
+    t.d.go('js');
+    await t.last().reply(list('1', ['1', '2']));
+    await answer(t, pass);
+    assert.deepStrictEqual([t.s.phase, t.s.passed], ['passed', ['1']]);
+  });
+});
+
 describe('the HTML', () => {
   const BAD = '"><img src=x onerror=alert(1)>\'&';
   const had = {};
@@ -272,5 +309,187 @@ describe('the HTML', () => {
   it('the last screen offers a new start, an old server asks for a restart', () => {
     assert.match(LINES.html.screen(state({ q: null, phase: 'done', passed: LCS, total: 6 })), /All 6 passed[\s\S]*id="lnAgain"[\s\S]*Start again/);
     assert.match(LINES.html.screen(state({ q: null, phase: 'old' })), /Restart the app to use this drill\./);
+  });
+});
+
+// A page with only what the screen uses: elements with an id, found in the HTML, and one that has the focus. Requests
+// wait in `sent` until the test answers them. press() does what a browser does when nothing stops it.
+function browser() {
+  const on = {}, sent = [], body = { id: '', dataset: { lang: 'js' } };
+  let ids = {};
+  const document = { body, activeElement: body, addEventListener: (type, fn) => { on[type] = fn; }, getElementById: (id) => ids[id] || null };
+  const decode = (v) => v.replace(/&#(\d+);/g, (_, n) => String.fromCharCode(n));
+  const element = (id, attrs) => {
+    let html = '', disabled = false;
+    const el = {
+      id, readOnly: false, hidden: / hidden\b/.test(attrs), textContent: '', value: decode((attrs.match(/ value="([^"]*)"/) || [])[1] || ''),
+      get innerHTML() { return html; }, set innerHTML(v) { html = v; },
+      get disabled() { return disabled; },
+      set disabled(v) { disabled = v; if (v && document.activeElement === el) document.activeElement = body; },   // a disabled button loses the focus
+      focus() { if (!el.disabled && !el.hidden) document.activeElement = el; }, scrollIntoView() {},
+    };
+    return el;
+  };
+  // what is drawn replaces what was there, and the focus with it
+  const main = () => {
+    let html = '';
+    const el = {
+      contains: (x) => x === el || Object.values(ids).includes(x),
+      get innerHTML() { return html; },
+      set innerHTML(v) {
+        html = v;
+        if (el.contains(document.activeElement)) document.activeElement = body;
+        ids = {};
+        for (const [, attrs, id] of v.matchAll(/<\w+((?: [\w-]+(?:="[^"]*")?)*? id="(\w+)"[^>]*)>/g)) ids[id] = element(id, attrs);
+      },
+    };
+    return el;
+  };
+  const request = (path, sentBody) => new Promise((resolve) => {
+    sent.push({ path, body: sentBody, reply: async (r) => { resolve({ status: r.status, json: async () => r.body }); await new Promise(setImmediate); } });
+  });
+  const ctx = vm.createContext({
+    document, window: { scrollTo() {} }, fetch: (path) => request(path), postJson: request,
+    esc: (v) => String(v ?? '').replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`), solutionHref: () => '', DIFF: {},
+  });
+  vm.runInContext(fs.readFileSync(require.resolve('./ui'), 'utf8') + ';globalThis.LINES = LINES;', ctx);
+  const fire = (type, target, extra) => {
+    let stopped = false;
+    on[type]({ target, preventDefault() { stopped = true; }, ...extra });
+    return !stopped;
+  };
+  const b = {
+    document, body, main, sent, reloads: 0, view: main(), lines: ctx.LINES, last: () => sent.at(-1), el: (id) => ids[id] || null,
+    focused: () => document.activeElement.id,
+    submit() { if (fire('submit', { id: 'lnForm' })) b.reloads++; },
+    click(id) { if (id === 'lnCheck') b.submit(); else fire('click', ids[id]); },
+    type(text) { ids.lnInput.value = text; fire('input', ids.lnInput); },
+    press(key, repeat = false) {
+      const target = document.activeElement;
+      if (!fire('keydown', target, { key, repeat }) || key !== 'Enter') return;
+      if (target.id === 'lnInput') { if (!ids.lnCheck.disabled) b.submit(); } else if (target.id) b.click(target.id);
+    },
+  };
+  return b;
+}
+// the drill is open at the first question
+async function shown() {
+  const b = browser();
+  b.lines.open(b.view);
+  await b.last().reply(list('1'));
+  return b;
+}
+
+describe('the page', () => {
+  it('asks in the language of the app, shows the question and puts the focus in the input', async () => {
+    const b = browser();
+    b.body.dataset.lang = 'py';
+    b.lines.open(b.view);
+    assert.strictEqual(b.last().path, '/api/lines?lang=py&seen=');
+    assert.match(b.view.innerHTML, /Loading the question/);
+    await b.last().reply(list('1'));
+    assert.match(b.view.innerHTML, /P1/);
+    assert.strictEqual(b.focused(), 'lnInput');
+  });
+  it('the form checks the line and does not reload the page', async () => {
+    const b = await shown();
+    b.type('x = 1');
+    b.press('Enter');
+    assert.strictEqual(b.reloads, 0);
+    assert.deepStrictEqual([b.last().path, b.last().body.line], ['/api/lines/check', 'x = 1']);
+  });
+  it('the buttons show the answer and load the next question', async () => {
+    const b = await shown();
+    b.click('lnShow');
+    assert.strictEqual(b.last().body.reveal, true);
+    await b.last().reply(revealed);
+    assert.match(b.el('lnOut').innerHTML, /Answer shown/);
+    assert.deepStrictEqual([b.el('lnCheck').hidden, b.el('lnShow').hidden, b.el('lnNext').hidden], [true, true, false]);
+    b.click('lnNext');
+    await b.last().reply(list('2'));
+    assert.match(b.view.innerHTML, /P2/);
+  });
+  it('keeps the typed line after a wrong answer, and when you come back from another page', async () => {
+    const b = await shown();
+    b.type('x = 2');
+    b.press('Enter');
+    await b.last().reply(wrong);
+    assert.match(b.el('lnOut').innerHTML, /Not passed/);
+    assert.deepStrictEqual([b.el('lnInput').value, b.el('lnInput').readOnly, b.focused()], ['x = 2', false, 'lnInput']);
+    b.type('x = "3');   // not checked yet
+    b.lines.leave();
+    b.lines.open(b.main());
+    assert.strictEqual(b.el('lnInput').value, 'x = "3');
+  });
+  it('gives the focus back to the Check button after a wrong answer', async () => {
+    const b = await shown();
+    b.el('lnCheck').focus();
+    b.press('Enter');
+    assert.strictEqual(b.focused(), '');
+    await b.last().reply(wrong);
+    assert.strictEqual(b.focused(), 'lnCheck');
+  });
+  it('moves the focus to Next after a pass, but not away from a text you write elsewhere', async () => {
+    const b = await shown();
+    b.press('Enter');
+    await b.last().reply(pass);
+    assert.strictEqual(b.focused(), 'lnNext');
+
+    const c = await shown();
+    c.press('Enter');
+    c.document.activeElement = { id: 'notes' };
+    await c.last().reply(pass);
+    assert.strictEqual(c.focused(), 'notes');
+  });
+  it('ignores Enter while it is held down', async () => {
+    const b = await shown();
+    b.press('Enter', true);
+    assert.strictEqual(b.sent.length, 1, 'no check');
+    b.press('Enter');
+    await b.last().reply(pass);
+    b.press('Enter', true);
+    assert.strictEqual(b.sent.length, 2, 'no next question');
+    b.press('Enter');
+    assert.strictEqual(b.sent.length, 3);
+  });
+  it('draws nothing after you left, and shows what happened when you come back', async () => {
+    const b = await shown();
+    b.press('Enter');
+    await b.last().reply(pass);
+    b.press('Enter');
+    b.lines.leave();
+    b.view.innerHTML = 'the notebook';
+    await b.last().reply(list('2'));
+    assert.strictEqual(b.view.innerHTML, 'the notebook');
+    const again = b.main();
+    b.lines.open(again);
+    assert.match(again.innerHTML, /P2[\s\S]*1 of 6 passed|1 of 6 passed[\s\S]*P2/);
+  });
+  it('keeps the running session when it is opened again', async () => {
+    const b = await shown();
+    b.press('Enter');
+    await b.last().reply(pass);
+    b.lines.leave();
+    const again = b.main();
+    b.lines.open(again);
+    assert.strictEqual(b.sent.length, 2, 'no new question');
+    assert.match(again.innerHTML, /P1/);
+    assert.match(b.el('lnOut').innerHTML, /Passed/);
+  });
+  it('asks for a new question when the language changes, also when that happened on another page', async () => {
+    const b = await shown();
+    b.lines.setLang('js');
+    assert.strictEqual(b.sent.length, 1, 'the same language');
+    b.lines.setLang('py');
+    assert.strictEqual(b.last().path, '/api/lines?lang=py&seen=1');
+    await b.last().reply(list('2'));
+    assert.match(b.view.innerHTML, /P2/);
+
+    b.lines.leave();
+    b.lines.setLang('js');
+    assert.strictEqual(b.sent.length, 2, 'not while another page is open');
+    b.body.dataset.lang = 'js';
+    b.lines.open(b.main());
+    assert.strictEqual(b.last().path, '/api/lines?lang=js&seen=1,2');
   });
 });

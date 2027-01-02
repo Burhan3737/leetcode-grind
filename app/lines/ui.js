@@ -31,6 +31,14 @@ const LINES = (() => {
       return r.body.message || r.body.error || `The app sent a reply that this page cannot use (${r.status}). Try again.`;
     };
 
+    // the open question comes again, unless you passed it
+    function putBack() {
+      if (s.q && !s.passed.includes(s.q.lc) && !s.back.some((b) => b.lc === s.q.lc)) s.back.push({ lc: s.q.lc, at: s.turn });
+    }
+    function becomeOld() {
+      putBack();
+      Object.assign(s, { phase: 'old', q: null });
+    }
     function pick(offered) {
       const last = s.seen[s.seen.length - 1];
       const waiting = s.back.filter((b) => b.lc !== last);
@@ -49,7 +57,7 @@ const LINES = (() => {
         Object.assign(s, { phase: 'done', q: null, result: null, moving: false });
         return changed();
       }
-      if (s.q && !s.passed.includes(s.q.lc) && !s.back.some((b) => b.lc === s.q.lc)) s.back.push({ lc: s.q.lc, at: s.turn });
+      putBack();
       if (s.q && s.q.lang !== lang) s.q = null;   // its code is in the other language
       if (!s.q) Object.assign(s, { phase: 'loading', line: '', result: null });
       s.moving = true;
@@ -57,7 +65,7 @@ const LINES = (() => {
       const r = await ask(`?lang=${lang}&seen=${s.seen}`);
       if (!r) return;
       s.moving = false;
-      if (isOld(r)) Object.assign(s, { phase: 'old', q: null });
+      if (isOld(r)) becomeOld();
       else if (r.status !== 200 || !Array.isArray(r.body.items)) {
         s.trouble = problem(r);
         if (!s.q) s.phase = 'failed';
@@ -78,8 +86,12 @@ const LINES = (() => {
       if (!r) return;
       const status = r.status === 200 ? r.body.status : '';
       s.phase = 'ask';
-      if (isOld(r)) Object.assign(s, { phase: 'old', q: null });
-      else if (status === 'pass') { s.phase = 'passed'; s.passed.push(s.q.lc); s.result = r.body; }
+      if (isOld(r)) becomeOld();
+      else if (status === 'pass') {
+        s.phase = 'passed';
+        s.result = r.body;
+        if (!s.passed.includes(s.q.lc)) s.passed.push(s.q.lc);
+      }
       else if (status === 'revealed') { s.phase = 'shown'; s.result = r.body; }
       else if (['wrong', 'error', 'syntax', 'tle'].includes(status)) s.result = r.body;
       else if (status === 'no-python') s.trouble = 'Python was not found on this computer. Install Python 3 and restart the app, or press JS at the top of the page.';
