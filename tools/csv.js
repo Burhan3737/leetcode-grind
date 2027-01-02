@@ -41,24 +41,33 @@ const esc = (v) => {
 
 function readRows() {
   if (!fs.existsSync(TRACKER)) return [];
-  return parseCsv(fs.readFileSync(TRACKER, 'utf8')).slice(1).map((f) => {
+  const [header = [], ...records] = parseCsv(fs.readFileSync(TRACKER, 'utf8'));
+  const ownColumn = header.length >= HEADER.length && header[HEADER.length - 1].trim() !== 'mistake';   // a 10th column you added yourself
+  return records.map((f) => {
     const row = {};
     HEADER.forEach((h, i) => (row[h] = (f[i] ?? '').trim()));
+    if (ownColumn) row.mistake = '';
     return row;
   });
 }
 
 // Name the new column in an old tracker. Only that exact first line is replaced and every other byte is kept; the new
-// file is written beside it and renamed over it, so a crash can't leave half a tracker.
+// file is written beside it, flushed to disk and renamed over it, so a crash can't leave half a tracker. A linked
+// tracker is followed first, so the rename replaces the real file and not the link.
 function upgradeHeader() {
   const data = fs.readFileSync(TRACKER);
   const newline = data.indexOf('\n');
   let end = newline === -1 ? data.length : newline;
   if (data[end - 1] === 13) end--;   // CRLF
   if (data.subarray(0, end).toString('utf8') !== OLD_HEADER) return;
-  const temp = TRACKER + '.tmp';
-  fs.writeFileSync(temp, Buffer.concat([Buffer.from(HEADER.join(',')), data.subarray(end)]));
-  fs.renameSync(temp, TRACKER);
+  const target = fs.realpathSync(TRACKER);
+  const temp = target + '.tmp';
+  const fd = fs.openSync(temp, 'w');
+  try {
+    fs.writeFileSync(fd, Buffer.concat([Buffer.from(HEADER.join(',')), data.subarray(end)]));
+    fs.fsyncSync(fd);
+  } finally { fs.closeSync(fd); }
+  fs.renameSync(temp, target);
 }
 
 function appendRow(row) {

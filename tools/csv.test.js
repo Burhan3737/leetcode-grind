@@ -97,6 +97,27 @@ describe('old 9-column tracker', () => {
     append(dir);
     assert.strictEqual(read(dir), custom + NEW_LINE);
   });
+  it('does not read a custom 10th column as a mistake tag', () => {
+    const custom = OLD_HEADER + ',my notes\n2026-01-02,1,1,Two Sum,hashing,E,9,Y,the note,speed\n';
+    assert.deepStrictEqual(rowsOf(folder(custom)).map((r) => [r.insight, r.mistake]), [['the note', '']]);
+  });
+  // symlinks need extra rights on Windows, so the link is faked: realpathSync answers with another file
+  it('upgrades the file a linked tracker points at, flushed to disk before the rename', () => {
+    const dir = folder(old);
+    const target = path.join(folder(old), 'tracker.csv');
+    const calls = run(dir, `
+      const fs = require('fs');
+      const { TRACKER, appendRow } = require('./tools/csv');
+      const calls = [];
+      const { realpathSync, fsyncSync, renameSync } = fs;
+      fs.realpathSync = (p, ...a) => (p === TRACKER ? ${JSON.stringify(target)} : realpathSync(p, ...a));
+      fs.fsyncSync = (fd) => { calls.push('fsync'); fsyncSync(fd); };
+      fs.renameSync = (from, to) => { calls.push(['rename', from, to]); renameSync(from, to); };
+      appendRow(${JSON.stringify(NEW_ROW)});
+      return calls;`);
+    assert.deepStrictEqual(calls, ['fsync', ['rename', target + '.tmp', target]]);
+    assert.strictEqual(fs.readFileSync(target, 'utf8'), NEW_HEADER + '\n' + OLD_ROWS);
+  });
   it('is not rewritten again once it has the new header', () => {
     const dir = folder(NEW_HEADER + '\n');
     append(dir);
@@ -125,6 +146,15 @@ describe('log.js --mistake', () => {
       const r = node(dir, [...LOG, result, 'the note', `--mistake=${tag}`]);
       assert.strictEqual(r.status, 1);
       assert.match(r.stderr, /unknown mistake tag.*pattern, insight, implementation, edge-cases, complexity, speed/i);
+      assert.strictEqual(read(dir), OLD_HEADER + '\n' + OLD_ROWS);
+    }
+  });
+  it('rejects a --mistake written any other way, with the usage line, and writes nothing', () => {
+    for (const extra of [['--mistake', 'speed'], ['--mistake'], ['--mistakes=speed']]) {
+      const dir = folder(OLD_HEADER + '\n' + OLD_ROWS);
+      const r = node(dir, [...LOG, 'Y', 'the note', ...extra]);
+      assert.strictEqual(r.status, 1, r.stdout);
+      assert.match(r.stderr, /--mistake=<id>[\s\S]*Usage: node tools\/log\.js/);
       assert.strictEqual(read(dir), OLD_HEADER + '\n' + OLD_ROWS);
     }
   });

@@ -34,6 +34,8 @@ if (!/^[GYR]$/i.test(result)) fail('result must be G, Y or R');
 if (!/^\d+$/.test(minutes)) fail('minutes must be a whole number');
 if (!insight) fail('write the key insight in one line. This is the part that makes you remember it.');
 
+// anything else that starts like the option would end up inside the insight
+if (args.some((a) => a.startsWith('--mistake') && !a.startsWith(FLAG))) fail('write the tag as --mistake=<id>');
 for (const tag of tags) if (!isMistake(tag)) fail(unknownMistake(tag));
 
 const date = today();
