@@ -256,13 +256,16 @@ Then run a Mock in the Agent (Rounds mode) on this item.
 - **Dependency Inversion:** high-level code depends on interfaces passed in (constructor injection), not on concrete classes it creates. This is also what makes it testable: inject a fake clock or a fake payment gateway.
 - **Composition over inheritance:** "has a policy" beats "is a subtype" for anything that varies at runtime.
 
-#### The 6-step LLD flow
-1. **Scope** (about 5 min): operations, scale, single process or distributed, out-of-scope list.
-2. **Entities and enums** (about 8 min): nouns from the requirements; enums for fixed sets (`VehicleSize`, `OrderStatus`).
-3. **Relationships** (about 7 min): who owns whom, cardinalities, composition.
-4. **Interfaces** (about 10 min): public method signatures and the strategy interfaces.
-5. **Edge cases and concurrency** (about 8 min): validation, money in integer cents, locking.
-6. **Extension** (about 7 min): absorb the interviewer's new requirement and show which file changes.
+#### The 7-step LLD flow
+1. **Scope** (5 min): operations, scale, single process or distributed, out-of-scope list.
+2. **Entities and relationships** (5 min): nouns from the requirements; enums for fixed sets (`VehicleSize`, `OrderStatus`); who owns whom, composition.
+3. **Interfaces** (8 min): public method signatures and the strategy interfaces.
+4. **Main path** (12 min): write the code for the most important operation, from start to end.
+5. **Trace** (5 min): follow one scenario through your code out loud, with real values. Fix what you find.
+6. **Edge cases and concurrency** (5 min): validation, money in integer cents, locking.
+7. **Extension** (5 min, if asked): absorb the interviewer's new requirement and show which file changes.
+
+Together this is 45 minutes, or 40 without the extension. The split is our suggestion, not a company rule. Ask at the start if the interviewer wants code that runs, or only the classes and methods. If they want no code, use the 12 minutes for the methods that are hardest to get right.
 
 #### The five patterns and when each one fits
 | Pattern | Use when | Interview examples |
@@ -290,9 +293,9 @@ class EventBus {               // Observer
 ### Worked example
 **Prompt: design a vending machine.**
 1. **Scope:** select a product, insert money, dispense, return change, cancel. Out of scope: card payments, networked inventory (mention them as extensions).
-2. **Entities:** `Product { code, name, priceCents }`, `Inventory` (code to count), `VendingMachine`, `CoinBox`, state classes.
-3. **Relationships:** the machine has an inventory, a coin box, and a current state.
-4. **Interfaces:** every state implements `selectProduct`, `insertMoney`, `dispense`, `cancel`; the machine delegates to `this.state`.
+2. **Entities and relationships:** `Product { code, name, priceCents }`, `Inventory` (code to count), `VendingMachine`, `CoinBox`, state classes. The machine has an inventory, a coin box, and a current state.
+3. **Interfaces:** every state implements `selectProduct`, `insertMoney`, `dispense`, `cancel`; the machine delegates to `this.state`.
+4. **Main path:** select, pay, dispense, with a product that is there and enough money. The first state:
 
 ```js
 class IdleState {
@@ -304,11 +307,14 @@ class IdleState {
 ```
 
 Invalid actions in a state throw or return an error result. That removes the tangle of `if (status === ...)` checks in every method.
-5. **Edge cases:** exact change unavailable (refund and return to idle), product sells out between selection and payment, money in integer cents. Concurrency: a physical machine is single-user, but if it were networked, guard the inventory decrement.
-6. **Extension curveball:** "accept cards". Add a `PaymentMethod` Strategy (`CashPayment`, `CardPayment`); states call `paymentMethod.charge(amount)`. "Notify ops when stock is low": `Inventory` emits `lowStock` on an `EventBus`; the machine code does not change.
+5. **Trace:** "A cola costs 150. I select it, so the state is now `HasSelection`. I insert 200. The machine dispenses, gives back 50, the count goes from 3 to 2, and the state is `Idle` again."
+6. **Edge cases and concurrency:** exact change unavailable (refund and return to idle), product sells out between selection and payment, money in integer cents. A physical machine is single-user, but if it were networked, guard the inventory decrement.
+7. **Extension:** "accept cards". Add a `PaymentMethod` Strategy (`CashPayment`, `CardPayment`); states call `paymentMethod.charge(amount)`. "Notify ops when stock is low": `Inventory` emits `lowStock` on an `EventBus`; the machine code does not change.
 
 ### Common mistakes
 - Jumping into code before step 1, then discovering a requirement halfway.
+- Polishing edge cases before the main path works. After 30 minutes you have perfect input checks and nothing to show. Write the edge case down, say "I will come back to this", and go on.
+- Going silent after a hint. The interviewer cannot see if you understood it. Say it in your own words, say what you will change, then change it. If you do not agree, say why.
 - God class: one `System` class with every method.
 - Inheritance for things that vary at runtime (`CardVendingMachine extends VendingMachine`).
 - Pattern stuffing: Singleton plus Factory plus Builder on a 40-line problem.
@@ -326,7 +332,7 @@ Invalid actions in a state throw or return an error result. That removes the tan
 - **"Where would you NOT use a pattern?"** Anywhere there is only one implementation and no stated reason for a second.
 
 ### Practice it
-In 35 minutes, design and code a vending machine in JavaScript: run the 6 steps out loud with a timer, write the State classes and a `PricingStrategy`, then add two curveballs (card payments, low-stock alert) and note which files changed. If either curveball edits more than one existing class, refactor. Repeat with an order lifecycle (`PLACED -> PAID -> SHIPPED -> DELIVERED`, plus `CANCELLED`).
+Start small: the five [object-design drills](../practicals/lld-drills/README.md) take 15-25 minutes each and come with tests. Then do a full one. In 40 minutes, design and code a vending machine in JavaScript or Python: run steps 1 to 6 out loud with a timer, and write the State classes and a `PricingStrategy`. After that, add two curveballs (card payments, low-stock alert) and note which files changed. If either curveball edits more than one existing class, refactor. Repeat with an order lifecycle (`PLACED -> PAID -> SHIPPED -> DELIVERED`, plus `CANCELLED`).
 
 Then run a Mock in the Agent (Rounds mode) on this item.
 
@@ -463,11 +469,12 @@ Allocation policies: first fit, nearest to entrance, smallest fitting spot (best
 ### Worked example
 **Prompt: parking lot, three floors, three spot sizes, hourly pricing.**
 1. Scope: park, unpark, fee, availability per floor. Out of scope: reservations, payment processing.
-2. Entities and enums as above; fit rule: a vehicle fits a spot of equal or larger size.
+2. Entities, enums and who owns what, as above; fit rule: a vehicle fits a spot of equal or larger size.
 3. Interfaces: `AllocationPolicy.findSpot(floors, vehicle)`, `PricingStrategy.price(ticket, now)`.
-4. Code `park` and `unpark` with an injected clock so tests control time.
-5. Edges: lot full returns `null`; unknown or reused ticket is an error; fee rounds up partial hours; money in cents.
-6. Concurrency: explain the atomic claim. Curveball "EV charging spots": add a `features` set on `Spot` and an `EVAwareAllocation` policy; `ParkingLot` is untouched.
+4. Main path: code `park` and `unpark` with an injected clock so tests control time.
+5. Trace out loud: a car comes at 10:00 and gets the first free medium spot. It leaves at 11:20, so it pays for two hours. The spot is free again, and the ticket is gone.
+6. Edge cases and concurrency: lot full returns `null`; unknown or reused ticket is an error; fee rounds up partial hours; money in cents. Explain the atomic claim.
+7. Extension "EV charging spots": add a `features` set on `Spot` and an `EVAwareAllocation` policy; `ParkingLot` is untouched.
 
 ### Common mistakes
 - Putting the fee calculation inside `Vehicle` or `Spot`.
@@ -488,6 +495,8 @@ Allocation policies: first fit, nearest to entrance, smallest fitting spot (best
 
 ### Practice it
 Pick the parking lot. In 40 minutes, write the enums, entities, `ParkingLot.park/unpark`, a `SmallestFitAllocation` and an `HourlyPricing`, with an injected clock and five `assert` tests (full lot, fit rules, fee rounding, bad ticket, freed spot reused). Then spend 15 minutes on the portfolio's `buy/sell/averageCost` with integer cents and write down your answer to the double-allocation question in three sentences.
+
+Three of the [object-design drills](../practicals/lld-drills/README.md) train parts of this item: "Seat booking" (who may change what), "Room dates" (bookings that overlap) and "Lost update" (the version column from the list above).
 
 Then run a Mock in the Agent (Rounds mode) on this item.
 
@@ -862,5 +871,230 @@ This is the Command pattern plus a registry (Open/Closed): adding `B` (move back
 
 ### Practice it
 Solve LeetCode 874 in 15 minutes. Then, in 30 minutes, refactor it into `Robot`, `Grid`, a command registry and a `Simulator`, and add two robots with stop-before-collision and a `report()`, with three `assert` tests including a head-on case. Finally, write a half-page design for `POST /charges` with idempotency keys and `GET /charges` with cursor pagination, including the retry rule for 409, 429 and 503, and explain it out loud in 5 minutes.
+
+Then run a Mock in the Agent (Rounds mode) on this item.
+
+<!-- item: lld-12 -->
+## OOD: Connect Four
+
+### What the interviewer is scoring
+- **A clear border between two classes.** `Board` owns the rules of the grid: where a piece lands, when it is full, what a line of four is. `Game` owns the turns and the end: whose move it is, who won, when nobody can move any more.
+- **The main path first.** A legal move that lands, is checked and passes the turn. Full columns come later.
+- **A cheap win check.** Only the last piece can make a new line, so you look only at the lines through that piece.
+- **The right order at the end.** A win with the last free cell is a win, not a draw.
+- **Code that you can test without a screen.** No printing and no reading of input inside the two classes.
+
+Our sources have no report of Connect Four itself. The nearest problem is LeetCode 348 (Design Tic-Tac-Toe), which is on the Databricks list in [RESEARCH.md](../RESEARCH.md).
+
+### Learn it
+#### The rules
+Two players, red and yellow, drop pieces into a board that stands upright, with 7 columns and 6 rows. A piece falls to the lowest free cell of its column. The first player with four pieces in a line wins: across, up, or on one of the two diagonals. When the board is full and nobody has won, it is a draw.
+
+#### Who knows what
+| Question | Class | Why |
+| --- | --- | --- |
+| In which row does the piece land? | `Board` | It knows how high each column is |
+| Is there a line through this cell? | `Board` | It knows the cells |
+| Is the board full? | `Board` | It knows its size |
+| Whose turn is it? | `Game` | The board does not care who plays |
+| Is it over, and who won? | `Game` | A win stops the turns |
+
+`Game` has one method for a move, `play(column)`. It does not ask who is playing, because it knows. So nobody can play twice in a row, and you need no check for that.
+
+#### Store columns, not a grid
+Keep one list for each column, from the bottom up. Then the row of a new piece is the length of the list, and a column is full when its list has 6 pieces. You never search for a free cell.
+
+#### Check only the lines through the last move
+There are four directions, and each one has two ends: across, up, and the two diagonals. For each direction, count the pieces of the same player on one side of the new piece, then on the other side, and add 1 for the piece itself. Four or more is a win.
+
+You need both sides, because the last piece can land in the middle of a line. You need "or more", because it can join two pieces on the left and three on the right.
+
+No side can have more than 3 pieces of one player in a row, or the game would be over already. So this check takes the same short time on a board of any size. A scan of the whole board gets slower with every row and column, and the code is longer.
+
+#### The order after a move
+1. Drop the piece. If there is no place, it is an error, nothing changes, and the same player tries again.
+2. Is there a line through it? Then the game is won.
+3. If not: is the board full? Then it is a draw.
+4. If not: the other player is next.
+
+#### The whole solution
+Try it yourself first. "Practice it" below says how.
+
+<details>
+<summary>Show the code in JavaScript and Python</summary>
+
+<!-- code: connect-four -->
+```js
+const DIRECTIONS = [[0, 1], [1, 0], [1, 1], [1, -1]];   // across, up, and the two diagonals
+
+// The board knows the rules of the grid. It does not know whose turn it is.
+class Board {
+  #columns;   // one list for each column, from the bottom up
+  #rows;
+  #need;
+  constructor(rows = 6, columns = 7, need = 4) {
+    this.#columns = Array.from({ length: columns }, () => []);
+    this.#rows = rows;
+    this.#need = need;
+  }
+  // the row where the piece lands, or null when there is no place in this column
+  drop(column, player) {
+    const pieces = this.#columns[column];
+    if (!pieces || pieces.length === this.#rows) return null;
+    return pieces.push(player) - 1;
+  }
+  isFull() {
+    return this.#columns.every((pieces) => pieces.length === this.#rows);
+  }
+  hasLineThrough(row, column) {
+    const player = this.#at(row, column);
+    const count = (up, right) => {   // pieces of this player next to the cell, on one side
+      let n = 0;
+      while (this.#at(row + up * (n + 1), column + right * (n + 1)) === player) n++;
+      return n;
+    };
+    return DIRECTIONS.some(([up, right]) => 1 + count(up, right) + count(-up, -right) >= this.#need);
+  }
+  #at(row, column) {
+    return this.#columns[column]?.[row];   // undefined for a free cell and outside the board
+  }
+}
+
+// The game knows the turns and when it is over. It does not know what a line is.
+class Game {
+  #board;
+  #players = ['red', 'yellow'];
+  #turn = 0;
+  status = 'playing';   // then 'won' or 'draw'
+  winner = null;
+  constructor(board = new Board()) {
+    this.#board = board;
+  }
+  get player() {
+    return this.#players[this.#turn];
+  }
+  // columns count from 0 at the left; returns the row where the piece lands
+  play(column) {
+    if (this.status !== 'playing') throw new Error('the game is over');
+    const row = this.#board.drop(column, this.player);
+    if (row === null) throw new Error('no free place in this column');
+    if (this.#board.hasLineThrough(row, column)) {   // before isFull: the last free cell can win
+      this.status = 'won';
+      this.winner = this.player;
+    } else if (this.#board.isFull()) {
+      this.status = 'draw';
+    } else {
+      this.#turn = 1 - this.#turn;
+    }
+    return row;
+  }
+}
+```
+```python
+DIRECTIONS = [(0, 1), (1, 0), (1, 1), (1, -1)]   # across, up, and the two diagonals
+
+
+class Board:
+    """The board knows the rules of the grid. It does not know whose turn it is."""
+
+    def __init__(self, rows=6, columns=7, need=4):
+        self._columns = [[] for _ in range(columns)]   # one list for each column, from the bottom up
+        self._rows = rows
+        self._need = need
+
+    def drop(self, column, player):
+        """The row where the piece lands, or None when there is no place in this column."""
+        if not 0 <= column < len(self._columns) or len(self._columns[column]) == self._rows:
+            return None
+        self._columns[column].append(player)
+        return len(self._columns[column]) - 1
+
+    def is_full(self):
+        return all(len(pieces) == self._rows for pieces in self._columns)
+
+    def has_line_through(self, row, column):
+        player = self._at(row, column)
+
+        def count(up, right):   # pieces of this player next to the cell, on one side
+            n = 0
+            while self._at(row + up * (n + 1), column + right * (n + 1)) == player:
+                n += 1
+            return n
+        return any(1 + count(up, right) + count(-up, -right) >= self._need for up, right in DIRECTIONS)
+
+    def _at(self, row, column):
+        # check the edges: in Python, index -1 is the last element and not an error
+        if 0 <= column < len(self._columns) and 0 <= row < len(self._columns[column]):
+            return self._columns[column][row]
+        return None   # a free cell, or outside the board
+
+
+class Game:
+    """The game knows the turns and when it is over. It does not know what a line is."""
+
+    def __init__(self, board=None):
+        self._board = board or Board()
+        self._players = ['red', 'yellow']
+        self._turn = 0
+        self.status = 'playing'   # then 'won' or 'draw'
+        self.winner = None
+
+    @property
+    def player(self):
+        return self._players[self._turn]
+
+    def play(self, column):
+        """Columns count from 0 at the left. Returns the row where the piece lands."""
+        if self.status != 'playing':
+            raise ValueError('the game is over')
+        row = self._board.drop(column, self.player)
+        if row is None:
+            raise ValueError('no free place in this column')
+        if self._board.has_line_through(row, column):   # before is_full: the last free cell can win
+            self.status = 'won'
+            self.winner = self.player
+        elif self._board.is_full():
+            self.status = 'draw'
+        else:
+            self._turn = 1 - self._turn
+        return row
+```
+
+</details>
+
+### Worked example
+These are [the seven steps](../INTERVIEW_PREP.md#the-7-step-lld-protocol), with what you say in each one.
+
+1. **Scope:** "Two players on one computer, 7 columns and 6 rows, four in a line. I return results and leave the drawing out. No computer player, no undo. Is that fine?"
+2. **Entities and relationships:** `Game` has one `Board`. A player is only a name, so it needs no class. A piece is the name of its player, so it needs no class either.
+3. **Interfaces:** `game.play(column)`, `game.player`, `game.status`, `game.winner`. For the board: `drop(column, player)`, `hasLineThrough(row, column)`, `isFull()`.
+4. **Main path:** write `drop`, then `play` without errors, then `hasLineThrough`.
+5. **Trace:** "The columns are 3, 3, 4, 4, 5, 5, 6. Red has the bottom row in columns 3, 4 and 5, and yellow is on top of them. Red plays 6 and lands in row 0. To the left I count 3, to the right 0, plus 1 is 4. Red wins, and the turn does not change."
+6. **Edge cases and concurrency:** a full column, a column that does not exist, a move after the end, a win with the last free cell. One game has one move at a time. On a server, two requests can come together, so each game needs a lock, or a version number that the move has to match.
+7. **Extension:** "Make it five in a line on a bigger board." The size and the number are values of `Board`, so only the line that creates it changes.
+
+### Common mistakes
+- One class that has the grid, the turns, the input and the printing.
+- Counting only to one side, so a piece that lands in the middle of a line does not win.
+- Forgetting one of the two diagonals. Test both.
+- Checking for a full board before checking for a win.
+- Changing the turn before you store the winner, so the wrong player wins.
+- Changing the turn after a move that was refused.
+- Python: looking at column -1, which is the last column. A line then goes on at the other side of the board.
+- Writing classes for `Piece`, `Player` and `Cell` that do nothing.
+
+### Follow-ups you will get
+- **"Use another board size, or five in a line."** Values of `Board`. Nothing else changes.
+- **"Three players."** `Game` gets a longer list of players, and the next turn is `(turn + 1) % players.length`. The board stays the same.
+- **"Undo the last move."** `Game` keeps a list of the columns that were played. Undo takes the last piece off that column, sets the status back to `playing`, and gives the turn back. Show that this also works after a win.
+- **"Add a computer player."** Something with one method, `chooseColumn(board)`. First a random one, later one that looks ahead. The board needs a way to read its cells for this.
+- **"Two people play over the internet."** The server has the `Game`. Now `play` has to know who sends the move, so add a check that it is this player's turn.
+- **"Show the line that won."** `hasLineThrough` returns the cells and not only yes or no.
+- **"How do you test it?"** A list of columns is a whole game. Write one game for each direction, one for each edge, one draw, and one where the last free cell wins.
+
+### Practice it
+Close the solution. In 40 minutes, write `Board` and `Game` in your language with steps 1 to 6, out loud and with a timer. Then write at least 8 tests: a win in each of the four directions, a last piece in the middle of a line, a full column, a move after the end, and a win with the last free cell. For that one use a small board, such as 3 rows, 3 columns and three in a line. Then open the solution and compare who knows what. Last, add undo in 10 minutes and write down which class you had to change.
+
+For smaller designs with ready tests, do the [object-design drills](../practicals/lld-drills/README.md).
 
 Then run a Mock in the Agent (Rounds mode) on this item.

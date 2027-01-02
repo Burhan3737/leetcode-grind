@@ -1,0 +1,84 @@
+{
+  "a held seat can be booked by the person who holds it": [
+    ["hold ana A1", "held"],
+    ["show A1", "held by ana"],
+    ["confirm ana A1", "booked"],
+    ["show A1", "booked by ana"]
+  ],
+  "a seat that nobody asked for is free": [
+    ["show C7", "free"]
+  ],
+  "a held seat cannot be held by a second person": [
+    ["hold ana A1", "held"],
+    ["hold ben A1", "taken"],
+    ["show A1", "held by ana"],
+    ["confirm ben A1", "no hold"],
+    ["confirm ana A1", "booked"]
+  ],
+  "a booked seat cannot be held": [
+    ["hold ana A1", "held"],
+    ["confirm ana A1", "booked"],
+    ["hold ben A1", "taken"],
+    ["show A1", "booked by ana"]
+  ],
+  "your own seat is not free either": [
+    ["hold ana A1", "held"],
+    ["hold ana A1", "taken"],
+    ["confirm ana A1", "booked"],
+    ["hold ana A1", "taken"],
+    ["show A1", "booked by ana"]
+  ],
+  "a seat cannot be booked without a hold": [
+    ["confirm ana A1", "no hold"],
+    ["show A1", "free"]
+  ],
+  "a booked seat has no hold any more": [
+    ["hold ana A1", "held"],
+    ["confirm ana A1", "booked"],
+    ["confirm ana A1", "no hold"],
+    ["show A1", "booked by ana"]
+  ],
+  "a cancelled hold or booking makes the seat free for everyone": [
+    ["hold ana A1", "held"],
+    ["cancel ana A1", "cancelled"],
+    ["show A1", "free"],
+    ["confirm ana A1", "no hold"],
+    ["hold ben A1", "held"],
+    ["confirm ben A1", "booked"],
+    ["cancel ben A1", "cancelled"],
+    ["hold ana A1", "held"],
+    ["show A1", "held by ana"]
+  ],
+  "nobody can cancel for another person": [
+    ["hold ana A1", "held"],
+    ["cancel ben A1", "not yours"],
+    ["confirm ana A1", "booked"],
+    ["cancel ben A1", "not yours"],
+    ["show A1", "booked by ana"]
+  ],
+  "a free seat cannot be cancelled": [
+    ["cancel ana A1", "not yours"],
+    ["hold ana A1", "held"],
+    ["cancel ana A1", "cancelled"],
+    ["cancel ana A1", "not yours"]
+  ],
+  "seats do not change each other": [
+    ["hold ana A1", "held"],
+    ["hold ana A2", "held"],
+    ["hold ben B1", "held"],
+    ["confirm ana A2", "booked"],
+    ["cancel ana A1", "cancelled"],
+    ["show A1", "free"],
+    ["show A2", "booked by ana"],
+    ["show B1", "held by ben"]
+  ],
+  "an invalid command changes nothing": [
+    ["reserve ana A1", "invalid"],
+    ["hold ana", "invalid"],
+    ["hold ana A1 A2", "invalid"],
+    ["show", "invalid"],
+    ["show A1 A2", "invalid"],
+    ["show A1", "free"],
+    ["show A2", "free"]
+  ]
+}

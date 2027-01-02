@@ -419,12 +419,14 @@ const TRACKS = [
         title: 'SOLID Principles & The 5 Interview Design Patterns',
         tier: 'must',
         companies: ['Amazon', 'Microsoft', 'Uber', 'Shopify'],
+        docLink: 'LLD_DRILLS',
         summary: 'Use clean OOP without over-engineering: SRP, OCP, Dependency Inversion, Composition over Inheritance, plus Strategy, State, Observer, Factory, and Singleton.',
         checklist: [
           'Use Strategy pattern for swappable pricing, payment, or eviction rules',
           'Use State pattern for order/elevator/vending-machine lifecycle transitions',
           'Use Observer pattern for event notifications without tight coupling',
-          'Follow the 6-step LLD flow: Scope -> Entities -> Relationships -> Interfaces -> Edge cases/Concurrency -> Extension',
+          'Follow the 7-step LLD flow: Scope -> Entities and relationships -> Interfaces -> Main path -> Trace -> Edge cases and concurrency -> Extension',
+          'Pass at least two of the five object-design drills (`practicals/lld-drills/`)',
         ],
       },
       {
@@ -505,6 +507,19 @@ const TRACKS = [
         checklist: [
           'Refactor robot commands into an extensible command registry',
           'Know cursor vs offset pagination trade-offs and HTTP 409/429/503 semantics',
+        ],
+      },
+      {
+        id: 'lld-12',
+        title: 'OOD: Connect Four',
+        tier: 'good',
+        companies: ['Databricks'],
+        summary: 'A two-player game in two classes: the board owns the rules of the grid, the game owns the turns. Related to LC 348 (Design Tic-Tac-Toe), which is on the Databricks list; we have no report of Connect Four itself.',
+        checklist: [
+          'Split the work: `Board` knows where a piece lands and what wins, `Game` knows whose turn it is and when it is over',
+          'Check only the lines through the last move, in four directions',
+          'Test a win in each direction, at the edges, and with the last free cell (a win, not a draw)',
+          'Refuse a full column and a move after the end, without changing anything',
         ],
       },
     ],

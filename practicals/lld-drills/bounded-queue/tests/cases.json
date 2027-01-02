@@ -1,0 +1,95 @@
+{
+  "items leave in the order in which they came": [
+    ["size 3", "ok"],
+    ["put ana bread", "added"],
+    ["put ben milk", "added"],
+    ["put ana eggs", "added"],
+    ["take cho", "got bread"],
+    ["take dan", "got milk"],
+    ["take cho", "got eggs"]
+  ],
+  "show lists the items and who waits": [
+    ["size 2", "ok"],
+    ["show", "items none; waiting none"],
+    ["put ana bread", "added"],
+    ["put ana milk", "added"],
+    ["show", "items bread, milk; waiting none"],
+    ["put ben eggs", "waits"],
+    ["put cho rice", "waits"],
+    ["show", "items bread, milk; waiting ben, cho"]
+  ],
+  "a full queue makes a producer wait until there is a free place": [
+    ["size 1", "ok"],
+    ["put ana bread", "added"],
+    ["put ben milk", "waits"],
+    ["take cho", "got bread, ben adds milk"],
+    ["show", "items milk; waiting none"],
+    ["take cho", "got milk"],
+    ["show", "items none; waiting none"]
+  ],
+  "the producer who waits longest gets the free place": [
+    ["size 1", "ok"],
+    ["put ana bread", "added"],
+    ["put ben milk", "waits"],
+    ["put cho eggs", "waits"],
+    ["put dan rice", "waits"],
+    ["take eva", "got bread, ben adds milk"],
+    ["show", "items milk; waiting cho, dan"],
+    ["take eva", "got milk, cho adds eggs"],
+    ["take eva", "got eggs, dan adds rice"],
+    ["take eva", "got rice"]
+  ],
+  "a new producer goes behind the ones who wait": [
+    ["size 2", "ok"],
+    ["put ana bread", "added"],
+    ["put ana milk", "added"],
+    ["put ben eggs", "waits"],
+    ["take cho", "got bread, ben adds eggs"],
+    ["put dan rice", "waits"],
+    ["show", "items milk, eggs; waiting dan"],
+    ["take cho", "got milk, dan adds rice"],
+    ["take cho", "got eggs"],
+    ["put dan tea", "added"],
+    ["show", "items rice, tea; waiting none"]
+  ],
+  "an empty queue makes a consumer wait until an item comes": [
+    ["size 2", "ok"],
+    ["take ana", "waits"],
+    ["show", "items none; waiting ana"],
+    ["put ben bread", "given to ana"],
+    ["show", "items none; waiting none"],
+    ["put ben milk", "added"],
+    ["show", "items milk; waiting none"]
+  ],
+  "the consumer who waits longest gets the item": [
+    ["size 1", "ok"],
+    ["take ana", "waits"],
+    ["take ben", "waits"],
+    ["take cho", "waits"],
+    ["show", "items none; waiting ana, ben, cho"],
+    ["put dan bread", "given to ana"],
+    ["put dan milk", "given to ben"],
+    ["put dan eggs", "given to cho"],
+    ["put dan rice", "added"]
+  ],
+  "the same person can put and take": [
+    ["size 1", "ok"],
+    ["put ana bread", "added"],
+    ["put ben milk", "waits"],
+    ["take ana", "got bread, ben adds milk"],
+    ["take ben", "got milk"],
+    ["take ben", "waits"],
+    ["put ana eggs", "given to ben"]
+  ],
+  "an invalid command changes nothing": [
+    ["size 1", "ok"],
+    ["add ana bread", "invalid"],
+    ["put ana", "invalid"],
+    ["put ana bread milk", "invalid"],
+    ["take", "invalid"],
+    ["take ana now", "invalid"],
+    ["show now", "invalid"],
+    ["show", "items none; waiting none"],
+    ["put ana bread", "added"]
+  ]
+}

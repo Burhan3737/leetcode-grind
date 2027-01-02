@@ -297,26 +297,25 @@ describe('comment lines in markdown', () => {
   });
 });
 
-describe('AI-round practice', () => {
+describe('exercises in the app', () => {
   const ROOT = path.join(__dirname, '..');
-  const PAGES = path.join(ROOT, 'practicals/ai-rounds');
   const DOCS = new Function('return ' + fs.readFileSync(path.join(__dirname, 'server.js'), 'utf8').match(/^const DOCS = (\{[\s\S]*?^\});/m)[1])();
   const links = (file) => [...fs.readFileSync(path.join(ROOT, file), 'utf8').matchAll(/\]\(([^)\s#]+\.md)\)/g)].map((m) => m[1]);
   const opened = (p, href) => DOCS[(p.run(`docHref(${JSON.stringify(href)})`) || '').replace('#/doc/', '')];
 
-  it('is linked from the Learn pages of both interview items', () => {
+  // the page that lists the exercises, the Learn pages that link to it, and how many texts there are at least
+  const SETS = [['ai-rounds', 'cs-modern', ['cs-01', 'cs-02'], 20], ['lld-drills', 'lld-practical', ['lld-04', 'lld-06', 'lld-12'], 6]];
+  for (const [set, track, items, count] of SETS) it(`${set}: is linked from Learn pages, and opens every text in the app`, () => {
     const p = page(); p.setState();
-    const learn = fs.readFileSync(path.join(ROOT, 'rounds/cs-modern.md'), 'utf8');
-    for (const id of ['cs-01', 'cs-02']) {
+    const main = `practicals/${set}/README.md`;
+    const learn = fs.readFileSync(path.join(ROOT, `rounds/${track}.md`), 'utf8');
+    for (const id of items) {
       const section = learn.split(`<!-- item: ${id} -->`)[1].split('<!-- item:')[0];
-      const href = (section.match(/\]\(([^)]*ai-rounds\/README\.md)\)/) || [])[1];
+      const href = (section.match(new RegExp(`\\]\\(([^)]*${set}/README\\.md)\\)`)) || [])[1];
       assert.ok(href, id);
-      assert.strictEqual(opened(p, href), 'practicals/ai-rounds/README.md');
+      assert.strictEqual(opened(p, href), main);
     }
-  });
-  it('opens every text of every exercise in the app', () => {
-    const p = page(); p.setState();
-    const reached = new Set(['practicals/ai-rounds/README.md']);
+    const reached = new Set([main]);
     for (const file of reached) {   // a Set also visits what is added on the way
       if (!file.startsWith('practicals/')) continue;
       for (const href of links(file)) {
@@ -325,9 +324,9 @@ describe('AI-round practice', () => {
         reached.add(target);
       }
     }
-    const texts = fs.readdirSync(PAGES, { recursive: true }).map((f) => 'practicals/ai-rounds/' + f.replace(/\\/g, '/'))
+    const texts = fs.readdirSync(path.join(ROOT, 'practicals', set), { recursive: true }).map((f) => `practicals/${set}/` + f.replace(/\\/g, '/'))
       .filter((f) => f.endsWith('.md') && !/\/work(\.bak-[^/]*)?\//.test(f));
-    assert.ok(texts.length > 20);
+    assert.ok(texts.length >= count);
     assert.deepStrictEqual(texts.filter((f) => !reached.has(f)), []);
   });
   it('has a title for every document', () => {

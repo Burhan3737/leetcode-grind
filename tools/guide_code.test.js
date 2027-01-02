@@ -88,10 +88,10 @@ const TEMPLATES = {
 };
 const RANDOM_CASES = 300;
 
-function template(name) {
+function template(name, file = 'PATTERNS.md') {
   const block = (lang) => '```' + lang + '\\n([\\s\\S]*?)^```';
-  const m = read('PATTERNS.md').match(new RegExp('^<!-- code: ' + name + ' -->\\n' + block('js') + '\\n' + block('python'), 'm'));
-  assert.ok(m, 'PATTERNS.md has no js + python template marked ' + name);
+  const m = read(file).match(new RegExp('^<!-- code: ' + name + ' -->\\n' + block('js') + '\\n' + block('python'), 'm'));
+  assert.ok(m, file + ' has no js + python template marked ' + name);
   return { js: m[1], py: m[2] };
 }
 
@@ -188,5 +188,116 @@ describe('pattern templates against brute force', () => {
       'print(json.dumps({name: [globals()[name.replace("-", "_")](*args) for args in cases] for name, cases in json.load(sys.stdin).items()}))'].join('\n');
     const got = python(code, cases);
     for (const name of Object.keys(TEMPLATES)) assert.deepStrictEqual(shaped(name, got[name]), expected(name), name);
+  });
+});
+
+// The Learn page for Connect Four prints the whole solution. Here it plays games against a slow referee that looks at
+// the whole board after every move.
+describe('Connect Four on its Learn page', () => {
+  const { js, py } = template('connect-four', 'rounds/lld-practical.md');
+  const DIRECTIONS = { across: [0, 1], up: [1, 0], 'diagonal up': [1, 1], 'diagonal down': [1, -1] };
+
+  // What should happen: one result per move, [row or error, status, whose turn, winner], and how the game was won.
+  function referee({ rows = 6, columns = 7, need = 4, moves }) {
+    const grid = new Map(), players = ['red', 'yellow'];
+    let turn = 0, status = 'playing', winner = null, ending = null;
+    const at = (r, c) => grid.get(`${r},${c}`);
+    const results = moves.map((column) => {
+      const row = [...Array(rows).keys()].find((r) => !at(r, column));
+      const state = () => [status, players[turn], winner];
+      if (status !== 'playing') return ['the game is over', ...state()];
+      if (column < 0 || column >= columns || row === undefined) return ['no free place in this column', ...state()];
+      const player = players[turn];
+      grid.set(`${row},${column}`, player);
+      const lines = [];
+      for (let r = 0; r < rows; r++) for (let c = 0; c < columns; c++) for (const [name, [dr, dc]] of Object.entries(DIRECTIONS)) {
+        if (Array.from({ length: need }, (_, i) => at(r + dr * i, c + dc * i)).every((p) => p === player)) lines.push(name);
+      }
+      const full = grid.size === rows * columns;
+      if (lines.length) { status = 'won'; winner = player; ending = { lines, full, row, column }; }
+      else if (full) { status = 'draw'; ending = { lines, full, row, column }; }
+      else turn = 1 - turn;
+      return [row, ...state()];
+    });
+    return { results, status, winner, ending };
+  }
+
+  // [moves, status, winner, the lines that win]; every column counts from 0 at the left
+  const NAMED = {
+    'across, the trace on the page': [[3, 3, 4, 4, 5, 5, 6], 'won', 'red', ['across']],
+    'across, the last piece in the middle': [[0, 0, 1, 1, 3, 3, 2], 'won', 'red', ['across']],
+    'across, at the right edge': [[3, 3, 4, 4, 5, 5, 6], 'won', 'red', ['across']],
+    'across, at the left edge': [[3, 3, 2, 2, 1, 1, 0], 'won', 'red', ['across']],
+    up: [[0, 1, 0, 1, 0, 1, 0], 'won', 'red', ['up']],
+    'up, to the top of the last column': [[6, 6, 6, 0, 6, 0, 6, 0, 6], 'won', 'red', ['up']],
+    'diagonal up': [[0, 1, 1, 2, 2, 3, 2, 3, 3, 6, 3], 'won', 'red', ['diagonal up']],
+    'diagonal down': [[6, 5, 5, 4, 4, 3, 4, 3, 3, 0, 3], 'won', 'red', ['diagonal down']],
+    'the second player wins': [[0, 1, 0, 1, 0, 1, 2, 1], 'won', 'yellow', ['up']],
+    'three in a row is not enough': [[0, 0, 1, 1, 2], 'playing', null, []],
+    'four pieces with a gap do not win': [[0, 0, 1, 1, 2, 2, 4, 4], 'playing', null, []],
+    'a line does not go on at the other side of the board': [[6, 6, 0, 0, 1, 1, 5, 5], 'playing', null, []],
+    'a full column, and the same player may try again': [[0, 0, 0, 0, 0, 0, 0, 1], 'playing', null, []],
+    'columns that do not exist': [[-1, 7, 3], 'playing', null, []],
+    'moves after the end': [[0, 1, 0, 1, 0, 1, 0, 1, 5], 'won', 'red', ['up']],
+  };
+  const LAST_CELL_WINS = [3, 0, 1, 6, 0, 3, 1, 3, 5, 2, 2, 0, 2, 3, 3, 4, 6, 1, 4, 3, 1, 6, 6, 1, 2, 0, 6, 0, 5, 1, 0, 6, 4, 5, 4, 2, 5, 4, 5, 4, 2, 5];
+  const DRAW = [1, 6, 4, 5, 4, 3, 5, 2, 2, 1, 2, 6, 4, 5, 5, 6, 6, 3, 3, 1, 0, 0, 3, 2, 5, 6, 3, 0, 0, 2, 2, 4, 6, 3, 0, 5, 1, 4, 1, 1, 4, 0];
+  NAMED['a win with the last free cell is no draw'] = [LAST_CELL_WINS, 'won', 'yellow', ['across']];
+  NAMED['a full board without a line is a draw'] = [[...DRAW, 2], 'draw', null, []];
+
+  // small boards end in every possible way; some moves are not allowed, and some come after the end
+  const SIZES = [{ rows: 6, columns: 7, need: 4 }, { rows: 4, columns: 4, need: 3 }, { rows: 3, columns: 3, need: 3 }, { rows: 4, columns: 5, need: 4 }];
+  const random = SIZES.flatMap((size) => Array.from({ length: 150 }, () => ({
+    ...size, moves: Array.from({ length: Math.ceil(size.rows * size.columns * 1.5) }, () => rand(-1, size.columns)),
+  })));
+  const games = [...Object.values(NAMED).map(([moves]) => ({ moves })), ...random];
+
+  it('is checked with games that end in every way', () => {
+    for (const [title, [moves, status, winner, lines]] of Object.entries(NAMED)) {
+      const end = referee({ moves });
+      assert.deepStrictEqual([end.status, end.winner, end.ending?.lines ?? []], [status, winner, lines], title);
+    }
+    assert.ok(referee({ moves: LAST_CELL_WINS }).ending.full);
+    const seen = new Set(random.flatMap((game) => {
+      const { status, ending } = referee(game);
+      if (!ending) return [];
+      const edges = { bottom: ending.row === 0, top: ending.row === game.rows - 1, left: ending.column === 0, right: ending.column === game.columns - 1 };
+      return [status, ...ending.lines.flatMap((line) => [line, ...Object.keys(edges).filter((edge) => edges[edge]).map((edge) => `${line}, ${edge}`)]),
+        ...(status === 'won' && ending.full ? ['the last free cell wins'] : [])];
+    }));
+    // the last piece of an upright line is never at the bottom
+    const wanted = Object.keys(DIRECTIONS).flatMap((line) => ['bottom', 'top', 'left', 'right'].map((edge) => `${line}, ${edge}`)).filter((end) => end !== 'up, bottom');
+    assert.deepStrictEqual(['draw', 'the last free cell wins', ...wanted].filter((end) => !seen.has(end)), []);
+  });
+  it('plays by the rules in JavaScript', () => {
+    const { Board, Game } = new Function(`${js}\nreturn { Board, Game };`)();
+    const play = ({ rows, columns, need, moves }) => {
+      const game = rows ? new Game(new Board(rows, columns, need)) : new Game();
+      return moves.map((column) => {
+        let first;
+        try { first = game.play(column); } catch (error) { first = error.message; }
+        return [first, game.status, game.player, game.winner];
+      });
+    };
+    for (const game of games) assert.deepStrictEqual(play(game), referee(game).results, JSON.stringify(game));
+  });
+  it('plays by the rules in Python', () => {
+    const got = python(`${py}
+import json, sys
+
+def play(game):
+    size = [game[key] for key in ('rows', 'columns', 'need') if key in game]
+    g = Game(Board(*size)) if size else Game()
+    results = []
+    for column in game['moves']:
+        try:
+            first = g.play(column)
+        except ValueError as error:
+            first = str(error)
+        results.append([first, g.status, g.player, g.winner])
+    return results
+
+print(json.dumps([play(game) for game in json.load(sys.stdin)]))`, games);
+    games.forEach((game, i) => assert.deepStrictEqual(got[i], referee(game).results, JSON.stringify(game)));
   });
 });

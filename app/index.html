@@ -683,6 +683,9 @@ const DOC_FILES = {
   'INTERVIEW_PLAYBOOK.md': 'INTERVIEW_PLAYBOOK', 'OA_PLATFORMS.md': 'OA_PLATFORMS', 'JS_SURVIVAL_KIT.md': 'JS_SURVIVAL_KIT',
   'PYTHON_SURVIVAL_KIT.md': 'PYTHON_SURVIVAL_KIT', 'RESEARCH.md': 'RESEARCH', 'README.md': 'README', 'ROADMAP.md': 'ROADMAP',
   'p1-dasher-payout/README.md': 'P1', 'p2-inmemory-db/README.md': 'P2', 'p3-banking-system/README.md': 'P3',
+  'lld-drills/README.md': 'LLD_DRILLS',
+  'seat-booking/README.md': 'LLD_SEATS', 'logger/README.md': 'LLD_LOGGER', 'room-dates/README.md': 'LLD_ROOMS',
+  'lost-update/README.md': 'LLD_UPDATES', 'bounded-queue/README.md': 'LLD_QUEUE',
   'ai-rounds/README.md': 'AI_ROUNDS',
   'lost-and-found/starter/README.md': 'AI_LOST',
   'lost-and-found/tickets/ticket-1.md': 'AI_LOST_1', 'lost-and-found/tickets/ticket-2.md': 'AI_LOST_2', 'lost-and-found/tickets/ticket-3.md': 'AI_LOST_3',
@@ -700,6 +703,8 @@ const DOC_TITLES = {
   INTERVIEW_PLAYBOOK: 'Interview Playbook', OA_PLATFORMS: 'OA Platforms', JS_SURVIVAL_KIT: 'JS Survival Kit', PYTHON_SURVIVAL_KIT: 'Python Survival Kit',
   RESEARCH: 'Frequency Research', P1: 'Practical 1: Dasher Payout', P2: 'Practical 2: In-Memory DB', P3: 'Practical 3: Banking System',
   README: 'Repo README', ROADMAP: 'Legacy 14-day Roadmap',
+  LLD_DRILLS: 'Object-Design Drills',
+  LLD_SEATS: 'Seat Booking', LLD_LOGGER: 'Logger', LLD_ROOMS: 'Room Dates', LLD_UPDATES: 'Lost Update', LLD_QUEUE: 'Bounded Queue',
   AI_ROUNDS: 'AI-Round Practice',
   AI_LOST: 'Lost and Found',
   AI_LOST_1: 'Lost and Found: Ticket 1', AI_LOST_2: 'Lost and Found: Ticket 2', AI_LOST_3: 'Lost and Found: Ticket 3',
@@ -1551,10 +1556,11 @@ async function viewDoc(key) {
   }
   const html = md(docCache[key], false, false, true);
   const heads = [...docCache[key].matchAll(/^##\s+(.+)$/gm)].map((m) => m[1]);
-  const order = ['INTERVIEW_PREP', 'PATTERNS', 'COMPANY_INTEL', 'INTERVIEW_PLAYBOOK', 'OA_PLATFORMS', 'JS_SURVIVAL_KIT', 'PYTHON_SURVIVAL_KIT', 'P1', 'P2', 'P3', 'AI_ROUNDS', 'RESEARCH', 'README', 'ROADMAP'];
+  const order = ['INTERVIEW_PREP', 'PATTERNS', 'COMPANY_INTEL', 'INTERVIEW_PLAYBOOK', 'OA_PLATFORMS', 'JS_SURVIVAL_KIT', 'PYTHON_SURVIVAL_KIT', 'P1', 'P2', 'P3', 'LLD_DRILLS', 'AI_ROUNDS', 'RESEARCH', 'README', 'ROADMAP'];
   const list = order.filter((k) => S.docs.includes(k));
   // the exercise texts are too many for the list, so they link back to the page that lists them
-  const back = /^AI_(?!ROUNDS)/.test(key) ? '<p class="sub"><a href="#/doc/AI_ROUNDS">← AI-round practice</a></p>' : '';
+  const parent = /^AI_(?!ROUNDS)/.test(key) ? 'AI_ROUNDS' : /^LLD_(?!DRILLS)/.test(key) ? 'LLD_DRILLS' : null;
+  const back = parent ? `<p class="sub"><a href="#/doc/${parent}">← ${esc(DOC_TITLES[parent])}</a></p>` : '';
   return `<div class="doc">
     <nav class="toc" aria-label="Guides and sections">
       <div class="docs">${list.map((k) => `<a href="#/doc/${k}" ${k === key ? 'aria-current="page"' : ''}>${esc(DOC_TITLES[k] || k)}</a>`).join('')}</div>

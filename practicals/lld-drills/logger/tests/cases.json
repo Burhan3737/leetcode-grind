@@ -1,0 +1,80 @@
+{
+  "a target takes messages of its own level and higher": [
+    ["target file warn", "ok"],
+    ["log debug one", "sent to nobody"],
+    ["log info two", "sent to nobody"],
+    ["log warn three", "sent to file"],
+    ["log error four", "sent to file"],
+    ["show file", "warn three; error four"]
+  ],
+  "every target has its own level": [
+    ["target screen debug", "ok"],
+    ["target file info", "ok"],
+    ["target phone error", "ok"],
+    ["log info started", "sent to screen, file"],
+    ["log error disk full", "sent to screen, file, phone"],
+    ["log debug x is 3", "sent to screen"],
+    ["show screen", "info started; error disk full; debug x is 3"],
+    ["show file", "info started; error disk full"],
+    ["show phone", "error disk full"]
+  ],
+  "a new level counts only for later messages": [
+    ["target file warn", "ok"],
+    ["log info one", "sent to nobody"],
+    ["log warn two", "sent to file"],
+    ["target file debug", "ok"],
+    ["show file", "warn two"],
+    ["log info three", "sent to file"],
+    ["target file error", "ok"],
+    ["log warn four", "sent to nobody"],
+    ["show file", "warn two; info three"]
+  ],
+  "a new target does not get older messages": [
+    ["log error one", "sent to nobody"],
+    ["target file debug", "ok"],
+    ["show file", "empty"],
+    ["log error two", "sent to file"],
+    ["show file", "error two"]
+  ],
+  "the names are in the order in which the targets were added": [
+    ["target screen info", "ok"],
+    ["target file info", "ok"],
+    ["target archive info", "ok"],
+    ["log info one", "sent to screen, file, archive"],
+    ["target screen debug", "ok"],
+    ["log info two", "sent to screen, file, archive"]
+  ],
+  "the text is kept as it is": [
+    ["target file debug", "ok"],
+    ["log info error in line 12, see log", "sent to file"],
+    ["log warn warn", "sent to file"],
+    ["show file", "info error in line 12, see log; warn warn"]
+  ],
+  "a target that does not exist cannot be shown": [
+    ["show file", "no target"],
+    ["target file info", "ok"],
+    ["show file", "empty"],
+    ["show screen", "no target"]
+  ],
+  "a level that does not exist is invalid": [
+    ["target file loud", "invalid"],
+    ["show file", "no target"],
+    ["target file warn", "ok"],
+    ["target file loud", "invalid"],
+    ["log loud one", "invalid"],
+    ["log info two", "sent to nobody"],
+    ["log warn three", "sent to file"],
+    ["show file", "warn three"]
+  ],
+  "an invalid command changes nothing": [
+    ["target file debug", "ok"],
+    ["print file", "invalid"],
+    ["target file", "invalid"],
+    ["target file info now", "invalid"],
+    ["log info", "invalid"],
+    ["show", "invalid"],
+    ["show file now", "invalid"],
+    ["log debug one", "sent to file"],
+    ["show file", "debug one"]
+  ]
+}

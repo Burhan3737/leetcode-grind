@@ -1,0 +1,81 @@
+{
+  "every saved value gets the next version": [
+    ["write stock 0 10", "saved v1"],
+    ["read stock", "10 v1"],
+    ["write stock 1 9", "saved v2"],
+    ["read stock", "9 v2"]
+  ],
+  "a key that was never written has version 0": [
+    ["read stock", "none v0"],
+    ["read stock", "none v0"]
+  ],
+  "a write that is based on an old version is refused": [
+    ["write stock 0 10", "saved v1"],
+    ["read stock", "10 v1"],
+    ["read stock", "10 v1"],
+    ["write stock 1 9", "saved v2"],
+    ["write stock 1 7", "conflict v2"],
+    ["read stock", "9 v2"],
+    ["write stock 2 6", "saved v3"],
+    ["read stock", "6 v3"]
+  ],
+  "the first write can be too late as well": [
+    ["write stock 0 10", "saved v1"],
+    ["write stock 0 20", "conflict v1"],
+    ["read stock", "10 v1"]
+  ],
+  "a version that does not exist yet is refused": [
+    ["write stock 1 10", "conflict v0"],
+    ["write stock 0 10", "saved v1"],
+    ["write stock 5 11", "conflict v1"],
+    ["read stock", "10 v1"]
+  ],
+  "saving the same value again is a new version": [
+    ["write stock 0 10", "saved v1"],
+    ["write stock 1 10", "saved v2"],
+    ["write stock 1 11", "conflict v2"],
+    ["read stock", "10 v2"]
+  ],
+  "every key has its own version": [
+    ["write stock 0 10", "saved v1"],
+    ["write stock 1 9", "saved v2"],
+    ["write price 0 250", "saved v1"],
+    ["write price 2 300", "conflict v1"],
+    ["read stock", "9 v2"],
+    ["read price", "250 v1"]
+  ],
+  "a delete needs the current version": [
+    ["write stock 0 10", "saved v1"],
+    ["write stock 1 9", "saved v2"],
+    ["delete stock 1", "conflict v2"],
+    ["read stock", "9 v2"],
+    ["delete stock 2", "deleted v3"],
+    ["read stock", "none v3"]
+  ],
+  "the versions go on after a delete": [
+    ["write stock 0 10", "saved v1"],
+    ["delete stock 1", "deleted v2"],
+    ["write stock 0 20", "conflict v2"],
+    ["write stock 1 20", "conflict v2"],
+    ["write stock 2 20", "saved v3"],
+    ["read stock", "20 v3"]
+  ],
+  "a key without a value cannot be deleted": [
+    ["delete stock 0", "none v0"],
+    ["delete stock 1", "conflict v0"],
+    ["write stock 0 10", "saved v1"],
+    ["delete stock 1", "deleted v2"],
+    ["delete stock 1", "conflict v2"],
+    ["delete stock 2", "none v2"],
+    ["read stock", "none v2"]
+  ],
+  "an invalid command changes nothing": [
+    ["save stock 0 10", "invalid"],
+    ["write stock 0", "invalid"],
+    ["write stock 0 10 20", "invalid"],
+    ["read", "invalid"],
+    ["read stock price", "invalid"],
+    ["delete stock", "invalid"],
+    ["read stock", "none v0"]
+  ]
+}

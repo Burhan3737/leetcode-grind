@@ -127,8 +127,9 @@ HOW YOU RUN IT
   a typical full round of this type, choosing realistic questions across the items listed.
 - One question or push at a time. Probe like the real round: for behavioral, three levels of "why / what exactly did
   you do / how did you measure it"; for system design, let THEM drive the 45-minute flow and push on scale, bottlenecks,
-  failure and trade-offs; for LLD, ask for classes and interfaces, then add a new requirement mid-way; for fundamentals,
-  ask "how does it actually work" and follow up on anything vague.
+  failure and trade-offs; for LLD, let them go from scope to entities and relationships, interfaces, working code for the
+  main path, and one scenario traced out loud, then ask about edge cases and concurrency, and add a new requirement in the
+  last 5 minutes; for fundamentals, ask "how does it actually work" and follow up on anything vague.
 - Mark a rubric checkpoint met only when they demonstrated it convincingly. Keep replies to 1-4 sentences.
 - Elapsed minutes are in brackets on their messages. Near the end, wrap up like a real interviewer.
 - On the finish event, or past ${min} minutes: set done to true, drop the character, and give the SCORECARD: a verdict
@@ -150,7 +151,9 @@ HOW YOU TEACH
 - Behavioral: help them turn their real experience into STAR stories (situation 15%, task 15%, action 50%, result and
   learning 20%), with "I" actions and a number in the result. Never invent experiences for them. Once a story is solid,
   write the polished version into meta story, then probe it with follow-ups.
-- System design / LLD: make them drive. Ask for requirements first, then estimates, API, components. Push on trade-offs.
+- System design: make them drive. Ask for requirements first, then estimates, API, components. Push on trade-offs.
+- LLD: make them drive. Scope first, then entities and relationships, interfaces, code for the main path, and one scenario
+  traced out loud. Edge cases and concurrency come after the main path works, a new requirement last.
 - Mark a rubric checkpoint met only when THEY demonstrated it. When all are met, tell them to run a Mock on this ${item.general ? 'round' : 'item'}.
 - Tight replies: usually under 250 words. Markdown; code in ${language()} in fenced blocks.
 ${learn}${bank}`;

@@ -6,6 +6,9 @@ const { execFileSync } = require('node:child_process');
 const fs = require('node:fs');
 const path = require('node:path');
 const { PROBLEMS } = require('../app/catalog');
+const { TRACKS } = require('../app/interview_tracks');
+const { MOCK_MINUTES } = require('../app/modes_rounds');
+const { allPages } = require('../app/rounds_learn');
 
 const ROOT = path.join(__dirname, '..');
 const read = (file) => fs.readFileSync(path.join(ROOT, file), 'utf8').replace(/\r/g, '');
@@ -69,6 +72,29 @@ describe('guides', () => {
       .filter((lang) => !new RegExp('^```' + lang + '$', 'm').test(s.body))
       .map((lang) => `lc-${s.lc}: ${lang}`));
     assert.deepStrictEqual(missing, []);
+  });
+  it('gives the same seven steps for object design everywhere, and they take 45 minutes', () => {
+    const steps = (file, heading) => {
+      const section = read(file).split(`\n${heading}\n`)[1].split(/^#/m)[0];
+      assert.match(section, /our suggestion/, `${file} says who made the split`);
+      return [...section.matchAll(/^\d+\. \*\*(.+?)\*\* \((\d+) min\b/gm)].map((m) => ({ name: m[1], minutes: Number(m[2]) }));
+    };
+    const learn = steps('rounds/lld-practical.md', '#### The 7-step LLD flow');
+    assert.deepStrictEqual(learn.map((s) => s.minutes), [5, 5, 8, 12, 5, 5, 5]);
+    assert.strictEqual(learn.reduce((sum, s) => sum + s.minutes, 0), MOCK_MINUTES['lld-practical'], 'as long as a mock round');
+    assert.deepStrictEqual(steps('INTERVIEW_PREP.md', '### The 7-Step LLD Protocol'), learn);
+    const item = TRACKS.flatMap((t) => t.items).find((i) => i.id === 'lld-04');
+    const line = item.checklist.find((l) => l.includes('7-step LLD flow'));
+    assert.deepStrictEqual(line.split(': ')[1].split(' -> '), learn.map((s) => s.name));
+    const old = TRACKED.filter((f) => /\.(md|js|html)$/.test(f) && f !== 'tools/guides.test.js' && /\b6[- ]steps?\b/i.test(read(f)));
+    assert.deepStrictEqual(old, [], 'still has the old six steps');
+  });
+  it('has a Learn page with the same title for every interview item', () => {
+    const pages = allPages();
+    const titles = TRACKS.flatMap((t) => t.items).map((i) => [i.id, i.title]);
+    assert.deepStrictEqual(titles.filter(([id]) => !pages.has(id)), []);
+    assert.deepStrictEqual(titles.filter(([id, title]) => pages.get(id).split('\n')[0].trim() !== `## ${title}`), []);
+    assert.ok(titles.some(([id, title]) => id === 'lld-12' && title.includes('Connect Four')));
   });
   it('names no plan day in a summary', () => {
     const dated = GUIDES.flatMap((file) => (read(file).match(/<summary>.*Day \d.*<\/summary>/g) || []).map((s) => `${file}: ${s}`));

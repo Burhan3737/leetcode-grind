@@ -1,0 +1,94 @@
+{
+  "bookings get numbers, and the list shows them": [
+    ["book R1 3 7", "booked 1"],
+    ["book R1 10 12", "booked 2"],
+    ["list R1", "3-7, 10-12"]
+  ],
+  "a room without bookings has an empty list": [
+    ["list R1", "empty"]
+  ],
+  "two stays cannot share a night": [
+    ["book R1 5 9", "booked 1"],
+    ["book R1 5 9", "not free"],
+    ["book R1 3 6", "not free"],
+    ["book R1 8 12", "not free"],
+    ["list R1", "5-9"]
+  ],
+  "a stay inside or around another one is not free either": [
+    ["book R1 5 9", "booked 1"],
+    ["book R1 6 7", "not free"],
+    ["book R1 2 20", "not free"],
+    ["book R1 5 20", "not free"],
+    ["book R1 2 9", "not free"],
+    ["list R1", "5-9"]
+  ],
+  "a stay can start on the day another one ends": [
+    ["book R1 3 7", "booked 1"],
+    ["book R1 7 9", "booked 2"],
+    ["list R1", "3-7, 7-9"]
+  ],
+  "a stay can end on the day another one starts": [
+    ["book R1 7 9", "booked 1"],
+    ["book R1 3 7", "booked 2"],
+    ["book R1 9 10", "booked 3"],
+    ["book R1 6 7", "not free"],
+    ["list R1", "3-7, 7-9, 9-10"]
+  ],
+  "a stay has to fit between all the others": [
+    ["book R1 1 4", "booked 1"],
+    ["book R1 8 11", "booked 2"],
+    ["book R1 4 9", "not free"],
+    ["book R1 3 8", "not free"],
+    ["book R1 4 8", "booked 3"],
+    ["list R1", "1-4, 4-8, 8-11"]
+  ],
+  "rooms do not change each other": [
+    ["book R1 3 7", "booked 1"],
+    ["book R2 3 7", "booked 2"],
+    ["cancel 1", "cancelled"],
+    ["list R1", "empty"],
+    ["list R2", "3-7"]
+  ],
+  "a cancelled stay makes its nights free": [
+    ["book R1 3 7", "booked 1"],
+    ["book R1 7 9", "booked 2"],
+    ["cancel 1", "cancelled"],
+    ["list R1", "7-9"],
+    ["book R1 2 8", "not free"],
+    ["book R1 2 7", "booked 3"],
+    ["list R1", "2-7, 7-9"]
+  ],
+  "a number is used once": [
+    ["book R1 3 7", "booked 1"],
+    ["book R1 4 5", "not free"],
+    ["book R1 7 9", "booked 2"],
+    ["cancel 2", "cancelled"],
+    ["book R1 7 9", "booked 3"],
+    ["cancel 2", "no booking"],
+    ["cancel 99", "no booking"],
+    ["list R1", "3-7, 7-9"]
+  ],
+  "the list is sorted by day, as numbers": [
+    ["book R1 100 120", "booked 1"],
+    ["book R1 20 30", "booked 2"],
+    ["book R1 9 10", "booked 3"],
+    ["list R1", "9-10, 20-30, 100-120"]
+  ],
+  "a stay has at least one night": [
+    ["book R1 5 5", "invalid"],
+    ["book R1 7 5", "invalid"],
+    ["book R1 10 9", "invalid"],
+    ["list R1", "empty"],
+    ["book R1 9 10", "booked 1"]
+  ],
+  "an invalid command changes nothing": [
+    ["reserve R1 3 7", "invalid"],
+    ["book R1 3", "invalid"],
+    ["book R1 3 7 9", "invalid"],
+    ["cancel", "invalid"],
+    ["list", "invalid"],
+    ["list R1 R2", "invalid"],
+    ["list R1", "empty"],
+    ["book R1 3 7", "booked 1"]
+  ]
+}

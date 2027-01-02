@@ -95,10 +95,11 @@ describe('server', () => {
     assert.ok(docs.length > 0);
     for (const key of docs) assert.strictEqual((await fetch(`${base}/api/doc/${key}`)).status, 200, key);
   });
-  it('serves the AI-round practice page and its exercises', async () => {
+  it('serves the practice pages and their exercises', async () => {
     const { docs } = await (await fetch(base + '/api/state')).json();
-    assert.deepStrictEqual(['AI_ROUNDS', 'AI_HOLDS_4', 'AI_NOISE'].filter((key) => !docs.includes(key)), []);
+    assert.deepStrictEqual(['AI_ROUNDS', 'AI_HOLDS_4', 'AI_NOISE', 'LLD_DRILLS', 'LLD_QUEUE'].filter((key) => !docs.includes(key)), []);
     assert.match(await (await fetch(`${base}/api/doc/AI_ROUNDS`)).text(), /^# AI-round practice/);
+    assert.match(await (await fetch(`${base}/api/doc/LLD_DRILLS`)).text(), /^# Object-design drills/);
   });
   it('serves the critical-line drill, checks a line, and writes nothing', async () => {
     const before = fs.readdirSync(dir).sort().concat(tracker());

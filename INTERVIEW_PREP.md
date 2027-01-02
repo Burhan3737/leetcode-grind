@@ -50,13 +50,20 @@ Rate Limiter · URL Shortener · News Feed · Chat System · Uber/DoorDash Dispa
 
 ## 3. Low-Level Design (LLD / OOD) & Practical Coding
 
-### The 6-Step LLD Protocol
-1. **Clarify scope** (5 min): core operations and what is out of scope.
-2. **Core entities & enums** (8 min): clean domain nouns.
-3. **Relationships** (7 min): favor composition over inheritance.
-4. **Interfaces & method signatures** (10 min): clean contracts, SOLID principles.
-5. **Edge cases & concurrency** (8 min): locking, validation, integer cents for money.
-6. **Extension curveball** (7 min): show how your abstractions absorb a new requirement cleanly.
+### The 7-Step LLD Protocol
+1. **Scope** (5 min): core operations and what is out of scope.
+2. **Entities and relationships** (5 min): clean domain nouns, enums, and who owns whom. Favor composition over inheritance.
+3. **Interfaces** (8 min): public methods with clear contracts, SOLID principles.
+4. **Main path** (12 min): write the code for the most important operation, from start to end.
+5. **Trace** (5 min): follow one scenario through your code out loud, with real values.
+6. **Edge cases and concurrency** (5 min): validation, locking, integer cents for money.
+7. **Extension** (5 min, if asked): show how your classes take a new requirement.
+
+That is 45 minutes with the extension, and 40 without it. The split is our suggestion, not a company rule.
+
+Two ways to lose this round: you work on edge cases before the main path runs, or you go silent after a hint. When the interviewer gives a hint, say what you heard and what you will change.
+
+To train it, do the five small [object-design drills](practicals/lld-drills/README.md) (15-25 minutes each, with tests, in JS and Python).
 
 ### Multi-Level "Build Then Extend" Practicals (CodeSignal / Stripe / DoorDash / Instacart / Intuit)
 This repo includes 3 full 4-level timed practicals with tests in JS and Python:
