@@ -4,11 +4,12 @@
 //   code    the whole solution, with the token /*LINE*/ (JavaScript) or #LINE# (Python) alone on its line
 //   wrong   believable mistakes: lines.test.js checks that the tests catch every one of them
 // The code follows the worked solutions in PATTERNS.md. Comments that would give the line away are left out.
-// Keep the tests small: a line that loops forever costs the full time limit on every one of them.
+// Keep the tests small, and at most 8 per problem: the runner works on 4 at a time, and a line that loops forever
+// costs the full time limit on every one of them.
 module.exports = [
   {
     lc: '1',
-    prompt: 'No partner has been found for this number yet. Remember what a later number needs in order to find this one.',
+    prompt: 'No partner has been found yet. Remember this number, so that a later partner can find it and its position.',
     why: 'A later number looks up the value it is missing and wants an index back, so the map goes from value to index. Storing after the check also stops a number from pairing with itself.',
     spec: { io: 'function', fn: 'twoSum' },
     tests: [
@@ -18,6 +19,8 @@ module.exports = [
       { args: [[1, 5, 8, 3], 11], out: [2, 3] },
       { args: [[-3, 4, 3, 90], 0], out: [0, 2] },
       { args: [[0, 4, 3, 0], 0], out: [0, 3] },
+      { args: [[9, -3], 6], out: [0, 1] },
+      { args: [[0, -4], -4], out: [0, 1] },
     ],
     js: {
       code: `function twoSum(nums, target) {
@@ -161,6 +164,7 @@ module.exports = [
       { args: [[-2, 0, 0, 2, 2]], out: [[-2, 0, 2]] },
       { args: [[-2, -2, -2, 1, 1, 4]], out: [[-2, -2, 4], [-2, 1, 1]] },
       { args: [[1, -1, 0, -5, -4]], out: [[-1, 0, 1]] },
+      { args: [[2, 2, -2, 0, -4]], out: [[-4, 2, 2], [-2, 0, 2]] },
     ],
     js: {
       code: `function threeSum(nums) {
@@ -390,9 +394,9 @@ def minEatingSpeed(piles, h):
       { args: [[4, 5, 6, 7, 0, 1, 2]], out: 0 },
       { args: [[11, 13, 15, 17]], out: 11 },
       { args: [[2, 1]], out: 1 },
-      { args: [[1, 2]], out: 1 },
-      { args: [[5, 1, 2, 3, 4]], out: 1 },
-      { args: [[2, 3, 4, 5, 1]], out: 1 },
+      { args: [[7, 1, 2, 4, 5]], out: 1 },
+      { args: [[7, 8, -4, -2, 1, 5]], out: -4 },
+      { args: [[6, 8, 12, 14, 1, 5]], out: 1 },
       { args: [[7]], out: 7 },
     ],
     js: {
@@ -439,6 +443,8 @@ def minEatingSpeed(piles, h):
       { args: [[[1, 4], [0, 4]]], out: [[0, 4]] },
       { args: [[[1, 4], [2, 3], [3, 8]]], out: [[1, 8]] },
       { args: [[[5, 6]]], out: [[5, 6]] },
+      { args: [[[1, 2], [4, 6], [5, 9]]], out: [[1, 2], [4, 9]] },
+      { args: [[[7, 9], [1, 6], [8, 10], [1, 6], [7, 11]]], out: [[1, 6], [7, 11]] },
     ],
     js: {
       code: `function merge(intervals) {
@@ -455,7 +461,7 @@ def minEatingSpeed(piles, h):
   return merged;
 }`,
       answer: 'last[1] = Math.max(last[1], end);',
-      wrong: ['last[1] = end;', 'last[1] = Math.min(last[1], end);', 'last[1] = Math.max(last[1], start);'],
+      wrong: ['last[1] = end;', 'merged[0][1] = Math.max(merged[0][1], end);', 'last[1] = Math.min(last[1], end);', 'last[1] = Math.max(last[1], start);'],
     },
     py: {
       code: `def merge(intervals):
@@ -469,7 +475,7 @@ def minEatingSpeed(piles, h):
             merged.append([start, end])        # gap (or the very first one): start a new interval
     return merged`,
       answer: 'last[1] = max(last[1], end)',
-      wrong: ['last[1] = end', 'last[1] = min(last[1], end)', 'last[1] = max(last[1], start)'],
+      wrong: ['last[1] = end', 'merged[0][1] = max(merged[0][1], end)', 'last[1] = min(last[1], end)', 'last[1] = max(last[1], start)'],
     },
   },
   {
@@ -480,11 +486,12 @@ def minEatingSpeed(piles, h):
     tests: [
       { args: [[[1, 2], [2, 3], [3, 4], [1, 3]]], out: 1 },
       { args: [[[1, 2], [1, 2], [1, 2]]], out: 2 },
-      { args: [[[1, 2], [2, 3]]], out: 0 },
+      { args: [[[1, 6], [6, 7]]], out: 0 },
       { args: [[[1, 10], [2, 3], [4, 5]]], out: 1 },
       { args: [[[1, 100], [11, 22], [1, 11], [2, 12]]], out: 2 },
       { args: [[[1, 5], [4, 7], [6, 12]]], out: 1 },
       { args: [[[8, 12], [1, 9], [-5, 2]]], out: 1 },
+      { args: [[[0, 6], [5, 6], [3, 5]]], out: 1 },
     ],
     js: {
       code: `function eraseOverlapIntervals(intervals) {
@@ -576,9 +583,10 @@ def minEatingSpeed(piles, h):
     tests: [
       { args: [[[2, 1, 1], [1, 1, 0], [0, 1, 1]]], out: 4 },
       { args: [[[2, 1, 1], [0, 1, 1], [1, 0, 1]]], out: -1 },
-      { args: [[[2, 1], [1, 1]]], out: 2 },
+      { args: [[[2, 1], [2, 1], [1, 1]]], out: 2 },
       { args: [[[2, 1, 1, 1]]], out: 3 },
-      { args: [[[2, 1, 2]]], out: 1 },
+      { args: [[[1, 1, 1, 1], [1, 2, 1, 1], [2, 1, 2, 1]]], out: 3 },
+      { args: [[[1, 2], [1, 1]]], out: 2 },
       { args: [[[0, 2]]], out: 0 },
       { args: [[[1]]], out: -1 },
     ],
@@ -739,6 +747,7 @@ def findOrder(numCourses, prerequisites):
       { args: [[[1, 0, 1, 1], [0, 1, 1, 0], [1, 1, 1, 1], [1, 0, 1, 1]]], out: 1 },
       { args: [[[1, 0, 0, 1], [0, 1, 1, 0], [0, 1, 1, 1], [1, 0, 1, 1]]], out: 1 },
       { args: [[[1, 1, 0, 1], [1, 1, 1, 0], [0, 1, 1, 1], [1, 0, 1, 1]]], out: 1 },
+      { args: [[[1, 0, 1, 1], [0, 1, 1, 1], [1, 1, 1, 1], [1, 1, 1, 1]]], out: 1 },
       { args: [[[1]]], out: 1 },
     ],
     js: {
@@ -822,6 +831,7 @@ def findOrder(numCourses, prerequisites):
       { args: [[1]], out: 1 },
       { args: [[3, -1, 3]], out: 5 },
       { args: [[-1, 0, -2]], out: 0 },
+      { args: [[1, 3]], out: 4 },
     ],
     js: {
       code: `function maxSubArray(nums) {
@@ -906,12 +916,13 @@ def findOrder(numCourses, prerequisites):
     spec: { io: 'function', fn: 'longestCommonSubsequence' },
     tests: [
       { args: ['abcde', 'ace'], out: 3 },
-      { args: ['abc', 'abc'], out: 3 },
+      { args: ['acbb', 'b'], out: 1 },
       { args: ['abc', 'def'], out: 0 },
       { args: ['aaaa', 'aa'], out: 2 },
       { args: ['aa', 'aaaa'], out: 2 },
-      { args: ['ab', 'ba'], out: 1 },
-      { args: ['bsbininm', 'jmjkbkjkv'], out: 1 },
+      { args: ['a', 'aab'], out: 1 },
+      { args: ['cc', 'cc'], out: 2 },
+      { args: ['acc', 'ccac'], out: 2 },
     ],
     js: {
       code: `function longestCommonSubsequence(text1, text2) {
@@ -1005,10 +1016,11 @@ def findOrder(numCourses, prerequisites):
       { args: [[2, 3, 1, 1, 4]], out: true },
       { args: [[3, 2, 1, 0, 4]], out: false },
       { args: [[2, 0, 0]], out: true },
-      { args: [[0]], out: true },
       { args: [[1, 0, 1, 0]], out: false },
-      { args: [[4, 0, 0, 0, 1]], out: true },
+      { args: [[2, 3, 0, 0, 0, 2]], out: false },
       { args: [[2, 3, 0, 0, 0]], out: true },
+      { args: [[2, 0, 1, 0]], out: true },
+      { args: [[3, 1, 0, 0]], out: true },
     ],
     js: {
       code: `function canJump(nums) {
@@ -1020,7 +1032,7 @@ def findOrder(numCourses, prerequisites):
   return true;
 }`,
       answer: 'reach = Math.max(reach, i + nums[i]);',
-      wrong: ['reach = i + nums[i];', 'reach += nums[i];', 'reach = Math.max(reach, nums[i]);', 'reach = Math.max(reach, i + nums[i] + 1);'],
+      wrong: ['reach = i + nums[i];', 'if (nums[i] > reach) reach = i + nums[i];', 'if (nums[i] > 0) reach = i + nums[i];', 'reach += nums[i];', 'reach = Math.max(reach, nums[i]);', 'reach = Math.max(reach, i + nums[i] + 1);'],
     },
     py: {
       code: `def canJump(nums):
@@ -1031,7 +1043,7 @@ def findOrder(numCourses, prerequisites):
         #LINE#
     return True`,
       answer: 'reach = max(reach, i + nums[i])',
-      wrong: ['reach = i + nums[i]', 'reach += nums[i]', 'reach = max(reach, nums[i])', 'reach = max(reach, i + nums[i] + 1)'],
+      wrong: ['reach = i + nums[i]', 'if nums[i] > reach: reach = i + nums[i]', 'if nums[i] > 0: reach = i + nums[i]', 'reach += nums[i]', 'reach = max(reach, nums[i])', 'reach = max(reach, i + nums[i] + 1)'],
     },
   },
   {
@@ -1043,6 +1055,8 @@ def findOrder(numCourses, prerequisites):
       { args: [['set', 'foo', 'bar', 1], ['get', 'foo', 1], ['get', 'foo', 3], ['set', 'foo', 'bar2', 4], ['get', 'foo', 4], ['get', 'foo', 5]], out: [null, 'bar', 'bar', null, 'bar2', 'bar2'] },
       { args: [['set', 'a', 'x', 10], ['set', 'a', 'y', 20], ['get', 'a', 5], ['get', 'a', 10], ['get', 'a', 15], ['get', 'a', 25]], out: [null, null, '', 'x', 'x', 'y'] },
       { args: [['get', 'none', 1]], out: [''] },
+      { args: [['set', 'b', 'u', 1], ['set', 'b', 'v', 5], ['set', 'b', 'w', 7], ['get', 'b', 2], ['get', 'b', 6]], out: [null, null, null, 'u', 'v'] },
+      { args: [['set', 'c', 'x', 3], ['get', 'c', 2], ['get', 'c', 0]], out: [null, '', ''] },
       { args: [['set', 'k', 'p', 1], ['set', 'k', 'q', 2], ['set', 'k', 'r', 3], ['set', 'k', 's', 4], ['get', 'k', 2], ['get', 'k', 3], ['get', 'k', 9]], out: [null, null, null, null, 'q', 'r', 's'] },
     ],
     js: {

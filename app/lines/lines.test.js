@@ -69,34 +69,36 @@ const SAME = {
 // more lines that must fail: doing nothing, answers written for the first test only, and other slips
 const MORE_WRONG = {
   js: {
-    1: [';', 'return [0, 1];', 'seen.set(nums[i], i + 1);'],
+    1: [';', 'if (nums[i] <= target) seen.set(nums[i], i);', 'return [0, 1];', 'seen.set(nums[i], i + 1);'],
     424: ['while (right - left + 1 - maxCount > k + 1) {'],
+    15: ['if (triplets.length > 0 && nums[i] <= 0) {', 'if (triplets.length > 0) {'],
     560: [';', 'count += seen.get(prefix) || 0;', 'count += seen.get(prefix - k) || 1;'],
-    56: [';', 'merged.push([start, end]);', 'last[1] = last[1] + end;'],
-    435: [';', 'intervals.reverse();'],
+    56: [';', 'last[1] = Math.max(merged[0][1], end);', 'if (start !== last[0]) last[1] = Math.max(last[1], end);', 'merged.push([start, end]);', 'last[1] = last[1] + end;'],
+    435: [';', 'intervals.reverse();', 'intervals.sort((a, b) => (a[0] + a[1]) - (b[0] + b[1]));'],
     253: [';', 'events.sort((a, b) => a[1] - b[1]);', 'events.sort((a, b) => b[0] - a[0] || a[1] - b[1]);'],
     994: [';'],
-    547: [';', 'parent[a] = b;', 'parent[a] = rootB;'],
-    53: [';', 'cur = x;', 'cur = Math.max(x, best + x);'],
+    547: [';', 'parent[a] = b;', 'parent[a] = rootB;', 'parent[b] = Math.min(rootA, rootB);'],
+    53: [';', 'cur = x;', 'cur = Math.max(x, best + x);', 'cur = cur > 1 ? cur + x : x;'],
     416: ['for (let s = target; s >= x; s -= 2) {', 'for (let s = target; s >= x + 1; s--) {'],
-    1143: [';', 'dp[i][j] = 1;', 'dp[i][j] = 1 + dp[i][j];'],
+    1143: [';', 'dp[i][j] = 1;', 'dp[i][j] = 1 + dp[i][j];', 'dp[i][j] = 1 + Math.min(dp[i - 1][j], dp[i][j - 1]);'],
     78: [';', 'res.push(path.length);'],
-    55: [';', 'reach = Math.max(reach, i + nums[i] - 1);', 'reach = Math.max(reach, i + 1);', 'return true;', 'reach = nums.length;'],
+    55: [';', 'if (nums[i] >= reach) reach = i + nums[i];', 'if (nums[i] > 1) reach = i + nums[i];', 'reach = Math.max(reach, i + nums[i] - 1);', 'reach = Math.max(reach, i + 1);', 'if (i + nums[i] > reach) reach += nums[i];', 'return true;', 'reach = nums.length;'],
   },
   py: {
-    1: ['pass', 'return [0, 1]', 'seen[nums[i]] = i + 1'],
+    1: ['pass', 'if nums[i] <= target: seen[nums[i]] = i', 'return [0, 1]', 'seen[nums[i]] = i + 1'],
     424: ['while right - left + 1 - maxCount > k + 1:'],
     416: ['for s in range(target, x - 1, -2):', 'for s in range(target, 0, -1):', 'for s in range(target, x + 1, -1):'],
+    15: ['if triplets and nums[i] <= 0:', 'if triplets:'],
     560: ['pass', 'count += seen.get(prefix, 0)', 'count += seen.get(prefix - k, 1)'],
-    56: ['pass', 'merged.append([start, end])'],
-    435: ['pass', 'sorted(intervals, key=lambda iv: iv[1])', 'intervals.reverse()'],
+    56: ['pass', 'last[1] = max(merged[0][1], end)', 'if start != last[0]: last[1] = max(last[1], end)', 'merged.append([start, end])'],
+    435: ['pass', 'sorted(intervals, key=lambda iv: iv[1])', 'intervals.reverse()', 'intervals.sort(key=lambda iv: iv[0] + iv[1])', 'intervals.sort(key=sum)'],
     253: ['pass', 'events.sort(reverse=True)', 'events.sort(key=lambda e: e[1])'],
     994: ['pass'],
-    547: ['pass', 'parent[a] = b', 'parent[a] = rootB'],
-    53: ['pass', 'cur = x', 'cur = max(x, best + x)'],
-    1143: ['pass', 'dp[i][j] = 1'],
+    547: ['pass', 'parent[a] = b', 'parent[a] = rootB', 'parent[b] = min(rootA, rootB)'],
+    53: ['pass', 'cur = x', 'cur = max(x, best + x)', 'cur = cur + x if cur > 1 else x'],
+    1143: ['pass', 'dp[i][j] = 1', 'dp[i][j] = 1 + min(dp[i - 1][j], dp[i][j - 1])'],
     78: ['pass', 'res.append(len(path))'],
-    55: ['pass', 'reach = max(reach, i + nums[i] - 1)', 'return True', 'reach = len(nums)'],
+    55: ['pass', 'if nums[i] >= reach: reach = i + nums[i]', 'if nums[i] > 1: reach = i + nums[i]', 'reach = max(reach, i + nums[i] - 1)', 'if i + nums[i] > reach: reach += nums[i]', 'return True', 'reach = len(nums)'],
   },
 };
 
@@ -146,6 +148,7 @@ describe('bank', () => {
       }
       assert.doesNotMatch(e.prompt, /[=<>[\](){}+*`]/, e.lc);
       assert.ok(e.why.length > 40, e.lc);
+      assert.ok(e.tests.length >= 3 && e.tests.length <= 8, `${e.lc}: an endless loop costs the time limit on every test`);
     }
   });
   for (const lang of LANGS) {
@@ -246,16 +249,30 @@ describe('check', () => {
       assert.ok(children.every((c) => c.exitCode !== null || c.signalCode !== null), 'a process is still running');
     });
     it(`${lang}: a huge print or a huge result does no harm`, async () => {
-      const loud = await check(lang, '78', js ? 'for (let i = 0; i < 1e4; i++) console.log("x".repeat(1000)); res.push([...path]);' : 'print("x" * 10**5); res.append(path[:])');
+      const loud = await check(lang, '78', js ? 'console.log("x".repeat(1e5)); res.push([...path]);' : 'print("x" * 10**5); res.append(path[:])');
       assert.strictEqual(loud.status, 'pass');
-      if (!js) assert.match((await check('py', '78', 'print("x" * 10**7); res.append(path[:])')).message, /too large/);
-      const big = await check(lang, '78', js ? 'res.push("x".repeat(1e5));' : 'res.append("x" * 10**5)');
+      if (!js) assert.match((await check('py', '78', 'if len(path) == 3: print("x" * 8500000)')).message, /too large/);   // printed once
+      const big = await check(lang, '78', js ? 'res.push("x".repeat(3000));' : 'res.append("x" * 3000)');
       assert.strictEqual(big.status, 'wrong');
       assert.ok(!('got' in big.failing));
       assert.match(big.message, /too long/);
       assert.ok(JSON.stringify(big).length < 3000);
     });
   }
+  it('js: a block line without its { says so, and a function the sandbox lacks is named as such', async () => {
+    const open = await check('js', '739', 'while (waiting.length && temperatures[today] > temperatures[waiting.at(-1)])');
+    assert.strictEqual(open.status, 'syntax');
+    assert.match(open.message, /^SyntaxError: .* This line has to open the block with \{\.$/);
+    noSecrets(open);
+    // a line that has its {, or a blank that opens no block, gets no such hint
+    for (const [lc, line] of [['739', 'while (waiting.length && ) {'], ['78', 'res.push(path.slice(;']]) {
+      const r = await check('js', lc, line);
+      assert.strictEqual(r.status, 'syntax');
+      assert.doesNotMatch(r.message, /open the block/);
+    }
+    assert.match((await check('js', '78', 'res.push(structuredClone(path));')).message, /^structuredClone is not available here\. .*\(line 5\)$/);
+    assert.match((await check('js', '78', 'res.push(copyOf(path));')).message, /^ReferenceError: copyOf is not defined \(line 5\)$/);
+  });
   it('the line is put in as it is: no replacement patterns, no second blank, no way out of the sandbox', async () => {
     assert.ok(fill('js', entry('78'), "$& $' $1 /*LINE*/").includes("    $& $' $1 /*LINE*/\n"));
     for (const line of ['/*LINE*/', '} function subsets() {', '}}} const x = {', 'process.exit(0);', 'require("fs").writeFileSync("x", "y");']) {

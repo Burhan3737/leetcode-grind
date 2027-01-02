@@ -65,6 +65,11 @@ function shortError(text) {
   const at = [...String(text).matchAll(/File "solution\.py", line (\d+)/g)].pop();
   return at && !/\(line \d+\)$/.test(message) ? `${message} (line ${at[1]})` : message;
 }
+// a function that Node has but the sandbox does not, such as structuredClone: say so, it is no typing mistake
+const noSuchHere = (message) => message.replace(/^ReferenceError: (\w+) is not defined/, (m, name) => (name in globalThis ? `${name} is not available here. Write it with plain JavaScript.` : m));
+// A JavaScript line that should open a block but has no { gives an error far below it. The closing } is on the
+// screen, so the hint gives nothing away.
+const missingBrace = (lang, entry, line) => lang === 'js' && entry.js.answer.endsWith('{') && line.split('{').length <= line.split('}').length;
 
 const noLine = (line) => typeof line !== 'string' || !line.trim();
 function refusal(lang, entry, line) {
@@ -91,11 +96,13 @@ async function check(lang, lc, line, { reveal = false } = {}) {
   if (i === -1) return result({ ok: true, status: 'pass' });
   const bad = graded[i];
   if (lang === 'py' && !pyCommand()) return result({ ok: false, status: 'no-python', message: bad.error });
-  if (bad.status === 'error' && bad.error.startsWith('Your code does not run: ')) return result({ ok: false, status: 'syntax', message: shortError(bad.error) });
+  if (bad.status === 'error' && bad.error.startsWith('Your code does not run: ')) {
+    return result({ ok: false, status: 'syntax', message: shortError(bad.error) + (missingBrace(lang, entry, line) ? ' This line has to open the block with {.' : '') });
+  }
   const failing = { args: entry.tests[i].args, expected: entry.tests[i].out };
   let message = 'The result is wrong for this input.';
   if (bad.status === 'tle') message = `No result after ${LIMIT_MS / 1000} seconds for this input. Does the loop ever end?`;
-  else if (bad.status === 'error') message = shortError(bad.error);
+  else if (bad.status === 'error') message = noSuchHere(shortError(bad.error));
   else if (JSON.stringify(bad.got).length <= MAX_GOT) failing.got = bad.got;
   else message = 'The result is wrong for this input, and too long to show.';
   return result({ ok: false, status: bad.status, failing, message });
