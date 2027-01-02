@@ -13,7 +13,7 @@ if (rows.length === 0) {
   process.exit(0);
 }
 
-const { due, patterns, totals } = analyze(rows, now);
+const { due, patterns, totals, misses } = analyze(rows, now);
 
 if (due.length === 0) {
   console.log('REVIEW QUEUE: empty. Pick your next Must-Do problem in the web app (http://localhost:4321).\n');
@@ -31,6 +31,9 @@ console.log('\nBY PATTERN (green / total). Anything under 50% green is a weak sp
 for (const p of patterns) {
   const flag = p.pct < 50 ? '  <-- WEAK' : '';
   console.log(`  ${p.pattern.padEnd(15)} ${p.G}/${p.total}  (${p.pct}%)${flag}`);
+}
+if (misses.tagged > 0) {
+  console.log(`\nRECENT MISSES (last ${misses.window} yellow/red): ${misses.counts.map((c) => `${c.id} ${c.count}`).join(', ')}`);
 }
 console.log(`\nTODAY: ${totals.todayAttempts} attempts logged, ${totals.todayMinutes} minutes of solving.`);
 console.log('Web app: node app/server.js  ->  http://localhost:4321\n');

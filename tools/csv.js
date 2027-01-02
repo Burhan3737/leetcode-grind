@@ -3,9 +3,15 @@ const fs = require('fs');
 const path = require('path');
 
 const ROOT = path.join(__dirname, '..');
-const TRACKER = path.join(ROOT, 'tracker.csv');
-const CONFIG = path.join(ROOT, 'tools', 'config.json');
-const HEADER = ['date', 'day', 'lc', 'name', 'pattern', 'diff', 'minutes', 'result', 'insight'];
+// GRIND_DATA (used by the tests) keeps these personal files in one other folder, so your own are never touched.
+const DATA = process.env.GRIND_DATA ? path.resolve(process.env.GRIND_DATA) : '';
+if (DATA) fs.mkdirSync(DATA, { recursive: true });
+const TRACKER = path.join(DATA || ROOT, 'tracker.csv');
+const CONFIG = DATA ? path.join(DATA, 'config.json') : path.join(ROOT, 'tools', 'config.json');
+const PROGRESS = path.join(DATA || ROOT, 'progress.json');
+const NOTES_DIR = path.join(DATA || ROOT, 'notes');
+const HEADER = ['date', 'day', 'lc', 'name', 'pattern', 'diff', 'minutes', 'result', 'insight', 'mistake'];
+const OLD_HEADER = HEADER.slice(0, -1).join(',');   // trackers written before the mistake column
 
 // Whole-file parser: a quoted field may contain commas, "" and NEWLINES (e.g. code pasted into an insight),
 // so records can't be found by splitting on line breaks.
@@ -42,9 +48,26 @@ function readRows() {
   });
 }
 
+// Name the new column in an old tracker. Only that exact first line is replaced and every other byte is kept; the new
+// file is written beside it and renamed over it, so a crash can't leave half a tracker.
+function upgradeHeader() {
+  const data = fs.readFileSync(TRACKER);
+  const newline = data.indexOf('\n');
+  let end = newline === -1 ? data.length : newline;
+  if (data[end - 1] === 13) end--;   // CRLF
+  if (data.subarray(0, end).toString('utf8') !== OLD_HEADER) return;
+  const temp = TRACKER + '.tmp';
+  fs.writeFileSync(temp, Buffer.concat([Buffer.from(HEADER.join(',')), data.subarray(end)]));
+  fs.renameSync(temp, TRACKER);
+}
+
 function appendRow(row) {
   if (!fs.existsSync(TRACKER)) fs.writeFileSync(TRACKER, HEADER.join(',') + '\n');
-  fs.appendFileSync(TRACKER, HEADER.map((h) => esc(row[h])).join(',') + '\n');
+  else upgradeHeader();
+  const text = fs.readFileSync(TRACKER, 'utf8');
+  const gap = text && !text.endsWith('\n') ? '\n' : '';   // edited by hand: don't glue the row onto the last line
+  const saved = { ...row, mistake: row.result === 'G' ? '' : row.mistake };   // a green attempt has nothing to explain
+  fs.appendFileSync(TRACKER, gap + HEADER.map((h) => esc(saved[h])).join(',') + '\n');
 }
 
 // Local date as YYYY-MM-DD (not UTC, so late-night sessions log to the right day)
@@ -73,7 +96,7 @@ function readConfig() {
   if (!fs.existsSync(CONFIG)) {
     const fresh = { start: addDays(today(), 1), language: 'js' };
     fs.writeFileSync(CONFIG, JSON.stringify(fresh, null, 2) + '\n');
-    console.log(`Created tools/config.json: Day 1 is ${fresh.start}. Edit it to change your start date or language.`);
+    console.log(`Created ${DATA ? CONFIG : 'tools/config.json'}: Day 1 is ${fresh.start}. Edit it to change your start date or language.`);
   }
   return JSON.parse(fs.readFileSync(CONFIG, 'utf8'));
 }
@@ -87,4 +110,4 @@ function dayNumber(ymd) {
   return daysBetween(start, ymd) + 1;
 }
 
-module.exports = { ROOT, TRACKER, readRows, appendRow, today, addDays, daysBetween, dayNumber, readConfig, saveConfig };
+module.exports = { ROOT, TRACKER, CONFIG, PROGRESS, NOTES_DIR, readRows, appendRow, today, addDays, daysBetween, dayNumber, readConfig, saveConfig };

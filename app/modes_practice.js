@@ -6,6 +6,7 @@ const {
   DIFF, findProblem, answerKey, history, noteOf, codeOf, readRowsSafe, language, progress, transcript, mergeMet, checkList,
   weakProblems, getCatalog, RESULT_WORDS,
 } = require('./mode_kit');
+const { MISTAKES } = require('../tools/mistakes');
 
 function categoryOf(id) {
   return getCatalog().categories.find((c) => c.id === id) || null;
@@ -229,14 +230,14 @@ const RESCUE_TARGETS = [
   { id: 'variant', label: 'Solve a near-variant you have not seen' },
   { id: 'code', label: 'Correct code from a blank page' },
 ];
-const FAILURE_TYPES = ['pattern', 'insight', 'implementation', 'edge-cases', 'complexity', 'speed'];
+const FAILURE_TYPES = MISTAKES.map((m) => m.id);
 
 function weakList(limit) {
   const lines = [];
   for (const w of weakProblems().slice(0, limit)) {
     const logs = w.logs.map((r) => {
       const note = noteOf(r.insight);
-      return `${r.date} ${r.result} ${r.minutes}min${note ? ` "${note.slice(0, 120)}"` : ''}`;
+      return `${r.date} ${r.result} ${r.minutes}min${r.mistake ? ` mistake: ${r.mistake}` : ''}${note ? ` "${note.slice(0, 120)}"` : ''}`;
     }).join('; ');
     lines.push(`- ${w.lc}. ${w.name} [${w.pattern}, last ${w.last}]: ${logs}`);
     const code = codeOf((w.logs[w.logs.length - 1] || {}).insight, 400);

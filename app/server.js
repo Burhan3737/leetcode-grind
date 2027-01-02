@@ -13,7 +13,8 @@ const { spawn } = require('child_process');
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
-const { ROOT, readRows, appendRow, today, dayNumber, readConfig, saveConfig } = require('../tools/csv');
+const { ROOT, PROGRESS, readRows, appendRow, today, dayNumber, readConfig, saveConfig } = require('../tools/csv');
+const { MISTAKES, isMistake, unknownMistake } = require('../tools/mistakes');
 const { analyze } = require('../tools/schedule');
 const { parseRoadmap, parseSolved } = require('./roadmap');
 const { getCatalog } = require('./catalog');
@@ -117,7 +118,6 @@ function lanAddresses() {
   };
   return out.sort((a, b) => rank(a.name) - rank(b.name));
 }
-const PROGRESS = path.join(ROOT, 'progress.json');
 const DOCS = {
   README: 'README.md',
   INTERVIEW_PREP: 'INTERVIEW_PREP.md',
@@ -170,6 +170,7 @@ function state() {
     progress: readProgress(),
     notes: notes.readAll(),
     patternList: PATTERNS,
+    mistakes: MISTAKES,
     docs: Object.keys(DOCS).filter((k) => fs.existsSync(path.join(ROOT, DOCS[k]))),
   };
 }
@@ -223,6 +224,7 @@ function validateLog(b) {
   if (!/^\d+$/.test(String(b.minutes ?? '')) || Number(b.minutes) > 600) errors.push('Minutes must be a whole number up to 600.');
   if (!/^[GYR]$/.test(b.result || '')) errors.push('Pick a result: G, Y or R.');
   if (!String(b.insight || '').trim()) errors.push('Write the one-line insight. It is the part you will remember.');
+  if (b.mistake != null && b.mistake !== '' && !isMistake(b.mistake)) errors.push(unknownMistake(b.mistake));   // optional
   return errors;
 }
 
@@ -295,6 +297,7 @@ const server = http.createServer(async (req, res) => {
       appendRow({
         date, day: dayNumber(date), lc: String(b.lc), name: String(b.name).trim(), pattern: b.pattern,
         diff: b.diff, minutes: String(b.minutes), result: b.result, insight: String(b.insight).trim(),
+        mistake: b.mistake,
       });
       return send(res, 200, state());
     }

@@ -67,7 +67,7 @@ function attemptLog() {
   if (!rows.length) return '(nothing logged yet)';
   return rows.map((r) => {
     const note = noteOf(r.insight);
-    return `${r.date} | ${r.lc}. ${r.name} | ${r.pattern} | ${r.diff} | ${r.minutes} min | ${RESULT_WORDS[r.result] || r.result}${note ? ` | "${note.slice(0, 100)}"` : ''}`;
+    return `${r.date} | ${r.lc}. ${r.name} | ${r.pattern} | ${r.diff} | ${r.minutes} min | ${RESULT_WORDS[r.result] || r.result}${r.mistake ? ` | mistake: ${r.mistake}` : ''}${note ? ` | "${note.slice(0, 100)}"` : ''}`;
   }).join('\n');
 }
 
@@ -117,7 +117,7 @@ their data: look it up. Answer what was asked: don't tack prep advice or reminde
 WHERE THEY ARE
 ${progress()}${aboutMeBlock()}
 
-THEIR FULL ATTEMPT LOG (date | problem | pattern | difficulty | minutes | result | their note)
+THEIR FULL ATTEMPT LOG (date | problem | pattern | difficulty | minutes | result | mistake tag, if any | their note)
 ${attemptLog()}
 
 THE PROBLEM CATALOG (pattern id: LeetCode numbers, * = Must Do)

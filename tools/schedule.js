@@ -7,6 +7,7 @@
 //   G twice in a row -> retired (you own it)
 //   Easy solved G on the first try -> retired immediately
 const { addDays, daysBetween } = require('./csv');
+const { recentMisses } = require('./mistakes');
 
 function analyze(rows, now) {
   const byLc = new Map();
@@ -51,6 +52,7 @@ function analyze(rows, now) {
     problems,
     due,
     patterns,
+    misses: recentMisses(rows),
     totals: {
       unique: problems.length,
       attempts: rows.length,

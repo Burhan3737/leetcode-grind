@@ -6,9 +6,8 @@
 // round-trips. A file with no section comments at all is read as one block of day notes.
 const fs = require('fs');
 const path = require('path');
-const { ROOT, dayNumber } = require('./csv');
+const { NOTES_DIR: DIR, dayNumber } = require('./csv');
 
-const DIR = path.join(ROOT, 'notes');
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
 const KEY_RE = /^(day|lc-\d+)$/;
 const MARK_RE = /^<!--\s*section:\s*(\S+)\s*-->\s*$/;

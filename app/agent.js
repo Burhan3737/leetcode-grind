@@ -11,7 +11,7 @@ const fs = require('fs');
 const path = require('path');
 const os = require('os');
 const { spawn, execFile } = require('child_process');
-const { ROOT } = require('../tools/csv');
+const { ROOT, CONFIG } = require('../tools/csv');
 const { MODES, TARGETS, TARGET_IDS, CAPS, DIFF, findProblem } = require('./modes');
 const { drawing } = require('./draw/guide');   // what a mode is told about drawing (the page runs and shows the drawings)
 
@@ -118,7 +118,7 @@ const META_CLOSE = '</meta>';
 
 function agentConfig(mode) {
   let cfg = {};
-  try { cfg = JSON.parse(fs.readFileSync(path.join(ROOT, 'tools', 'config.json'), 'utf8')); } catch { /* defaults */ }
+  try { cfg = JSON.parse(fs.readFileSync(CONFIG, 'utf8')); } catch { /* defaults */ }
   let effort = mode && EFFORTS.includes(mode.effort) ? mode.effort : 'medium';
   if (EFFORTS.includes(cfg.agentEffort)) effort = cfg.agentEffort;
   return { model: String(cfg.agentModel || cfg.grillModel || ''), effort };

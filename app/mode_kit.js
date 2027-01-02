@@ -2,7 +2,7 @@
 // and small helpers every mode uses.
 const fs = require('fs');
 const path = require('path');
-const { ROOT, readRows, readConfig, today, dayNumber } = require('../tools/csv');
+const { ROOT, CONFIG, readRows, readConfig, today, dayNumber } = require('../tools/csv');
 const { analyze } = require('../tools/schedule');
 const { parseRoadmap } = require('./roadmap');
 const { getCatalog, findCatalogProblem } = require('./catalog');
@@ -80,7 +80,7 @@ function history(lc) {
   const rows = readRows().filter((r) => r.lc === String(lc));
   rows.forEach((r, i) => {
     const note = noteOf(r.insight);
-    lines.push(`- ${r.date}: ${RESULT_WORDS[r.result] || r.result}, ${r.minutes} min${note ? `, wrote: "${note}"` : ''}`);
+    lines.push(`- ${r.date}: ${RESULT_WORDS[r.result] || r.result}, ${r.minutes} min${r.mistake ? `, mistake: ${r.mistake}` : ''}${note ? `, wrote: "${note}"` : ''}`);
     const code = i === rows.length - 1 ? codeOf(r.insight, 1500) : '';   // the latest attempt's code, if they logged any
     if (code) lines.push(`  Code they wrote in that attempt:\n\`\`\`\n${code}\n\`\`\``);
   });
@@ -177,7 +177,7 @@ function weakProblems() {
 // on its own, without the folder it is in. Only existing paths count, at most 5, and never a drive root or your whole
 // home folder.
 function configuredFolders() {
-  try { return JSON.parse(fs.readFileSync(path.join(ROOT, 'tools', 'config.json'), 'utf8')).agentFolders; } catch { return []; }
+  try { return JSON.parse(fs.readFileSync(CONFIG, 'utf8')).agentFolders; } catch { return []; }
 }
 function agentFolders(list = configuredFolders()) {
   if (!Array.isArray(list)) return [];

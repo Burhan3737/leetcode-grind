@@ -1,6 +1,8 @@
 # ---- Personal progress: everyone's own, never committed ----
 # Your attempt log (Log button / node tools/log.js)
 tracker.csv
+# left behind only if the log's header upgrade is interrupted
+tracker.csv.tmp
 # Checked-off tasks in the app
 progress.json
 # Journal notes, one file per day
