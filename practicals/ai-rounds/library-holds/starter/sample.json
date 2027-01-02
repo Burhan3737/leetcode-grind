@@ -1,0 +1,11 @@
+{
+  "today": 12,
+  "holds": [
+    { "id": 1, "member": "Omar", "book": "Night Trains", "branch": "South", "placed": 2, "until": 9 },
+    { "id": 4, "member": "Priya", "book": "River Maps", "branch": "South", "placed": 10, "until": 17 },
+    { "id": 5, "member": "Tomas", "book": "Salt and Stone", "branch": "North", "placed": 11, "until": 18 },
+    { "id": 7, "member": "Lena", "book": "River Maps", "branch": "North", "placed": 9, "until": 12 },
+    { "id": 8, "member": "Omar", "book": "River Maps", "branch": "North", "placed": 10, "until": 20 },
+    { "id": 9, "member": "Yara", "book": "Night Trains", "branch": "North", "placed": 12, "until": 19 }
+  ]
+}

@@ -527,6 +527,7 @@ const TRACKS = [
           'Ask the AI for an implementation plan and critique edge cases before generating code',
           'Work in small checkpoints and run tests after every change',
           'Read every generated line critically and narrate any AI bug you catch out loud',
+          'Practise with both kinds of assistant, one that only explains and one that writes code (exercises on the Learn page)',
         ],
       },
       {
@@ -540,6 +541,7 @@ const TRACKS = [
           'Binary-search the failure (stack trace, assertions, targeted logs) rather than guessing',
           'Fix the root cause, not the symptom, and add a regression test',
           'PR review checklist: edge cases, null/empty, off-by-one, hidden O(n²), concurrency, security',
+          'Fix the tickets of one small app and explain each root cause out loud (exercises on the Learn page)',
         ],
       },
       {

@@ -682,13 +682,34 @@ const DOC_FILES = {
   'INTERVIEW_PREP.md': 'INTERVIEW_PREP', 'PATTERNS.md': 'PATTERNS', 'COMPANY_INTEL.md': 'COMPANY_INTEL',
   'INTERVIEW_PLAYBOOK.md': 'INTERVIEW_PLAYBOOK', 'OA_PLATFORMS.md': 'OA_PLATFORMS', 'JS_SURVIVAL_KIT.md': 'JS_SURVIVAL_KIT',
   'PYTHON_SURVIVAL_KIT.md': 'PYTHON_SURVIVAL_KIT', 'RESEARCH.md': 'RESEARCH', 'README.md': 'README', 'ROADMAP.md': 'ROADMAP',
-  'p1-dasher-payout/README.md': 'P1', 'p2-inmemory-db/README.md': 'P2', 'p3-banking-system/README.md': 'P3', '../../RESEARCH.md': 'RESEARCH',
+  'p1-dasher-payout/README.md': 'P1', 'p2-inmemory-db/README.md': 'P2', 'p3-banking-system/README.md': 'P3',
+  'ai-rounds/README.md': 'AI_ROUNDS',
+  'lost-and-found/starter/README.md': 'AI_LOST',
+  'lost-and-found/tickets/ticket-1.md': 'AI_LOST_1', 'lost-and-found/tickets/ticket-2.md': 'AI_LOST_2', 'lost-and-found/tickets/ticket-3.md': 'AI_LOST_3',
+  'plant-reminders/starter/README.md': 'AI_PLANTS',
+  'plant-reminders/tickets/ticket-1.md': 'AI_PLANTS_1', 'plant-reminders/tickets/ticket-2.md': 'AI_PLANTS_2', 'plant-reminders/tickets/ticket-3.md': 'AI_PLANTS_3',
+  'library-holds/starter/README.md': 'AI_HOLDS',
+  'library-holds/parts/part-1.md': 'AI_HOLDS_1', 'library-holds/parts/part-2.md': 'AI_HOLDS_2', 'library-holds/parts/part-3.md': 'AI_HOLDS_3', 'library-holds/parts/part-4.md': 'AI_HOLDS_4',
+  'bike-docks/starter/README.md': 'AI_BIKES',
+  'bike-docks/parts/part-1.md': 'AI_BIKES_1', 'bike-docks/parts/part-2.md': 'AI_BIKES_2', 'bike-docks/parts/part-3.md': 'AI_BIKES_3', 'bike-docks/parts/part-4.md': 'AI_BIKES_4',
+  'noise-reports/README.md': 'AI_NOISE', 'noise-reports/score.md': 'AI_NOISE_SCORE',
+  'questions.md': 'AI_NOISE_QUESTIONS', 'follow-ups.md': 'AI_NOISE_FOLLOW_UPS', 'score.md': 'AI_NOISE_SCORE',   // as the noise-reports README links them
 };
 const DOC_TITLES = {
   INTERVIEW_PREP: 'Non-DSA Prep Guide', PATTERNS: 'Patterns & Solutions', COMPANY_INTEL: 'Company Intel',
   INTERVIEW_PLAYBOOK: 'Interview Playbook', OA_PLATFORMS: 'OA Platforms', JS_SURVIVAL_KIT: 'JS Survival Kit', PYTHON_SURVIVAL_KIT: 'Python Survival Kit',
   RESEARCH: 'Frequency Research', P1: 'Practical 1: Dasher Payout', P2: 'Practical 2: In-Memory DB', P3: 'Practical 3: Banking System',
   README: 'Repo README', ROADMAP: 'Legacy 14-day Roadmap',
+  AI_ROUNDS: 'AI-Round Practice',
+  AI_LOST: 'Lost and Found',
+  AI_LOST_1: 'Lost and Found: Ticket 1', AI_LOST_2: 'Lost and Found: Ticket 2', AI_LOST_3: 'Lost and Found: Ticket 3',
+  AI_PLANTS: 'Plant Reminders',
+  AI_PLANTS_1: 'Plant Reminders: Ticket 1', AI_PLANTS_2: 'Plant Reminders: Ticket 2', AI_PLANTS_3: 'Plant Reminders: Ticket 3',
+  AI_HOLDS: 'Library Holds',
+  AI_HOLDS_1: 'Library Holds: Part 1', AI_HOLDS_2: 'Library Holds: Part 2', AI_HOLDS_3: 'Library Holds: Part 3', AI_HOLDS_4: 'Library Holds: Part 4',
+  AI_BIKES: 'Bike Docks',
+  AI_BIKES_1: 'Bike Docks: Part 1', AI_BIKES_2: 'Bike Docks: Part 2', AI_BIKES_3: 'Bike Docks: Part 3', AI_BIKES_4: 'Bike Docks: Part 4',
+  AI_NOISE: 'Noise Reports', AI_NOISE_QUESTIONS: 'Noise Reports: Questions', AI_NOISE_FOLLOW_UPS: 'Noise Reports: Follow-ups', AI_NOISE_SCORE: 'Noise Reports: Score',
 };
 
 async function load() {
@@ -719,7 +740,7 @@ function catalogBackLink(lc) {
 function docHref(href) {
   const [p, anchor] = href.split('#');
   if (!p) return '#/doc/' + (currentDoc || 'INTERVIEW_PREP') + (anchor ? '/' + anchor : '');
-  const file = p.replace(/^\.\.\//, '').replace(/^practicals\//, '');
+  const file = p.replace(/^(\.\.\/)+/, '').replace(/^practicals\//, '');
   const key = DOC_FILES[file] || DOC_FILES[p];
   return key ? '#/doc/' + key + (anchor ? '/' + anchor : '') : null;
 }
@@ -1530,15 +1551,17 @@ async function viewDoc(key) {
   }
   const html = md(docCache[key], false, false, true);
   const heads = [...docCache[key].matchAll(/^##\s+(.+)$/gm)].map((m) => m[1]);
-  const order = ['INTERVIEW_PREP', 'PATTERNS', 'COMPANY_INTEL', 'INTERVIEW_PLAYBOOK', 'OA_PLATFORMS', 'JS_SURVIVAL_KIT', 'PYTHON_SURVIVAL_KIT', 'P1', 'P2', 'P3', 'RESEARCH', 'README', 'ROADMAP'];
+  const order = ['INTERVIEW_PREP', 'PATTERNS', 'COMPANY_INTEL', 'INTERVIEW_PLAYBOOK', 'OA_PLATFORMS', 'JS_SURVIVAL_KIT', 'PYTHON_SURVIVAL_KIT', 'P1', 'P2', 'P3', 'AI_ROUNDS', 'RESEARCH', 'README', 'ROADMAP'];
   const list = order.filter((k) => S.docs.includes(k));
+  // the exercise texts are too many for the list, so they link back to the page that lists them
+  const back = /^AI_(?!ROUNDS)/.test(key) ? '<p class="sub"><a href="#/doc/AI_ROUNDS">← AI-round practice</a></p>' : '';
   return `<div class="doc">
     <nav class="toc" aria-label="Guides and sections">
       <div class="docs">${list.map((k) => `<a href="#/doc/${k}" ${k === key ? 'aria-current="page"' : ''}>${esc(DOC_TITLES[k] || k)}</a>`).join('')}</div>
       <hr>
       ${heads.map((h) => `<a href="#/doc/${key}/${slug(h.replace(/`/g, ''))}">${inline(h)}</a>`).join('')}
     </nav>
-    <article class="md">${html}</article></div>`;
+    <article class="md">${back}${html}</article></div>`;
 }
 
 // ===================================================================== Routing

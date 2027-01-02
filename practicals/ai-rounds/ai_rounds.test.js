@@ -40,6 +40,61 @@ const EXPECTED = {
     ],
     wrongFixFails: ['late means due before today'],
   },
+  // the later parts are not written yet in the starter, so all their tests fail there
+  'library-holds': {
+    starterFails: [
+      'a hold counts on its last day',
+      'a hold for one day counts on that day',
+      'the first in line is the one with the earliest day',
+      'on the same day the lower id is first',
+      'the first in line has an active hold for this book',
+      'nobody in line gives nothing',
+      'a place in line counts the active holds for the same book',
+      'a hold that is not active has no place in line',
+      'asking for the line leaves the list as it was',
+      'a copy goes to the first in line at the branch where it came back',
+      'a copy goes to the other branch when nobody waits at this one',
+      'a copy that is sent to the other branch has to arrive in time',
+      'a hold that starts tomorrow does not get a copy today',
+      'asking for a branch leaves the list as it was',
+      'every copy goes to the next in line, and a hold gets one copy',
+      'handing out follows the rule for the other branch',
+      'a hold that is too late for a sent copy can still get one at its own branch',
+      'a hold gets no copy before it was placed',
+      'handing out gives the same answers as asking for one copy at a time',
+      'handing out leaves both lists as they were',
+      '100,000 holds and 100,000 copies',
+    ],
+    wrongFixFails: [
+      'a copy that is sent to the other branch has to arrive in time',
+      'handing out follows the rule for the other branch',
+      'a hold that is too late for a sent copy can still get one at its own branch',
+    ],
+  },
+  'bike-docks': {
+    starterFails: [
+      'a classic ride is priced by the second',
+      'an electric ride is priced by the second',
+      'exactly half a cent goes up',
+      'one ride is one trip',
+      'a new bike within 300 seconds belongs to the same trip',
+      'the 300 seconds start again after every ride',
+      'the price of a trip with more rides is rounded once',
+      'no rides give no trips',
+      'a bill adds up the trips of one day',
+      'a day costs at most 1500 cents',
+      'a trip over midnight belongs to the day on which it started',
+      'the trips of different riders stay apart, in any order of the list',
+      'bills are sorted by day, then by rider',
+      'making bills leaves the list as it was',
+      'a ride counts where it starts and where it ends',
+      'a ride can count in two hours',
+      'an hour starts at its first second',
+      'a tie goes to the first name in the alphabet',
+      'hours are sorted as numbers, and hours without rides are left out',
+    ],
+    wrongFixFails: ['the price of a trip with more rides is rounded once'],
+  },
 };
 
 const filesIn = (dir) => fs.readdirSync(dir, { recursive: true, withFileTypes: true })
@@ -72,6 +127,12 @@ describe('the exercises', () => {
       });
     }
   }
+  for (const [name, { languages }] of Object.entries(EXERCISES).filter(([, e]) => e.languages.length > 1)) {
+    it(`${name}: has the same tests in every language`, () => {
+      const [first, ...others] = languages.map((lang) => [...outcome.results[name][lang].reference.passed].sort());
+      for (const titles of others) assert.deepStrictEqual(titles, first);
+    });
+  }
   it('close every server they start', () => {
     assert.strictEqual(outcome.openPorts, 0);
   });
@@ -102,6 +163,32 @@ describe('what the learner can see', () => {
       }
     });
   }
+});
+
+describe('the staged problems', () => {
+  const camel = (name) => name.replace(/_(\w)/g, (_, c) => c.toUpperCase());
+  for (const [name, { languages, parts }] of Object.entries(EXERCISES).filter(([n]) => fs.existsSync(path.join(__dirname, n, 'parts')))) {
+    const dir = path.join(__dirname, name);
+    it(`${name}: has one text per part, and both languages have every function that a part names`, () => {
+      assert.deepStrictEqual(fs.readdirSync(path.join(dir, 'parts')).sort(), Object.keys(parts).map((n) => `part-${n}.md`));
+      const functions = (lang) => filesIn(path.join(dir, 'starter')).filter((file) => file.endsWith(`.${lang}`) && !file.includes('.test.'))
+        .flatMap((file) => [...read(file).matchAll(/^(?:function|def) (\w+)/gm)].map((m) => m[1]));
+      const js = functions('js'), py = functions('py');
+      assert.deepStrictEqual(js.filter((fn) => !py.map(camel).includes(fn)), []);
+      for (const part of Object.keys(parts)) {
+        const text = read(path.join(dir, 'parts', `part-${part}.md`));
+        const named = [...text.matchAll(/`(\w+)\(/g)].map((m) => m[1]);
+        assert.ok(part === '1' || named.length >= 2, `part ${part} names its functions in both languages`);
+        for (const fn of named) assert.ok([...js, ...py].includes(fn), `part ${part}: ${fn}`);
+      }
+      assert.deepStrictEqual(languages, ['js', 'py']);
+    });
+  }
+  it('run in Python too, with --py', () => {
+    const { parseArgs } = require('../_lib/runner');
+    assert.deepStrictEqual(parseArgs(EXERCISES, ['bike-docks', '3', '--py']).files, ['part-1', 'part-2', 'part-3']);
+    assert.strictEqual(parseArgs(EXERCISES, ['library-holds', '--py']).lang, 'py');
+  });
 });
 
 describe('run.js', () => {

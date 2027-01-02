@@ -1,0 +1,7 @@
+[
+  { "id": 1, "rider": "Lena", "bike": "classic", "from": "Canal", "to": "Museum", "start": 28800, "end": 29400 },
+  { "id": 2, "rider": "Omar", "bike": "classic", "from": "Market", "to": "Canal", "start": 30000, "end": 30020 },
+  { "id": 3, "rider": "Priya", "bike": "classic", "from": "Park", "to": "Market", "start": 30600, "end": 30640 },
+  { "id": 4, "rider": "Lena", "bike": "electric", "from": "Museum", "to": "Park", "start": 29640, "end": 30840 },
+  { "id": 5, "rider": "Tomas", "bike": "electric", "from": "Canal", "to": "Park", "start": 86100, "end": 86700 }
+]

@@ -15,6 +15,8 @@ In an AI-allowed round the AI is your junior pair, and you are graded as the sen
 
 Formats are still changing. Meta says many of its interviews now include a built-in AI assistant (it does not say which intern rounds), and candidates report a multi-part problem in a small codebase. Shopify describes three modes (no AI, AI optional, AI mandatory) and says it is still working this out. Ask at the start which tools are allowed. Blindly accepting diffs, or failing to explain generated code, is treated as a fail.
 
+**Two kinds of assistant.** Some only explain: you find the cause and write the fix. Ask those which cases are not tested, write these tests, and let the failures show you the bug. Others write code: give them small steps and check every line. Practise both with the five exercises in [AI-round practice](../practicals/ai-rounds/README.md): two small apps with bugs, two problems in four parts, and one vague request.
+
 ### Learn it
 
 #### The loop: Read, Plan, Generate small, Verify, Narrate
@@ -103,6 +105,8 @@ You fix these yourself (faster than re-prompting for four small things), then wr
 ### Practice it
 
 30 minutes. Take a medium you have already solved (so you know the right answer) and give an assistant a deliberately vague prompt for it inside a tiny file with one existing helper and a units convention (for example, money in cents). Then: (1) read the output and write down every bug or convention violation before running anything; (2) write 5 spec-based tests; (3) run them and compare with your list; (4) redo it with a precise prompt and note how many issues disappear. Narrate the whole session out loud or record it. Then run a Mock in the Agent (Rounds mode) on this item.
+
+For a full session of 45-60 minutes, take one exercise from [AI-round practice](../practicals/ai-rounds/README.md) and score yourself with its five rows.
 
 <!-- item: cs-02 -->
 ## Debugging & Code Review Round Drill
@@ -212,6 +216,8 @@ Close with: "Root cause was the default string sort. I fixed it, added a regress
 ### Practice it
 
 30 minutes. Take three of your own past LeetCode solutions in JavaScript. For each, inject one bug from the table above (or ask a friend or an assistant to inject one without telling you which). Then, with a 10-minute timer each: write a minimal failing test, bisect with at most two log lines, name the root cause in one sentence, fix it, and keep the test. Afterwards review one of the buggy versions as if it were a PR and write three comments in priority order. Then run a Mock in the Agent (Rounds mode) on this item.
+
+For bugs in a real small app, do "Lost and found" or "Plant reminders" from [AI-round practice](../practicals/ai-rounds/README.md). Each has a README with the rules, tickets from users, and tests.
 
 <!-- item: cs-03 -->
 ## OS & Concurrency Fundamentals
