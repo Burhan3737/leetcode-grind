@@ -30,7 +30,9 @@ it('the first page has five plants by name', async (t) => {
   same(body.plants.map((plant) => plant.name), ['Begonia', 'Croton', 'Dill', 'Jasmine', 'Palm'], 'names on page 1');
   same(body.plants[3], shown(5, '2026-05-10'), 'Jasmine on page 1');
   same((await app.get('/api/plants?page=1')).body, body, 'GET /api/plants?page=1');
-  same((await app.get('/api/plants?page=3')).body, { page: 3, pages: 2, total: 7, plants: [] }, 'GET /api/plants?page=3');
+  for (const page of [3, 1001]) {
+    same((await app.get(`/api/plants?page=${page}`)).body, { page, pages: 2, total: 7, plants: [] }, `GET /api/plants?page=${page}`);
+  }
 });
 
 it('a new plant counts as watered today', async (t) => {
@@ -62,6 +64,12 @@ it('a removed plant is gone', async (t) => {
   same(await app.delete('/api/plants/6'), { status: 200, body: shown(6, '2026-05-05') }, 'DELETE /api/plants/6');
   same(due(await app.get('/api/reminders')), TODAY.slice(1), 'due by today after Croton was removed');
   same((await app.post('/api/plants/6/water')).status, 404, 'status of watering the removed plant');
+});
+
+it('a new plant never gets the id of a removed plant', async (t) => {
+  const app = await start(t);
+  await app.delete('/api/plants/7');
+  same((await app.post('/api/plants', { name: 'Agave', room: 'Office', everyDays: 12 })).body.id, 8, 'id of a plant that is added after Tulip (id 7) was removed');
 });
 
 it('a refused request says why and changes nothing', async (t) => {

@@ -10,7 +10,7 @@ const { spawnSync } = require('node:child_process');
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
-const { runVariants, cleanEnv } = require('../_lib/variants');
+const { runVariants } = require('../_lib/variants');
 const { EXERCISES } = require('./run');
 
 const SOLUTIONS = path.join(__dirname, '../_solutions/ai-rounds');
@@ -110,7 +110,7 @@ describe('run.js', () => {
   const starter = () => path.join(exercise, 'starter');
   const snapshot = (dir) => Object.fromEntries(filesIn(dir).map((file) => [path.relative(dir, file), read(file)]));
   const run = (...args) => {
-    const r = spawnSync(process.execPath, [path.join(practicals, 'ai-rounds/run.js'), ...args], { encoding: 'utf8', cwd: tmp, env: cleanEnv(), windowsHide: true });
+    const r = spawnSync(process.execPath, [path.join(practicals, 'ai-rounds/run.js'), ...args], { encoding: 'utf8', cwd: tmp, windowsHide: true });
     return { status: r.status, output: r.stdout + r.stderr };
   };
   const ownFolders = () => fs.readdirSync(exercise).filter(isOwnWork).sort();

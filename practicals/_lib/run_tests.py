@@ -8,10 +8,22 @@ import os
 import sys
 import unittest
 
+PASSED, FAILED = 70, 71   # the same codes as in runner.js
+
 
 def folders(work, files):
     """Where imports are looked up: the code under test first, then the files that the tests share."""
     return list(dict.fromkeys([work, *map(os.path.dirname, files)]))
+
+
+def cannot_load(file, error):
+    """One failed test for a file that cannot be loaded, so the results of the other files stay visible."""
+    def fail():
+        if isinstance(error, SystemExit):
+            raise AssertionError('The code stopped the program while it was loaded. Look for exit().')
+        raise error
+    title = os.path.basename(file).removesuffix('.test.py') + ' can be loaded'
+    return unittest.FunctionTestCase(fail, description=title)
 
 
 def load(work, files):
@@ -20,8 +32,11 @@ def load(work, files):
     for i, file in enumerate(files):
         spec = importlib.util.spec_from_file_location(f'test_file_{i}', file)
         module = importlib.util.module_from_spec(spec)
-        spec.loader.exec_module(module)
-        suite.addTests(unittest.defaultTestLoader.loadTestsFromModule(module))
+        try:
+            spec.loader.exec_module(module)
+            suite.addTests(unittest.defaultTestLoader.loadTestsFromModule(module))
+        except (Exception, SystemExit) as error:
+            suite.addTest(cannot_load(file, error))
     return suite
 
 
@@ -63,5 +78,12 @@ def run_variants(jobs):
 if __name__ == '__main__':
     if len(sys.argv) > 1:
         result = unittest.TextTestRunner(verbosity=2).run(load(os.environ['WORK_DIR'], sys.argv[1:]))
-        sys.exit(0 if result.wasSuccessful() else 1)
-    print(json.dumps(run_variants(json.load(sys.stdin))))
+        passed = result.wasSuccessful() and result.testsRun > 0
+        if not result.testsRun:
+            print('No tests ran.', file=sys.stderr)
+    else:
+        print(json.dumps(run_variants(json.load(sys.stdin))))
+        passed = True
+    sys.stdout.flush()
+    sys.stderr.flush()
+    os._exit(PASSED if passed else FAILED)   # at once: a thread in the code must not keep a finished run waiting

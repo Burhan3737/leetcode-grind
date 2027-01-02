@@ -54,7 +54,8 @@ function createService(store, now) {
   }
 
   function listPlants({ page: text = '1' }) {
-    const page = requireNumber(Number(text), 'page', 1, 1000);
+    const page = Number(text);
+    if (!Number.isInteger(page) || page < 1) throw new HttpError(400, 'page must be a whole number from 1');
     const plants = store.all().map(toView).sort((a, b) => compare(a.name, b.name));
     const start = (page - 1) * PAGE_SIZE;
     return {

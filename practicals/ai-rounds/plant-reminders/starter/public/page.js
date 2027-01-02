@@ -41,6 +41,12 @@ async function showReminders() {
 
 async function showPlants() {
   const { pages, total, plants } = await request('GET', `/api/plants?page=${page}`);
+  // the last page disappears when its only plant is removed
+  if (page > Math.max(pages, 1)) {
+    page = Math.max(pages, 1);
+    await showPlants();
+    return;
+  }
   element('total').textContent = total;
   element('page').textContent = `${page} of ${pages}`;
   element('back').disabled = page <= 1;

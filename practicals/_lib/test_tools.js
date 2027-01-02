@@ -1,20 +1,26 @@
 // Helpers for the JavaScript tests of the exercises.
-const { isDeepStrictEqual } = require('node:util');
+const { inspect, isDeepStrictEqual } = require('node:util');
 const path = require('node:path');
 
-const show = (value) => JSON.stringify(value) ?? String(value);
-const isGroup = (value) => value !== null && typeof value === 'object';
+// not JSON: it would hide the difference between -0 and 0, or between two Maps
+const show = (value) => inspect(value, { depth: null, breakLength: Infinity, compact: true, maxArrayLength: null, maxStringLength: null });
+const isPlain = (value) => value !== null && typeof value === 'object' && [Object.prototype, Array.prototype].includes(Object.getPrototypeOf(value));
 
 // The first place where two values differ, as lines to print. A long list is unreadable next to another long list.
 function difference(got, expected, where = '') {
-  const comparable = isGroup(got) && isGroup(expected) && Array.isArray(got) === Array.isArray(expected);
-  const short = show(got).length + show(expected).length < 200;
-  const sameLength = !Array.isArray(got) || got.length === expected.length;
-  if (!comparable || short || !sameLength) {
-    const size = comparable && !sameLength ? ` (${got.length} instead of ${expected.length})` : '';
-    return `${where && `  at ${where.replace(/^\./, '')}\n`}  expected: ${show(expected)}\n  got${size}: ${show(got)}`;
+  const comparable = isPlain(got) && isPlain(expected) && Array.isArray(got) === Array.isArray(expected);
+  const [gotText, expectedText] = [show(got), show(expected)];
+  const short = gotText.length + expectedText.length < 200;
+  const sameLength = !Array.isArray(got) || !comparable || got.length === expected.length;
+  // undefined when the only difference is a key that is there with the value undefined
+  const key = comparable && !short && sameLength
+    ? [...new Set([...Object.keys(expected), ...Object.keys(got)])].find((k) => !isDeepStrictEqual(got[k], expected[k]))
+    : undefined;
+  if (key === undefined) {
+    const size = sameLength ? '' : ` (${got.length} instead of ${expected.length})`;
+    const twins = gotText === expectedText ? '\n  They look the same, but they are of different types.' : '';
+    return `${where && `  at ${where.replace(/^\./, '')}\n`}  expected: ${expectedText}\n  got${size}: ${gotText}${twins}`;
   }
-  const key = [...new Set([...Object.keys(expected), ...Object.keys(got)])].find((k) => !isDeepStrictEqual(got[k], expected[k]));
   return difference(got[key], expected[key], where + (Array.isArray(got) ? `[${key}]` : `.${key}`));
 }
 
@@ -46,7 +52,7 @@ function appClient(work) {
         method,
         headers: data === undefined ? {} : { 'content-type': 'application/json' },
         body: data === undefined ? undefined : JSON.stringify(data),
-        signal: AbortSignal.timeout(30000),   // only for an app that never answers
+        signal: AbortSignal.timeout(10000),   // only for an app that never answers
       });
       const text = await res.text();
       const isJson = (res.headers.get('content-type') || '').includes('json');

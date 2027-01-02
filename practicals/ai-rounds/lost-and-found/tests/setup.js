@@ -9,7 +9,7 @@ const ITEMS = [
   { id: 2, title: 'Gym bag', category: 'Bags', place: 'Shelf B', foundOn: '2026-05-06', finderPhone: '555 0122', ...open },
   { id: 3, title: 'Lunch bag', category: 'bags', place: 'Shelf B', foundOn: '2026-05-06', finderPhone: '555 0199', ...claimed('Ada', '2026-05-07') },
   { id: 4, title: 'Lens case', category: 'Bags and cases', place: 'Drawer 1', foundOn: '2026-05-05', finderPhone: '555 0146', ...open },
-  { id: 5, title: 'Rain coat', category: 'Clothes', place: 'Shelf A', foundOn: '2026-05-01', finderPhone: '555 0155', ...claimed('Milo', '2026-05-02') },
+  { id: 5, title: 'Rain coat', category: 'Clothes', place: 'Shelf A', foundOn: '2026-05-01', finderPhone: '555 0155', ...claimed('Ada', '2026-05-07') },
   { id: 6, title: 'Shoe bag', category: 'BAGS', place: 'Shelf C', foundOn: '2026-05-03', finderPhone: '555 0167', ...open },
 ];
 

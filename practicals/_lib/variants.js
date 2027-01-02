@@ -7,18 +7,10 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const { pathToFileURL } = require('node:url');
-const { spawnSync } = require('node:child_process');
-const { testCommand } = require('./runner');
-
-// inside `node --test`, this variable would change the output of the node:test run that we start
-function cleanEnv() {
-  const env = { ...process.env };
-  delete env.NODE_TEST_CONTEXT;
-  return env;
-}
+const { runTests } = require('./runner');
 
 // Returns { results: { [name]: { [lang]: { [version]: { passed: [titles], failed: { title: message } } } } }, openPorts }.
-function runVariants({ dir, solutions, exercises }) {
+function runVariants({ dir, solutions, exercises, limitMs }) {
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'grind-variants-'));
   try {
     const jobs = { js: [], py: [] };
@@ -45,11 +37,10 @@ function runVariants({ dir, solutions, exercises }) {
     for (const [lang, list] of Object.entries(jobs)) {
       if (!list.length) continue;
       const reporter = pathToFileURL(path.join(__dirname, 'variants_reporter.js')).href;
-      // --test-force-exit: a server left open must be reported, not keep the run waiting
-      const [exe, args] = testCommand(lang, ['--test-force-exit', `--test-reporter=${reporter}`]);
-      const run = spawnSync(exe, args, { input: JSON.stringify(list), encoding: 'utf8', env: cleanEnv(), windowsHide: true });
-      const lastLine = (run.stdout || '').trim().split('\n').pop();
-      if (!lastLine.startsWith('{')) throw new Error(`The ${lang} tests did not run:\n${run.error || run.stderr || run.stdout}`);
+      const run = runTests(lang, [], { stdio: 'pipe', input: JSON.stringify(list), reporter, limitMs });
+      const lastLine = run.stdout.trim().split('\n').pop();
+      const finished = ['passed', 'failed'].includes(run.outcome) && lastLine.startsWith('{');
+      if (!finished) throw new Error(`The ${lang} tests did not finish. ${run.message}\n${run.stderr || run.stdout}`);
       for (const [id, result] of Object.entries(JSON.parse(lastLine))) {
         if (id === 'open ports') {
           openPorts = Number(result.failed[id] || 0);
@@ -65,4 +56,4 @@ function runVariants({ dir, solutions, exercises }) {
   }
 }
 
-module.exports = { runVariants, cleanEnv };
+module.exports = { runVariants };

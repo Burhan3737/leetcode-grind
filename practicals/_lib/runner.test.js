@@ -6,9 +6,9 @@ const { spawnSync } = require('node:child_process');
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
-const { parseArgs, prepareWork } = require('./runner');
+const { parseArgs, prepareWork, runTests } = require('./runner');
 const { same } = require('./test_tools');
-const { runVariants, cleanEnv } = require('./variants');
+const { runVariants } = require('./variants');
 
 const EXERCISES = {
   adder: { languages: ['js', 'py'], parts: { 1: ['part-1'], 2: ['part-1', 'part-2'] } },
@@ -17,7 +17,8 @@ const EXERCISES = {
 const TOOLS = JSON.stringify(path.join(__dirname, 'test_tools'));
 // part 2 adds a rule: numbers sent as text are refused. The third version forgets it.
 const FILES = {
-  'drills/run.js': `require(${JSON.stringify(path.join(__dirname, 'runner'))}).main(__dirname, ${JSON.stringify(EXERCISES)});`,
+  'drills/run.js': `require(${JSON.stringify(path.join(__dirname, 'runner'))})
+    .main(__dirname, ${JSON.stringify(EXERCISES)}, process.argv.slice(2), { limitMs: Number(process.env.LIMIT_MS) || undefined });`,
   'drills/adder/starter/adder.js': 'exports.add = (a, b) => a - b;\n',
   'drills/adder/starter/adder.py': 'def add(a, b):\n    return a - b\n',
   'drills/adder/tests/part-1.test.js': `
@@ -50,12 +51,34 @@ class Part1(unittest.TestCase):
   'drills/adder/tests/part-2.test.py': `
 import unittest
 from shared import add
+from test_tools import same
 
 class Part2(unittest.TestCase):
     def test_text(self):
         """refuses text"""
-        self.assertIsNone(add('1', 2))
+        same(add('1', 2), None, 'text + 2')
 `,
+  'drills/adder/tests/long-values.test.py': `
+import unittest
+from test_tools import same
+
+def value(status):
+    return {'items': [{'id': 1, 'text': 'x' * 200}, {'id': 2, 'status': status}]}
+
+class LongValues(unittest.TestCase):
+    def test_equal(self):
+        same(value('open'), value('open'), 'equal')
+
+    def test_long(self):
+        same(value('open'), value('claimed'), 'the list')
+
+    def test_twins(self):
+        same(float('nan'), float('nan'), 'nan')
+`,
+  'drills/adder/tests/no-tests.test.js': '',
+  'drills/adder/tests/no-tests.test.py': '',
+  'drills/adder/tests/missing-name.test.js': "require(process.env.WORK_DIR + '/adder.js').subtract(2, 1);",
+  'drills/adder/tests/missing-name.test.py': 'from adder import subtract\n',
   'solutions/adder/reference/adder.js': "exports.add = (a, b) => (typeof a === 'number' ? a + b : null);\n",
   'solutions/adder/reference/adder.py': 'def add(a, b):\n    return a + b if isinstance(a, int) else None\n',
   'solutions/adder/wrong-fix/adder.js': 'exports.add = (a, b) => Number(a) + b;\n',
@@ -122,15 +145,38 @@ describe('a failure message', () => {
     assert.strictEqual(message([1, { a: 2 }], [1, { a: 2 }]), null);
     assert.strictEqual(message(2, 3), 'the list\n  expected: 3\n  got: 2');
     assert.strictEqual(message(undefined, 3), 'the list\n  expected: 3\n  got: undefined');
+    // values that JSON would show as the same text, or not at all
+    class Price { constructor(cents) { this.cents = cents; } }
+    const pairs = [[-0, 0], [NaN, null], [new Map([[1, 2]]), new Map([[1, 3]])], [new Set([1]), {}], [new Price(5), { cents: 5 }], [5n, 5],
+      [{ a: 1, b: undefined }, { a: 1 }], [{ big: 'x'.repeat(200), b: undefined }, { big: 'x'.repeat(200) }]];
+    for (const [got, expected] of pairs) {
+      const text = message(got, expected);
+      const [, first, second] = text.match(/\n  expected: (.*)\n  got: (.*)$/);
+      assert.notStrictEqual(first, second, text);
+      assert.doesNotMatch(text, /at undefined/);
+    }
+    const twin = class Price { constructor(cents) { this.cents = cents; } };
+    assert.match(message(new Price(5), new twin(5)), /look the same/);
     const long = (status) => ({ items: [{ id: 1, text: 'x'.repeat(200) }, { id: 2, status }] });
-    assert.strictEqual(message(long('open'), long('claimed')), 'the list\n  at items[1]\n  expected: {"id":2,"status":"claimed"}\n  got: {"id":2,"status":"open"}');
+    assert.strictEqual(message(long('open'), long('claimed')), 'the list\n  at items[1]\n  expected: { id: 2, status: \'claimed\' }\n  got: { id: 2, status: \'open\' }');
   });
 });
 
 describe('running tests', () => {
+  const GOOD = { js: FILES['solutions/adder/reference/adder.js'], py: FILES['solutions/adder/reference/adder.py'] };
+  // runs test files against this code, without the command line around it
+  const check = (lang, code, ...files) => {
+    const work = path.join(tmp, 'check');
+    fs.rmSync(work, { recursive: true, force: true });
+    fs.mkdirSync(work);
+    fs.writeFileSync(path.join(work, `adder.${lang}`), code);
+    const tests = (files.length ? files : ['part-1']).map((file) => path.join(adder, 'tests', `${file}.test.${lang}`));
+    const run = runTests(lang, tests, { env: { WORK_DIR: work }, stdio: ['ignore', 'pipe', 'pipe'] });
+    return { ...run, output: run.stdout + run.stderr };
+  };
   it('ends with exit code 0 only when the chosen Python tests pass', () => {
     fs.rmSync(path.join(adder, 'work'), { recursive: true, force: true });
-    const run = (...args) => spawnSync(process.execPath, [path.join(drills, 'run.js'), 'adder', ...args], { encoding: 'utf8', env: cleanEnv(), windowsHide: true });
+    const run = (...args) => spawnSync(process.execPath, [path.join(drills, 'run.js'), 'adder', ...args], { encoding: 'utf8', windowsHide: true });
     const first = run('--py');
     assert.strictEqual(first.status, 1, first.stdout + first.stderr);
     assert.match(first.stdout, /Created .*work/);
@@ -151,6 +197,69 @@ describe('running tests', () => {
       assert.deepStrictEqual(failed('wrong-fix'), ['refuses text'], lang);
     }
     assert.strictEqual(openPorts, 0);
+    assert.strictEqual(results.adder.py['wrong-fix'].failed['refuses text'], 'text + 2\n  expected: None\n  got: 3');
+    assert.strictEqual(results.adder.js['wrong-fix'].failed['refuses text'], 'text + 2\n  expected: null\n  got: 3');
+  });
+  it('shows the first difference between long values in Python too', () => {
+    const run = check('py', GOOD.py, 'long-values');
+    assert.strictEqual(run.outcome, 'failed', run.output);
+    assert.match(run.output, /the list\r?\n {2}at \['items'\]\[1\]\r?\n {2}expected: \{'id': 2, 'status': 'claimed'\}\r?\n {2}got: \{'id': 2, 'status': 'open'\}/);
+    assert.match(run.output, /nan[\s\S]*look the same/);
+    assert.doesNotMatch(run.output, /test_tools\.py/);
+  });
+  it('ends a run that passed even when the code keeps a timer, and counts only tests that ran', () => {
+    const passed = check('js', `setInterval(() => {}, 1000);\n${GOOD.js}`);
+    assert.strictEqual(passed.outcome, 'passed', passed.output);
+    const none = check('js', GOOD.js, 'no-tests');
+    assert.strictEqual(none.outcome, 'failed');
+    assert.match(none.output, /No tests ran/);
+    assert.strictEqual(check('py', GOOD.py, 'no-tests').outcome, 'failed');
+  });
+  it('does not take an early exit for a pass', () => {
+    const first = check('js', `process.exit(0);\n${GOOD.js}`);
+    const last = check('js', `${GOOD.js}\nprocess.exit();`);
+    const inside = check('js', 'exports.add = () => process.exit(0);');
+    for (const run of [first, last, inside]) {
+      assert.strictEqual(run.outcome, 'stopped', run.output);
+      assert.match(run.message, /stopped the program before the tests finished[\s\S]*exit\(\)/);
+    }
+    assert.match(inside.message, /adds zero/);
+
+    const python = check('py', `${GOOD.py}\nexit()\n`);
+    assert.strictEqual(python.outcome, 'failed', python.output);
+    assert.match(python.output, /stopped the program[\s\S]*exit\(\)/);
+    assert.strictEqual(check('py', 'import os\ndef add(a, b):\n    os._exit(0)\n').outcome, 'stopped');
+  });
+  it('shows the results of part 1 when part 2 cannot be loaded', () => {
+    const python = check('py', GOOD.py, 'part-1', 'missing-name');
+    assert.strictEqual(python.outcome, 'failed', python.output);
+    assert.match(python.output, /adds two numbers \.\.\. ok/);
+    assert.match(python.output, /missing-name can be loaded \.\.\. ERROR[\s\S]*cannot import name 'subtract'/);
+    const js = check('js', GOOD.js, 'part-1', 'missing-name');
+    assert.strictEqual(js.outcome, 'failed', js.output);
+    assert.match(js.output, /✔ adds two numbers/);
+    assert.match(js.output, /✖ missing-name can be loaded[\s\S]*subtract is not a function/);
+  });
+  it('stops an endless loop, names the test and leaves no process behind', () => {
+    const pidFile = path.join(tmp, 'pid');
+    fs.rmSync(path.join(adder, 'work'), { recursive: true, force: true });
+    prepareWork(adder);
+    fs.writeFileSync(path.join(adder, 'work', 'adder.js'),
+      `exports.add = () => { require('node:fs').writeFileSync(${JSON.stringify(pidFile)}, String(process.pid)); for (;;); };`);
+    let run;
+    // a busy machine can need longer than the first limit to reach the loop
+    for (let limit = 3000; !fs.existsSync(pidFile) && limit < 200000; limit *= 2) {
+      run = spawnSync(process.execPath, [path.join(drills, 'run.js'), 'adder', '1'], { encoding: 'utf8', env: { ...process.env, LIMIT_MS: limit }, windowsHide: true });
+      assert.strictEqual(run.status, 1);
+    }
+    assert.match(run.stderr, /Stopped after .*endless loop[\s\S]*adds zero/);
+    assert.throws(() => process.kill(Number(fs.readFileSync(pidFile, 'utf8')), 0), { code: 'ESRCH' });
+  });
+  it('gives up on a version of an exercise that never ends', () => {
+    fs.writeFileSync(path.join(adder, 'tests', 'endless.test.js'), 'for (;;);');
+    assert.throws(() => runVariants({
+      dir: drills, solutions: path.join(tmp, 'solutions'), exercises: { adder: { languages: ['js'], parts: { 1: ['endless'] } } }, limitMs: 3000,
+    }), /Stopped after/);
   });
   it('notices a server that a test left running', () => {
     fs.writeFileSync(path.join(adder, 'tests', 'part-2.test.js'), `
