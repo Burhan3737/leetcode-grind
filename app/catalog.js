@@ -69,8 +69,10 @@ const PROBLEMS = [
   p(167, 'Two Sum II - Input Array Is Sorted', 'two-sum-ii-input-array-is-sorted', 'M', 'two-pointers', 'must', 77, ['Amazon', 'Google', 'Meta', 'Microsoft'], 'Foundation for k-Sum family'),
   p(26, 'Remove Duplicates from Sorted Array', 'remove-duplicates-from-sorted-array', 'E', 'two-pointers', 'must', 75, ['Google', 'Microsoft', 'Meta', 'NVIDIA'], 'In-place read/write pointers; reported in 2026 OAs'),
   p(443, 'String Compression', 'string-compression', 'M', 'two-pointers', 'good', 71, ['Microsoft', 'Amazon', 'Meta', 'Uber'], 'In-place run-length encoding; OA favourite'),
+  p(283, 'Move Zeroes', 'move-zeroes', 'E', 'two-pointers', 'good', 69, ['Amazon', 'Google', 'Microsoft', 'Meta'], 'Writer and reader pointers; swap non-zeros forward'),
   p(977, 'Squares of a Sorted Array', 'squares-of-a-sorted-array', 'E', 'two-pointers', 'good', 66, ['Uber', 'Instacart', 'Google', 'Meta'], 'Reported in 2026 OAs; fill result from largest end'),
   p(151, 'Reverse Words in a String', 'reverse-words-in-a-string', 'M', 'two-pointers', 'good', 62, ['Microsoft', 'Amazon', 'Meta'], 'Clean whitespace handling; Microsoft classic'),
+  p(647, 'Palindromic Substrings', 'palindromic-substrings', 'M', 'two-pointers', 'good', 60, ['Intuit'], 'Count every successful expand-from-center step'),
 
   // ==================== 3. Sliding Window ====================
   p(3, 'Longest Substring Without Repeating Characters', 'longest-substring-without-repeating-characters', 'M', 'sliding-window', 'must', 97, ['Amazon', 'Google', 'Meta', 'Microsoft', 'Uber', 'DoorDash'], 'Top-3 Big Tech problem across every company'),
@@ -80,6 +82,7 @@ const PROBLEMS = [
   p(209, 'Minimum Size Subarray Sum', 'minimum-size-subarray-sum', 'M', 'sliding-window', 'must', 74, ['Amazon', 'Meta', 'Microsoft', 'Google'], 'Shrink-while-valid template for positive numbers'),
   p(1004, 'Max Consecutive Ones III', 'max-consecutive-ones-iii', 'M', 'sliding-window', 'good', 72, ['Meta', 'Google', 'Amazon', 'Uber'], 'Meta favourite: at most k flips'),
   p(3413, 'Maximum Coins From K Consecutive Bags', 'maximum-coins-from-k-consecutive-bags', 'M', 'sliding-window', 'good', 78, ['Amazon'], 'Amazon #2 OA problem (2026); intervals + sliding window'),
+  p(438, 'Find All Anagrams in a String', 'find-all-anagrams-in-a-string', 'M', 'sliding-window', 'good', 70, ['Databricks', 'Microsoft'], 'Fixed window like 567; record every match'),
 
   // ==================== 4. Prefix Sum + Hashmap ====================
   p(560, 'Subarray Sum Equals K', 'subarray-sum-equals-k', 'M', 'prefix-sum', 'must', 94, ['Meta', 'Amazon', 'Google', 'Microsoft', 'Uber'], 'Top-5 Meta question; works with negative numbers'),
@@ -239,6 +242,8 @@ const PROBLEMS = [
   p(416, 'Partition Equal Subset Sum', 'partition-equal-subset-sum', 'M', 'dp-1d', 'must', 81, ['Meta', 'Amazon', 'Google', 'Microsoft'], 'Canonical 0/1 knapsack boolean reachability'),
   p(91, 'Decode Ways', 'decode-ways', 'M', 'dp-1d', 'good', 78, ['Meta', 'Amazon', 'Google', 'Microsoft'], '1-digit and 2-digit valid decode transitions; watch leading zeros'),
   p(152, 'Maximum Product Subarray', 'maximum-product-subarray', 'M', 'dp-1d', 'good', 76, ['Amazon', 'Google', 'Microsoft', 'Meta'], 'Track both running max and running min for sign flips'),
+  p(213, 'House Robber II', 'house-robber-ii', 'M', 'dp-1d', 'good', 74, ['Databricks'], 'Circle: run House Robber without the last, then without the first'),
+  p(518, 'Coin Change II', 'coin-change-ii', 'M', 'dp-1d', 'good', 72, ['Microsoft'], 'Count combinations: coin loop outside'),
 
   // ==================== 25. Dynamic Programming (2-D) ====================
   p(1143, 'Longest Common Subsequence', 'longest-common-subsequence', 'M', 'dp-2d', 'must', 84, ['Google', 'Amazon', 'Meta', 'Microsoft'], 'Canonical two-string 2-D table'),
@@ -253,6 +258,7 @@ const PROBLEMS = [
   p(46, 'Permutations', 'permutations', 'M', 'backtracking', 'must', 83, ['Amazon', 'Meta', 'Google', 'Microsoft'], 'Track used elements across positions'),
   p(17, 'Letter Combinations of a Phone Number', 'letter-combinations-of-a-phone-number', 'M', 'backtracking', 'must', 82, ['Google', 'Amazon', 'Microsoft', 'Lyft', 'Pinterest'], 'Digit-by-digit branching'),
   p(39, 'Combination Sum', 'combination-sum', 'M', 'backtracking', 'good', 77, ['Meta', 'Amazon', 'Google', 'Uber'], 'Reusable candidate index pruning'),
+  p(90, 'Subsets II', 'subsets-ii', 'M', 'backtracking', 'good', 70, [], 'Sort, then skip a repeated value at the same position'),
 
   // ==================== 21. Trie (Prefix Tree) ====================
   p(208, 'Implement Trie (Prefix Tree)', 'implement-trie-prefix-tree', 'M', 'trie', 'must', 85, ['Google', 'Amazon', 'Lyft', 'Microsoft', 'Meta'], 'Core insert / search / startsWith structure'),

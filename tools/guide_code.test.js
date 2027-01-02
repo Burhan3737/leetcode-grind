@@ -2,18 +2,15 @@
 // Run: node --test tools/guide_code.test.js
 const { describe, it } = require('node:test');
 const assert = require('node:assert');
-const { execFileSync, spawnSync } = require('node:child_process');
+const { execFileSync } = require('node:child_process');
 const fs = require('node:fs');
 const path = require('node:path');
 const { Heap } = require('../toolkit/ds');
+const { python, seeded } = require('./run_code');
 
 const ROOT = path.join(__dirname, '..');
 const read = (file) => fs.readFileSync(path.join(ROOT, file), 'utf8').replace(/\r/g, '');
 const TRACKED = execFileSync('git', ['ls-files', '-z'], { cwd: ROOT, encoding: 'utf8' }).split('\0').filter(Boolean);
-
-const PYTHON = (process.platform === 'win32' ? ['python', 'py'] : ['python3', 'python'])
-  .find((exe) => spawnSync(exe, ['--version'], { windowsHide: true }).status === 0);
-const python = (code, input) => JSON.parse(execFileSync(PYTHON, ['-I', '-X', 'utf8', '-c', code], { input: JSON.stringify(input), encoding: 'utf8', windowsHide: true }));
 
 const STRINGS = ['b', 'a', 'B', '_', 'Z'];
 const ORDERED = ['B', 'Z', '_', 'a', 'b'];
@@ -98,13 +95,6 @@ function template(name) {
   return { js: m[1], py: m[2] };
 }
 
-// the same "random" inputs on every run, so a failure can be repeated
-function seeded(seed) {
-  return (lo, hi) => {
-    seed = (seed * 48271) % 2147483647;
-    return lo + (seed % (hi - lo + 1));
-  };
-}
 const rand = seeded(20270101);
 const list = (maxLen, lo, hi) => Array.from({ length: rand(0, maxLen) }, () => rand(lo, hi));
 const word = () => list(7, 0, 2).map((i) => 'abc'[i]).join('');

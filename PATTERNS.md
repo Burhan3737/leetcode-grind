@@ -802,6 +802,8 @@ Answer `[3, 4]` (1-indexed).
 - "Find all triplets that sum to 0" → sort, fix one number, two-pointer the rest ([15](#lc-15)).
 - "Two lines that hold the most water" → start wide, always move the shorter side ([11](#lc-11)).
 - "Remove duplicates from a sorted array in place" → slow writer + fast reader pointer ([26](#lc-26)).
+- "Move all the zeros to the end in place" → the same writer and reader, swapping ([283](#lc-283)).
+- "Count the substrings that are palindromes" → expand from every center ([647](#lc-647)).
 
 **True on every pass** (top of the loop, until the first hit): every pair that adds up to `target` has both its indexes in `[l, r]`.
 
@@ -1486,6 +1488,102 @@ def sortColors(nums: list[int]) -> None:
 ```
 </details>
 
+<details id="lc-283">
+<summary><b>283. Move Zeroes</b> (Easy)</summary>
+
+**[283. Move Zeroes](https://leetcode.com/problems/move-zeroes/)** (Easy). `nums = [0, 4, 0, 5, 2]`.
+
+Move every zero to the end of the array. The other numbers keep their order, and you change the array you were given instead of returning a new one.
+
+Building a second array is easy but uses O(n) extra space. **Key idea:** `write` is the next place for a non-zero number. `read` visits every position, and each non-zero it finds is swapped into `write`. Everything between `write` and `read` is a zero, so the swap pushes a zero back and never breaks the order.
+
+| read | value | write (before) | action | array after |
+|---|---|---|---|---|
+| 0 | 0 | 0 | zero: skip | `[0, 4, 0, 5, 2]` |
+| 1 | 4 | 0 | swap, write → 1 | `[4, 0, 0, 5, 2]` |
+| 2 | 0 | 1 | zero: skip | `[4, 0, 0, 5, 2]` |
+| 3 | 5 | 1 | swap, write → 2 | `[4, 5, 0, 0, 2]` |
+| 4 | 2 | 2 | swap, write → 3 | `[4, 5, 2, 0, 0]` |
+
+Answer `[4, 5, 2, 0, 0]`. O(n) time, O(1) space. It is the writer and reader pair of [26](#lc-26).
+
+**Solution:**
+
+```js
+function moveZeroes(nums) {
+  let write = 0;                               // next place for a non-zero
+  for (let read = 0; read < nums.length; read++) {
+    if (nums[read] !== 0) {
+      [nums[write], nums[read]] = [nums[read], nums[write]];   // the zero (if any) moves back
+      write++;
+    }
+  }
+}
+```
+```python
+def moveZeroes(nums):
+    write = 0                                  # next place for a non-zero
+    for read in range(len(nums)):
+        if nums[read] != 0:
+            nums[write], nums[read] = nums[read], nums[write]   # the zero (if any) moves back
+            write += 1
+```
+
+</details>
+
+<details id="lc-647">
+<summary><b>647. Palindromic Substrings</b> (Medium)</summary>
+
+**[647. Palindromic Substrings](https://leetcode.com/problems/palindromic-substrings/)** (Medium). `s = "abba"`.
+
+Count the substrings of `s` that read the same backwards. The same text at two different places counts twice.
+
+Checking every substring is O(n³). **Key idea:** the same centers as [5](#lc-5): each character, and each gap between two characters. Expand from a center while the two ends match. Every successful step is one more palindrome, so count the steps instead of keeping the longest.
+
+| center | kind | palindromes found there | total |
+|---|---|---|---|
+| `a` at 0 | odd | `"a"` | 1 |
+| between 0 and 1 | even | none | 1 |
+| `b` at 1 | odd | `"b"` | 2 |
+| between 1 and 2 | even | `"bb"`, `"abba"` | 4 |
+| `b` at 2 | odd | `"b"` | 5 |
+| between 2 and 3 | even | none | 5 |
+| `a` at 3 | odd | `"a"` | 6 |
+
+Answer `6`. 2n - 1 centers, each expanded in O(n): O(n²) time, O(1) space.
+
+**Solution:**
+
+```js
+function countSubstrings(s) {
+  let total = 0;
+  for (let center = 0; center < 2 * s.length - 1; center++) {
+    let l = Math.floor(center / 2);
+    let r = l + (center % 2);                  // even center number: one letter. odd: the gap after it
+    while (l >= 0 && r < s.length && s[l] === s[r]) {
+      total++;                                 // s[l..r] is a palindrome
+      l--;
+      r++;
+    }
+  }
+  return total;
+}
+```
+```python
+def countSubstrings(s):
+    total = 0
+    for center in range(2 * len(s) - 1):
+        l = center // 2
+        r = l + center % 2                     # even center number: one letter. odd: the gap after it
+        while l >= 0 and r < len(s) and s[l] == s[r]:
+            total += 1                         # s[l..r] is a palindrome
+            l -= 1
+            r += 1
+    return total
+```
+
+</details>
+
 <!-- solved:end -->
 
 ## 3. Sliding window
@@ -1512,6 +1610,7 @@ Answer `3` (`"abc"`).
 - "Longest substring with at most k distinct characters" → same window, invalid when the map has > k keys.
 - "Longest substring you can make one letter by replacing ≤ k letters" → invalid when `window - maxCount > k` ([424](#lc-424)).
 - "Does s2 contain a permutation of s1?" → FIXED window of size `len(s1)`, compare counts ([567](#lc-567)).
+- "Every index where an anagram of p starts" → the same window, record each match ([438](#lc-438)).
 - "Shortest subarray with sum ≥ target (all positive)" → shrink while valid, record the minimum ([209](#lc-209)).
 
 **True on every pass** (longest window with an exact validity check, after the shrink loop): `[left, right]` is the longest valid window that ends at `right`. 424 is the exception: its `maxCount` may be out of date, so the window can be invalid. Only `best` is right there.
@@ -2123,6 +2222,63 @@ def maximumCoins(coins: list[list[int]], k: int) -> int:
         ans = max(ans, cur - excess)
     return ans
 ```
+</details>
+
+<details id="lc-438">
+<summary><b>438. Find All Anagrams in a String</b> (Medium)</summary>
+
+**[438. Find All Anagrams in a String](https://leetcode.com/problems/find-all-anagrams-in-a-string/)** (Medium). `s = "abcbac"`, `p = "abc"`.
+
+Return every index of `s` where a substring made of exactly the letters of `p` starts (any order of the letters, each used as often as in `p`). Both strings hold lowercase English letters.
+
+Sorting every substring costs O(n · m log m). **Key idea:** the fixed window of [567](#lc-567), but keep going after a match and save where the window starts. With only 26 letters, two arrays of counts are enough, and comparing them is 26 steps.
+
+| right | char in | char out | window | window counts | matches p? | result |
+|---|---|---|---|---|---|---|
+| 0 | a | - | `"a"` | {a:1} | no | `[]` |
+| 1 | b | - | `"ab"` | {a:1, b:1} | no | `[]` |
+| 2 | c | - | `"abc"` | {a:1, b:1, c:1} | **yes** | `[0]` |
+| 3 | b | a | `"bcb"` | {b:2, c:1} | no | `[0]` |
+| 4 | a | b | `"cba"` | {a:1, b:1, c:1} | **yes** | `[0, 2]` |
+| 5 | c | c | `"bac"` | {a:1, b:1, c:1} | **yes** | `[0, 2, 3]` |
+
+Answer `[0, 2, 3]`. O(26 · n + m) time, O(1) extra space besides the result. If `p` is longer than `s`, the counts can never match and the result is empty.
+
+**Solution:**
+
+```js
+function findAnagrams(s, p) {
+  const letter = (ch) => ch.charCodeAt(0) - 97;        // 'a' -> 0 ... 'z' -> 25
+  const need = new Array(26).fill(0);
+  const have = new Array(26).fill(0);                  // counts of the letters in the window
+  for (const ch of p) need[letter(ch)]++;
+  const starts = [];
+  for (let right = 0; right < s.length; right++) {
+    have[letter(s[right])]++;                          // letter enters on the right
+    const left = right - p.length;                     // index of the letter that just left
+    if (left >= 0) have[letter(s[left])]--;
+    if (need.every((count, i) => count === have[i])) starts.push(left + 1);
+  }
+  return starts;
+}
+```
+```python
+def findAnagrams(s, p):
+    need = [0] * 26
+    have = [0] * 26                            # counts of the letters in the window
+    for ch in p:
+        need[ord(ch) - ord('a')] += 1
+    starts = []
+    for right in range(len(s)):
+        have[ord(s[right]) - ord('a')] += 1    # letter enters on the right
+        left = right - len(p)                  # index of the letter that just left
+        if left >= 0:
+            have[ord(s[left]) - ord('a')] -= 1
+        if have == need:
+            starts.append(left + 1)
+    return starts
+```
+
 </details>
 
 <!-- solved:end -->
@@ -9191,6 +9347,7 @@ Answer `2`. Each cell only looks at smaller cells, so filling left to right work
 **Same pattern, different costume** (say the pattern before reading further):
 - "Ways to climb n stairs taking 1 or 2 steps" → `dp[i] = dp[i-1] + dp[i-2]` ([70](#lc-70)).
 - "Rob houses, never two neighbours" → `dp[i] = max(dp[i-1], dp[i-2] + nums[i])` ([198](#lc-198)).
+- "The same houses in a circle" → solve twice: without the last house, then without the first ([213](#lc-213)).
 - "Can the string be split into dictionary words?" → `dp[i]` = some word ends at i and `dp[start]` is true ([139](#lc-139)).
 - "Largest-sum subarray" → Kadane: `cur = max(x, cur + x)` is a 1-D DP with one variable ([53](#lc-53)).
 
@@ -9252,6 +9409,7 @@ If you can't see the table: write the brute-force recursion, then add a `memo` M
 **Knapsack loop order** (items are positive, and all different for the two counts; `target` ≥ 0). With the item loop outside, amounts going **down** = use each item once; **up** = reuse it.
 With reuse, item loop outside counts **combinations** (1+2 and 2+1 are one way), amount loop outside counts **ordered ways**
 (they are two). For a minimum or a yes/no with reuse, as in coin change, either nesting works.
+Counting combinations is [518](#lc-518).
 
 <!-- code: knapsack-loops -->
 ```js
@@ -9737,6 +9895,103 @@ def numDecodings(s: str) -> int:
 ```
 </details>
 
+<details id="lc-213">
+<summary><b>213. House Robber II</b> (Medium)</summary>
+
+**[213. House Robber II](https://leetcode.com/problems/house-robber-ii/)** (Medium). `nums = [5, 1, 2, 8]`.
+
+The houses of [198](#lc-198), now in a circle: the first and the last are neighbours too. Take the most money without robbing two neighbours.
+
+Running 198 on the whole row would answer 13 here (`5 + 8`), which robs two neighbours. **Key idea:** no plan can use both the first and the last house, so every plan fits into "all but the last" or "all but the first". Solve those two straight rows and keep the larger. With one house there is no row left after removing it, so return it directly.
+
+| row | house money | skip: best so far | rob: two back + money | best |
+|---|---|---|---|---|
+| without the last, `[5, 1, 2]` | 5 | 0 | 0 + 5 | 5 |
+| | 1 | 5 | 0 + 1 | 5 |
+| | 2 | 5 | 5 + 2 | **7** |
+| without the first, `[1, 2, 8]` | 1 | 0 | 0 + 1 | 1 |
+| | 2 | 1 | 0 + 2 | 2 |
+| | 8 | 2 | 1 + 8 | **9** |
+
+Answer `9` (`1 + 8`). O(n) time. The two copies of the row make it O(n) space; loop over index ranges for O(1).
+
+**Solution:**
+
+```js
+function rob(nums) {
+  if (nums.length === 1) return nums[0];
+  function straight(houses) {                  // House Robber on a row
+    let prev2 = 0;
+    let prev1 = 0;
+    for (const money of houses) {
+      const best = Math.max(prev1, prev2 + money);   // skip this house, or rob it
+      prev2 = prev1;
+      prev1 = best;
+    }
+    return prev1;
+  }
+  return Math.max(straight(nums.slice(0, -1)), straight(nums.slice(1)));  // drop the last, or the first
+}
+```
+```python
+def rob(nums):
+    if len(nums) == 1:
+        return nums[0]
+
+    def straight(houses):                      # House Robber on a row
+        prev2 = prev1 = 0
+        for money in houses:
+            prev2, prev1 = prev1, max(prev1, prev2 + money)   # skip this house, or rob it
+        return prev1
+
+    return max(straight(nums[:-1]), straight(nums[1:]))   # drop the last, or the first
+```
+
+</details>
+
+<details id="lc-518">
+<summary><b>518. Coin Change II</b> (Medium)</summary>
+
+**[518. Coin Change II](https://leetcode.com/problems/coin-change-ii/)** (Medium). `amount = 6`, `coins = [1, 2, 3]`.
+
+Count the ways to make `amount` from coins of the given values, each usable any number of times. The order does not matter: `1 + 2` and `2 + 1` are one way.
+
+Trying every mix of coins is exponential. **Key idea:** `ways[a]` is the number of ways to make `a`, and `ways[0] = 1` (take nothing). Add one kind of coin at a time: `ways[a] += ways[a - c]`. The coin loop has to be the outer one and the amounts go up, as in the knapsack loop order above.
+
+| after coin | ways[0] | [1] | [2] | [3] | [4] | [5] | [6] |
+|---|---|---|---|---|---|---|---|
+| none | 1 | 0 | 0 | 0 | 0 | 0 | 0 |
+| 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 |
+| 2 | 1 | 1 | 2 | 2 | 3 | 3 | 4 |
+| 3 | 1 | 1 | 2 | 3 | 4 | 5 | **7** |
+
+Answer `7`. O(amount · number of coins) time, O(amount) space.
+
+**Solution:**
+
+```js
+function change(amount, coins) {
+  const ways = new Array(amount + 1).fill(0);
+  ways[0] = 1;                                 // one way to make 0: take nothing
+  for (const c of coins) {                     // coins OUTSIDE, so each mix is counted once
+    for (let a = c; a <= amount; a++) {        // upwards, so c can be used again
+      ways[a] += ways[a - c];
+    }
+  }
+  return ways[amount];
+}
+```
+```python
+def change(amount, coins):
+    ways = [1] + [0] * amount                  # one way to make 0: take nothing
+    for c in coins:                            # coins OUTSIDE, so each mix is counted once
+        for a in range(c, amount + 1):         # upwards, so c can be used again
+            ways[a] += ways[a - c]
+    return ways[amount]
+```
+
+</details>
+
 <!-- solved:end -->
 
 ## 20. Backtracking
@@ -9794,7 +10049,7 @@ def bt(start):
 bt(0)
 ```
 
-**Repeated values** ([90. Subsets II](https://leetcode.com/problems/subsets-ii/)): sort, then try each value only once **at
+**Repeated values** ([90. Subsets II](#lc-90)): sort, then try each value only once **at
 each position**. That is why the test is `i > start`, not `i > 0`: at `i === start` you are making the first choice for this
 position, and it must be allowed even if it equals the number before it. With `i > 0`, `[2, 2]` is never built.
 
@@ -10219,6 +10474,67 @@ def generateParenthesis(n: int) -> list[str]:
     dfs('', 0, 0)
     return res
 ```
+</details>
+
+<details id="lc-90">
+<summary><b>90. Subsets II</b> (Medium)</summary>
+
+**[90. Subsets II](https://leetcode.com/problems/subsets-ii/)** (Medium). `nums = [2, 1, 2]`.
+
+Return every subset of `nums`, which may hold repeated values. No subset may appear twice, and the order of the answer is free.
+
+Building all subsets and removing repeats with a set does work, but it does the repeated work first. **Key idea:** sort, then skip a value that was already tried at this position (`i > start`), the rule explained [at the top of this section](#20-backtracking). Sorted: `[1, 2, 2]`.
+
+| path | start | choices from here |
+|---|---|---|
+| `[]` | 0 | take `1`, take `2` (i=1), skip `2` (i=2) |
+| `[1]` | 1 | take `2` (i=1), skip `2` (i=2) |
+| `[1, 2]` | 2 | take `2` (i=2): allowed, it is the first choice here |
+| `[1, 2, 2]` | 3 | none |
+| `[2]` | 2 | take `2` (i=2) |
+| `[2, 2]` | 3 | none |
+
+Each row is one recorded subset, in the order the code reaches it. Answer `[[], [1], [1, 2], [1, 2, 2], [2], [2, 2]]`. O(n · 2ⁿ) time, O(n) space besides the result.
+
+**Solution:**
+
+```js
+function subsetsWithDup(nums) {
+  nums.sort((a, b) => a - b);                  // equal values become neighbours
+  const res = [];
+  const path = [];
+  function bt(start) {
+    res.push(path.slice());                    // COPY the path
+    for (let i = start; i < nums.length; i++) {
+      if (i > start && nums[i] === nums[i - 1]) continue;   // already tried at this position
+      path.push(nums[i]);                      // choose
+      bt(i + 1);                               // explore
+      path.pop();                              // un-choose
+    }
+  }
+  bt(0);
+  return res;
+}
+```
+```python
+def subsetsWithDup(nums):
+    nums.sort()                                # equal values become neighbours
+    res = []
+    path = []
+
+    def bt(start):
+        res.append(path.copy())                # COPY the path
+        for i in range(start, len(nums)):
+            if i > start and nums[i] == nums[i - 1]:
+                continue                       # already tried at this position
+            path.append(nums[i])               # choose
+            bt(i + 1)                          # explore
+            path.pop()                         # un-choose
+
+    bt(0)
+    return res
+```
+
 </details>
 
 <!-- solved:end -->
